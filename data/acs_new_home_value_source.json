@@ -1,0 +1,9 @@
+[
+ {
+  "url": "https://data.census.gov/api/access/data/table",
+  "table": "B25107",
+  "geography": "California",
+  "rows": 4,
+  "pulled_utc": "2026-11-29T23:05:14+00:00"
+ }
+]

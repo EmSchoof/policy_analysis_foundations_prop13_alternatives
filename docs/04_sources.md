@@ -74,6 +74,7 @@ Each row carries its own `source`; the data checks fail on a row without one.
 | `boe_assessed_value.csv` | Statewide net taxable assessed value and 1% general levy, by fiscal year | BOE Annual Report statistical tables |
 | `hcd_housing_completions.csv` | Units completed by jurisdiction and calendar year (until the HCD API is wired) | HCD APR data, data.ca.gov |
 | `city_budget_gaps.csv` | City budget gaps, for comparison with what-if results | City budgets; the memo's news sources. One row entered (Los Angeles, approximate) |
+| `acs_new_home_value.csv` | California median value of owner-occupied homes built 2020 or later, by ACS survey year (2021–2024); the source of A4's value per new home | Census ACS 1-year, table B25107 (data.census.gov). Pulled by `ingest/acs_new_home_value.py` |
 | `a2/ballot_stated_revenue.csv` | The city's own estimate of annual revenue for each failed city special tax from 2018 on, with the document and link for each | County election offices' voter information guides and sample ballots; city clerks and councils. Official documents only |
 
 ## 4. Model inputs (`impact_assumptions.csv`, `impact_phases.csv`)
@@ -94,7 +95,7 @@ Replace each team assumption with data, then change its row's `status` and `sour
 | `a3_untaxed_transfer_rate` | **needs source** (only BOE's 1% assumption for SB 259 (2016, failed)) | BOE LEOP counts under a proportional rule | boe.ca.gov |
 | `a3_value_gap` | **published** | 0.41 (BOE's 71% assessment level, 2014-15, SB 259 (2016, failed) analysis) | — |
 | `a4_net_new_units` | assumption | HCD APR completions | data.ca.gov |
-| `a4_new_unit_av` | assumption | County assessor new-construction values | county assessors |
+| `a4_new_unit_av` | **official** | $647,000 to $725,000 (latest $722,200): Census ACS B25107, California, homes built 2020 or later, survey years 2021–2024. Owner-reported market value of owner-occupied homes, not assessor value | — |
 
 **Not an input, a scenario:** the Prop 98 offset (`config.PROP98_SCENARIOS`: Test 1 = 0, Tests 2/3 = 1), per LAO
 (2017). TODO: check which test LAO (2026) projects for each year.

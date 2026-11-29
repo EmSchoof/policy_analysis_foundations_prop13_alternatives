@@ -21,6 +21,7 @@ REFERENCE_FILES = (
     DATA_DIR / "boe_assessed_value.csv",
     DATA_DIR / "hcd_housing_completions.csv",
     DATA_DIR / "city_budget_gaps.csv",
+    DATA_DIR / "acs_new_home_value.csv",
 )
 WAREHOUSE = DATA_DIR / "warehouse" / "prop13.duckdb"  # dlt loads raw.*; SQL builds staging.*, marts.*
 PIPELINES_DIR = ROOT / ".dlt_pipelines"  # dlt state (git-ignored)
