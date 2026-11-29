@@ -26,7 +26,6 @@ the CSV so every check result is tracked with the data.
 
 from __future__ import annotations
 
-import csv
 import re
 import shutil
 import tempfile
@@ -34,6 +33,8 @@ import urllib.request
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from pathlib import Path
+
+from prop13_forecast.ingest.table_io import write_csv
 
 USER_AGENT = "data-client"
 
@@ -71,15 +72,6 @@ def pdf_lines(path: Path) -> list[str]:
 def squash(text: str) -> str:
     """Lower case with no spaces: PDF text often breaks words ('Hum boldt'), so match on this form."""
     return re.sub(r"\s+", "", text).lower()
-
-
-def write_csv(rows: list[dict], path: Path) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    fields = list(dict.fromkeys(k for r in rows for k in r))
-    with open(path, "w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=fields)
-        w.writeheader()
-        w.writerows(rows)
 
 
 Parse = Callable[[Source, list[str]], list[dict]]
