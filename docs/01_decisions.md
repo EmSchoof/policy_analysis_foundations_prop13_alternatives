@@ -14,7 +14,7 @@ This document records *why* the model is built the way it is.
 | City revenue isn't keeping up with costs | City budgets; Brennan (2026) | **Part 1** forecasts statewide city revenue by source if nothing changes |
 | Property tax is the steadier source | Dye & Reschovsky (2007); LAO (2026) | **Stability** is measured, not asserted: volatility of each revenue source (`revenue_stability.csv`) |
 | Two-thirds thresholds block local measures | LAO (2014b) | **A2** counts measures that won 55% to two-thirds and failed |
-| Entity ownership changes escape reassessment | AB 2372, SB 259 analyses | **A3** is modeled from entity-held value and its untaxed turnover |
+| Entity ownership changes escape reassessment | AB 2372, SB 259 (2016, failed) analyses | **A3** is modeled from entity-held value and its untaxed turnover |
 | Long-held commercial property pays far less | LAO (2016): $2.69 vs $0.87 per sq ft | **A3** value gap; taxpayer equity |
 | Cities gain little from new housing | LAO (2012b, 2016) | **A4** pays cities 0.1% of new homes' value for 10 years; by-city shares from HCD |
 | The state can't absorb new costs | LAO (2026): $15B+ deficits | **Cost** is reported per alternative and against the deficit |

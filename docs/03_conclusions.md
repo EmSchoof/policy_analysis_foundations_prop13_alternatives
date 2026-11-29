@@ -29,7 +29,7 @@ test: property tax swings less than sales tax, especially in recessions.
 ![What-if scenarios](../outputs/charts/impact_what_if.png)
 
 **A3 reality check (from published figures).** Entity-held property was assessed at $646B in 2014-15, about 71%
-of market value (SB 259 analysis). Reassessing all of it would raise about $2.6B a year, well under Prop 15's
+of market value (SB 259 (2016, failed) analysis). Reassessing all of it would raise about $2.6B a year, well under Prop 15's
 $6.5B–$11.5B for full commercial reassessment. At the BOE's own 1% turnover assumption the model reproduces the
 BOE's $26M a year. Revenue builds as more entity property changes hands: at 2.5% a year it reaches roughly $0.6B a
 year by year 10. TODO: weigh this against the memo's "new, stable revenue" claim.

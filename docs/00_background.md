@@ -24,7 +24,8 @@ $15 billion a year from 2028-29 (LAO, 2026). In 2025 Los Angeles sought state he
 and was refused (Insurance Journal, 2025; Washington Examiner, 2025).
 
 Reform has repeatedly stalled: Proposition 15 (2020) failed 48% to 52%, Proposition 5 (2024) failed 45% to 55%,
-and entity-reassessment bills (SB 17, AB 2372, SB 259) died in the Legislature.
+and entity-reassessment bills (SB 17, AB 2372, and SB 259 of 2016) died in the Legislature. (A later SB 259 on an
+unrelated topic did pass; it is not the bill cited here.)
 
 ## The alternatives being tested
 

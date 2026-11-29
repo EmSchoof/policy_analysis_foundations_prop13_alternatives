@@ -128,7 +128,11 @@ PROP98_SOURCE = (
 WHAT_IF_NAMES = ("Smaller", "Middle", "Larger")
 WHAT_IF_LEVELS = {
     "A2": (100e6, 300e6, 600e6),  # new special-tax revenue per year from measures that newly pass, USD
-    "A3": (0.01, 0.025, 0.053),  # share of entity-held property changing hands each year (BOE's SB 259
+    "A3": (
+        0.01,
+        0.025,
+        0.053,
+    ),  # share of entity-held property changing hands each year (BOE's SB 259 (2016, failed)
     # assumption, a middle step, and LA County's 2002 commercial turnover)
     "A4": (50e9, 75e9, 100e9),  # assessed value of homes completed per year, USD
 }
@@ -153,8 +157,9 @@ BENCHMARKS = {
     "sb259_boe_revenue_estimate": (
         2016,
         26e6,
-        "Senate Appropriations (2016), SB 259 analysis: 'BOE estimates that the measure would increase local "
-        "property tax revenues by $26 million annually' (90% rule; 1% of legal-entity properties a year)",
+        "Senate Appropriations (2016), SB 259 (2016, failed) analysis: 'BOE estimates that the measure "
+        "would increase local property tax revenues by $26 million annually' "
+        "(90% rule; 1% of legal-entity properties a year)",
     ),
     "ab2372_boe_revenue_estimate": (
         2014,

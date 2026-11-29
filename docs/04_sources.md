@@ -28,11 +28,13 @@ data file or model input is added to the code without being listed here.
 
 Figures marked ✓ were read from the source itself (November 2026) and are now model inputs or benchmarks.
 
+**SB 259 means the 2015–16 bill (Bates), which failed in 2016.** A later SB 259 on an entirely different topic did
+pass; it is not the bill cited anywhere in this repo.
+
 | Memo reference | What it holds | Used for |
 |---|---|---|
-| ✓ Senate Appropriations (2016), SB 259 analysis | Legal entities owned property assessed at **$646 billion** (2014-15); BOE's effective assessment level for it **about 71%**; BOE assumed **1%** of entity properties reassessed a year; estimate **$26M a year**; Prop 98 savings "up to roughly 50 percent" | `a3_entity_av`, `a3_value_gap`, the low end of `a3_untaxed_transfer_rate`, `school_share` (high end); the $26M is reproduced by the model as a check |
+| ✓ Senate Appropriations (2016), [SB 259 (2016, failed) analysis](https://www.leginfo.ca.gov/pub/15-16/bill/sen/sb_0251-0300/sb_259_cfa_20160119_121215_sen_comm.html) | Legal entities owned property assessed at **$646 billion** (2014-15); BOE's effective assessment level for it **about 71%**; BOE assumed **1%** of entity properties reassessed a year; estimate **$26M a year**; Prop 98 savings "up to roughly 50 percent" | `a3_entity_av`, `a3_value_gap`, the low end of `a3_untaxed_transfer_rate`, `school_share` (high end); the $26M is reproduced by the model as a check |
 | ✓ Senate Governance and Finance (2014), AB 2372 analysis | BOE estimate **$73M a year** (method not stated); case examples only | Benchmark |
-| ✓ Brown (2003), Senate Office of Research | LA County commercial market value **57% above** assessed (Sexton & Sheffrin); **5.3%** of LA County commercial parcels changed ownership in 2002; LEOP found **247–514** entity ownership changes a year (1999–2002); statewide commercial differential **$1.9B–$3.4B** a year (2003) | High ends of `a3_value_gap` and `a3_untaxed_transfer_rate` |
 | ✓ LAO (2020), Proposition 15 ballot analysis | Full commercial reassessment: **$6.5B–$11.5B a year**, 60% local / 40% schools; property taxes overall: **about 60%** to cities, counties and special districts | A3 ceiling (benchmark); `school_share` (about 40%) |
 | ✓ LAO (2024), Proposition 5 ballot analysis | **20%–50%** more local *bond* measures would have passed at 55%; "a couple billion dollars over many years" | Brackets `a2_newly_passing_share` (bonds, not special taxes) |
 | ✓ LAO (2017), Proposition 98 outlook | Test 2 or 3 operative in most years, with property tax increases "usually reducing General Fund costs dollar-for-dollar"; Test 1 in its recession scenario | The Prop 98 scenarios (`config.PROP98_SCENARIOS`) |
@@ -47,7 +49,7 @@ Figures marked ✓ were read from the source itself (November 2026) and are now 
 | California Secretary of State (2024) | Statement of vote (Prop 5: 45%) | Feasibility evidence in the memo |
 | SB 1179 (2020) bill text | A design precedent for A4 (LA County infill allocation) | Memo only |
 
-Context only (no data the model loads): Danforth (2021), LAO (1996) on Prop 218, LAO (2012a) on redevelopment, LAO
+Context only (no data the model loads): Brown (2003), whose figures date from 1999–2002 and are too old to use; Danforth (2021), LAO (1996) on Prop 218, LAO (2012a) on redevelopment, LAO
 (2014) on tax increment financing, Lincoln Institute, Haveman & Sexton, League of California Cities, Ballotpedia,
 CalChamber, EdSource, CSAC, Washington Examiner.
 
@@ -80,15 +82,16 @@ Replace each team assumption with data, then change its row's `status` and `sour
 | Input key | Status today | Data to replace it with | Where |
 |---|---|---|---|
 | `prop_tax_rate` | official | Cal. Const. art. XIII A, § 1 | — |
+| `av_annual_increase_cap` | official | 2% a year maximum: Cal. Const. art. XIII A, § 2(b); Rev. & Tax. Code § 51 (lower of 2% or California CPI) | — |
 | `a4_extra_share` | design | Proposed design (0.1% of assessed value) | — |
-| `school_share` | **published** | About 40% (LAO 2020); up to 50% (SB 259 analysis) | — |
+| `school_share` | **published** | About 40% (LAO 2020); up to 50% (SB 259 (2016, failed) analysis) | — |
 | `city_share` | assumption | Statewide allocation of the 1% levy | LAO (2012b) Figure 9; county auditor-controller tables |
 | `value_growth` | assumption | 2% nominal cap less inflation | Cal. Const. art. XIII A, § 2(b); BLS CPI |
 | `a2_measures_per_year`, `a2_newly_passing_share` | assumption (share bracketed 20%–50% by LAO 2024, for bonds) | Local special-tax measures and their vote shares | CEDA |
 | `a2_revenue_per_measure` | assumption | Revenue stated in each measure's ballot question | CEDA measure text; agency budgets |
-| `a3_entity_av` | **published** | $646B (2014-15), SB 259 analysis. TODO: restate in FY 2026-27 dollars | — |
-| `a3_untaxed_transfer_rate` | assumption (bracketed 1%–5.3% by published figures) | BOE LEOP counts under a proportional rule | boe.ca.gov |
-| `a3_value_gap` | **published** | 0.41 (BOE's 71% assessment level, SB 259 analysis) to 0.57 (Sexton & Sheffrin) | — |
+| `a3_entity_av` | **published** | $646B (2014-15), SB 259 (2016, failed) analysis. TODO: restate in FY 2026-27 dollars | — |
+| `a3_untaxed_transfer_rate` | **needs source** (only BOE's 1% assumption for SB 259 (2016, failed)) | BOE LEOP counts under a proportional rule | boe.ca.gov |
+| `a3_value_gap` | **published** | 0.41 (BOE's 71% assessment level, 2014-15, SB 259 (2016, failed) analysis) | — |
 | `a4_net_new_units` | assumption | HCD APR completions | data.ca.gov |
 | `a4_new_unit_av` | assumption | County assessor new-construction values | county assessors |
 
@@ -96,7 +99,7 @@ Replace each team assumption with data, then change its row's `status` and `sour
 (2017). TODO: check which test LAO (2026) projects for each year.
 
 **Benchmarks (comparison only, `config.BENCHMARKS`):** LAO (2026) deficit, more than $15B a year; BOE estimates of
-$26M (SB 259, verified) and $73M (AB 2372); Prop 15's $6.5B–$11.5B a year. **Precedent (`config.PRECEDENTS`):** the
+$26M (SB 259 (2016, failed), verified) and $73M (AB 2372); Prop 15's $6.5B–$11.5B a year. **Precedent (`config.PRECEDENTS`):** the
 Jobs-Housing Balance program (HCD, 2007).
 
 ## 5. Outputs

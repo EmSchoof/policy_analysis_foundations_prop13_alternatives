@@ -217,12 +217,12 @@ def break_even_targets(
     ceiling = lambda: m("a3_entity_av") * m("a3_value_gap") * m("prop_tax_rate")  # noqa: E731
     c.add(
         "A3",
-        "check: year-1 revenue at the BOE's SB 259 assumption (1% of entity property a year)",
+        "check: year-1 revenue at the BOE's SB 259 (2016, failed) assumption (1% of entity property a year)",
         pool,
         lambda: {
             "value": 0.01 * ceiling(),
             "unit": "USD/yr",
-            "compared_with": f"SB 259 BOE estimate, ${sb259 / 1e6:,.0f}M a year",
+            "compared_with": f"SB 259 (2016, failed) BOE estimate, ${sb259 / 1e6:,.0f}M a year",
         },
     )
     c.add(
@@ -242,7 +242,7 @@ def break_even_targets(
         lambda: {
             "value": 1 - (1 - min(100e6 / ceiling(), 1.0)) ** (1 / horizon),
             "unit": "share/yr",
-            "compared_with": "BOE assumed 1% for SB 259; LA County commercial turnover 5.3% (2002)",
+            "compared_with": "BOE assumed 1% a year for SB 259 (2016, failed) (90% rule)",
         },
     )
     c.add(

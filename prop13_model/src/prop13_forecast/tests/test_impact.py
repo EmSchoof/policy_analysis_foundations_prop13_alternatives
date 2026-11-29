@@ -78,7 +78,7 @@ def test_break_even_uses_sourced_inputs_and_blocks_the_rest(A):
     rows, blocked = impact.break_even_targets(A, BENCH, PROP98, 10)
     by = {r["item"]: r["value"] for r in rows}
     assert by["added taxable value per $100M a year of new local property tax"] == pytest.approx(10e9)
-    # Independent check: the published inputs reproduce the BOE's own SB 259 estimate ($26M).
+    # Independent check: the published inputs reproduce the BOE's own SB 259 (2016, failed) estimate ($26M).
     sb259 = next(v for k, v in by.items() if k.startswith("check: year-1 revenue"))
     assert sb259 == pytest.approx(BENCH["sb259_boe_revenue_estimate"][1], rel=0.05)
     ceiling = next(v for k, v in by.items() if k.startswith("ceiling"))

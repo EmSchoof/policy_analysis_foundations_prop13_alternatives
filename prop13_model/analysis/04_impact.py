@@ -98,7 +98,7 @@ pages.append(("impact_break_even", pathway_chart(
     subtitle="Built only from the 1% rate, the proposal's design and the memo's benchmarks. "
     "Targets, not forecasts.",
     source="1% rate: Cal. Const. art. XIII A, § 1. Deficit: LAO (2026). "
-    "SB 259: Senate Appropriations (2016). "
+    "SB 259 (2016, failed): Senate Appropriations (2016). "
     "Targets waiting on an unsourced input are listed, never computed.",
     height=1.8 + 0.75 * len(rows))))  # fmt: skip
 
