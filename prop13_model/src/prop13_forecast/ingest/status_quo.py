@@ -106,13 +106,39 @@ def build(first_fy: int = config.FIRST_DATA_FY) -> list[dict]:
     return rows
 
 
-def main() -> None:
-    rows = build()
-    with open(OUT, "w", newline="") as f:
+WAREHOUSE_FILE = config.DATA_DIR / "sco_city_revenue_statewide.csv"
+WAREHOUSE_SOURCE = (
+    "California State Controller's Office, City - Revenues (data/status_quo/README.md): Taxes lines, "
+    "property tax includes VLF in-lieu"
+)
+
+
+def warehouse_rows(rows: list[dict]) -> list[dict]:
+    """The nominal series in the layout the warehouse loads (data/sco_city_revenue_statewide.csv)."""
+    return [
+        {
+            "fy": r["fy"],
+            "property_tax": r["property_tax"],
+            "sales_tax": r["sales_tax"],
+            "other_taxes": r["other_taxes"],
+            "source": WAREHOUSE_SOURCE,
+        }
+        for r in rows
+    ]
+
+
+def write_csv(rows: list[dict], path) -> None:
+    with open(path, "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0]))
         w.writeheader()
         w.writerows(rows)
-    print(f"Wrote {OUT.relative_to(config.ROOT)} ({len(rows)} fiscal years)")
+
+
+def main() -> None:
+    rows = build()
+    write_csv(rows, OUT)
+    write_csv(warehouse_rows(rows), WAREHOUSE_FILE)
+    print(f"Wrote {OUT.relative_to(config.ROOT)} and {WAREHOUSE_FILE.relative_to(config.ROOT)}")
 
 
 if __name__ == "__main__":

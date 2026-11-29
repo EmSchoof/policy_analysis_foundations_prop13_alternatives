@@ -7,8 +7,7 @@ create schema if not exists staging;
 create schema if not exists marts;
 
 create table if not exists raw.manual_sco_city_revenue_statewide
-    (fy bigint, property_tax double, property_tax_in_lieu_vlf double, sales_tax double,
-     other_taxes double, source varchar);
+    (fy bigint, property_tax double, sales_tax double, other_taxes double, source varchar);
 create table if not exists raw.manual_boe_assessed_value
     (fy bigint, net_taxable_av double, general_levy_1pct double, source varchar);
 create table if not exists raw.manual_hcd_housing_completions
@@ -25,8 +24,7 @@ create or replace macro fiscal_year(d) as year(d) + case when month(d) >= 7 then
 -- in-lieu payments from the 2004 swap, the precedent for A4's ERAF shift.
 create or replace table staging.sco_city_revenue as
 select cast(fy as integer) as fy,
-       property_tax + coalesce(property_tax_in_lieu_vlf, 0) as city_property_tax,
-       property_tax, property_tax_in_lieu_vlf,
+       property_tax as city_property_tax,
        sales_tax as city_sales_tax,
        other_taxes as city_other_taxes,
        source

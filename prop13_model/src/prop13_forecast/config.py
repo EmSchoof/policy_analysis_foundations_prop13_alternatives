@@ -46,7 +46,7 @@ BLS_API_URL = "https://api.bls.gov/publicAPI/v2/timeseries/data/"
 
 # BLS series_id -> (panel column name, description). The ONLY place series IDs live.
 BLS_SERIES = {
-    "CUURS49ASA0": ("cpi_la", "CPI-U, Los Angeles area, all items (NSA) - deflator"),
+    "CUUR0000SA0": ("cpi_us", "CPI-U, U.S. city average, all items (NSA) - deflator"),
 }
 
 # ---- Part 1: status-quo forecast -------------------------------------------

@@ -26,12 +26,12 @@ def test_panel_joins_sources_and_computes_real_growth(con):
     con.execute("create schema raw")
     con.execute(
         "create table raw.manual_sco_city_revenue_statewide as select * from (values "
-        "(2023, 90.0, 10.0, 50.0, 20.0, 'SCO'), (2024, 100.0, 10.0, 52.0, 21.0, 'SCO')) "
-        "t(fy, property_tax, property_tax_in_lieu_vlf, sales_tax, other_taxes, source)"
+        "(2023, 100.0, 50.0, 20.0, 'SCO'), (2024, 110.0, 52.0, 21.0, 'SCO')) "
+        "t(fy, property_tax, sales_tax, other_taxes, source)"
     )
     con.execute(
         "create table raw.bls_observations as "
-        "select 'CUURS49ASA0' as series_id, y as year, 'M' || lpad(cast(m as varchar), 2, '0') as period, "
+        "select 'CUUR0000SA0' as series_id, y as year, 'M' || lpad(cast(m as varchar), 2, '0') as period, "
         "100.0 as value "
         "from range(2022, 2025) a(y), range(1, 13) b(m)"
     )

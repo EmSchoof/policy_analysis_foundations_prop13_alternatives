@@ -75,9 +75,20 @@ def sco_city_revenue_lines() -> Iterator[dict]:
 
 @dlt.resource(name="bls_observations", write_disposition="replace")
 def bls_observations() -> Iterator[dict]:
-    """TODO: BLS API v2 monthly values for `config.BLS_SERIES` (CPI deflator).
-    Rows: series_id, year, period ('M01'..'M12'), value."""
-    yield from ()
+    """BLS CPI-U monthly values for `config.BLS_SERIES` (the deflator), read from the BLS pull in
+    data/status_quo/.
+    Rows: series_id, year, period ('M01'..'M12'), value. Months without a value are skipped."""
+    cpi_file = config.DATA_DIR / "status_quo" / "bls_cpi_u_us_city_average_all_items.csv"
+    with open(cpi_file, newline="") as f:
+        for r in csv.DictReader(f):
+            value = _num(r["value"])
+            if r["series_id"] in config.BLS_SERIES and value is not None:
+                yield {
+                    "series_id": r["series_id"],
+                    "year": int(r["year"]),
+                    "period": r["period"],
+                    "value": value,
+                }
 
 
 @dlt.resource(name="hcd_apr_completions", write_disposition="replace")

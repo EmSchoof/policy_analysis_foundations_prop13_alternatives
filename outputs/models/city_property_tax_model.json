@@ -1,0 +1,18 @@
+{
+  "target": "city_property_tax_real",
+  "predictors": [],
+  "coef": [
+    0.0
+  ],
+  "interval_halfwidth": 0.07655380707797832,
+  "coverage": 0.8,
+  "trained_through_fy": 2025,
+  "backtest_mae": 0.03248713991515899,
+  "backtest_errors": [
+    0.048691498436941316,
+    0.07655380707797832,
+    0.010917155927501199,
+    0.015073447070864887,
+    0.011199791062509235
+  ]
+}

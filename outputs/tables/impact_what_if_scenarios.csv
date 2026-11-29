@@ -1,13 +1,5 @@
-alternative,item,scenario,level,local_revenue_year1,local_revenue_final_year,state_cost,inputs,state_savings_final_year_tests_2_3,city_revenue_full_scale,state_cost_full_scale,share_of_state_deficit
-A2 55% threshold for local special taxes,Smaller: $100M a year of newly passing measures,Smaller,100000000.0,100000000.0,1000000000.0,0.0,,,,,
-A2 55% threshold for local special taxes,Middle: $300M a year of newly passing measures,Middle,300000000.0,300000000.0,3000000000.0,0.0,,,,,
-A2 55% threshold for local special taxes,Larger: $600M a year of newly passing measures,Larger,600000000.0,600000000.0,6000000000.0,0.0,,,,,
-A3 Proportional reassessment,Smaller: 1.0% of entity-held property changes hands each year,Smaller,0.01,26485999.999999996,253253636.1316806,,"a3_entity_av, a3_value_gap, prop_tax_rate, school_share",101301454.45267224,,,
-A3 Proportional reassessment,Middle: 2.5% of entity-held property changes hands each year,Middle,0.025,66214999.99999999,592413366.1996392,,"a3_entity_av, a3_value_gap, prop_tax_rate, school_share",236965346.4798557,,,
-A3 Proportional reassessment,Larger: 5.3% of entity-held property changes hands each year,Larger,0.053,140375799.99999997,1112158020.2763035,,"a3_entity_av, a3_value_gap, prop_tax_rate, school_share",444863208.11052144,,,
-A4 Housing growth allocation,"Smaller: $50B of homes a year, Prop 98 Test 1",Smaller,50000000000.0,,,,a4_extra_share,,500000000.0,0.0,0.0
-A4 Housing growth allocation,"Smaller: $50B of homes a year, Prop 98 Test 2 or 3",Smaller,50000000000.0,,,,a4_extra_share,,500000000.0,500000000.0,0.03333333333333333
-A4 Housing growth allocation,"Middle: $75B of homes a year, Prop 98 Test 1",Middle,75000000000.0,,,,a4_extra_share,,750000000.0,0.0,0.0
-A4 Housing growth allocation,"Middle: $75B of homes a year, Prop 98 Test 2 or 3",Middle,75000000000.0,,,,a4_extra_share,,750000000.0,750000000.0,0.05
-A4 Housing growth allocation,"Larger: $100B of homes a year, Prop 98 Test 1",Larger,100000000000.0,,,,a4_extra_share,,1000000000.0,0.0,0.0
-A4 Housing growth allocation,"Larger: $100B of homes a year, Prop 98 Test 2 or 3",Larger,100000000000.0,,,,a4_extra_share,,1000000000.0,1000000000.0,0.06666666666666667
+alternative,item,scenario,local_revenue,added_taxable_value,city_revenue,state_savings_tests_2_3,inputs
+A3 Proportional reassessment,"BOE, SB 259 (2016, failed): $26M a year","BOE, SB 259 (2016, failed)",26000000.0,2600000000.0,3172000.0,13910000.0,"prop_tax_rate, school_share, city_share"
+A3 Proportional reassessment,"BOE, AB 2372 (2014): $73M a year","BOE, AB 2372 (2014)",73000000.0,7300000000.0,8906000.0,39055000.0,"prop_tax_rate, school_share, city_share"
+A3 Proportional reassessment,"LAO, Prop 15 (2020), low: $6,500M a year","LAO, Prop 15 (2020), low",6500000000.0,650000000000.0,793000000.0,3477500000.0,"prop_tax_rate, school_share, city_share"
+A3 Proportional reassessment,"LAO, Prop 15 (2020), high: $11,500M a year","LAO, Prop 15 (2020), high",11500000000.0,1150000000000.0,1403000000.0,6152500000.0,"prop_tax_rate, school_share, city_share"

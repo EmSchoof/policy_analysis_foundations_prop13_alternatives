@@ -36,14 +36,14 @@ flowchart LR
 
 | Resource | Source | Status |
 |---|---|---|
-| `manual_sco_city_revenue_statewide` | `data/sco_city_revenue_statewide.csv` | Loader works; file empty |
+| `manual_sco_city_revenue_statewide` | `data/sco_city_revenue_statewide.csv` | Written by `ingest/status_quo.py` from the State Controller pull in `data/status_quo/` |
 | `manual_boe_assessed_value` | `data/boe_assessed_value.csv` | Loader works; file empty |
 | `manual_hcd_housing_completions` | `data/hcd_housing_completions.csv` | Loader works; filled by `ingest/hcd_completions.py` (HCD APR Table A2, 2018–2025) |
 | `manual_acs_new_home_value` | `data/acs_new_home_value.csv` | Filled by `ingest/acs_new_home_value.py` (Census ACS B25107) |
 | `manual_city_budget_gaps` | `data/city_budget_gaps.csv` | Loader works; one row |
 | `sco_city_revenue_lines` | State Controller Socrata API | TODO |
 | `hcd_apr_completions` | HCD APR data on data.ca.gov | TODO |
-| `bls_observations` | BLS API v2 | TODO |
+| `bls_observations` | BLS CPI-U, U.S. city average, from `data/status_quo/` | Loaded from the saved BLS pull |
 
 **Reusable converters** (one process per kind of source; each source then needs only a small spec module):
 `pdf_tables.py` (PDF to CSV; downloads to a temporary folder and deletes them), `api_tables.py` (OData, Socrata and

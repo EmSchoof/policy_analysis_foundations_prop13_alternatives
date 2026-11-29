@@ -63,7 +63,7 @@ public, so A3 stays a what-if.
 |---|---|---|---|
 | `sco_city_revenue_lines` | SCO city revenues, every California city: property tax, VLF in-lieu, sales tax, other taxes | `https://bythenumbers.sco.ca.gov/resource/` dataset `rrtv-rsj9.json` | TODO |
 | `hcd_apr_completions` | HCD APR, units completed by jurisdiction and year | `https://data.ca.gov/` (dataset: APR Table A2) | Pulled by `ingest/hcd_completions.py` |
-| `bls_observations` | BLS CPI-U, Los Angeles area, all items `CUURS49ASA0` (deflator) | `https://api.bls.gov/publicAPI/v2/timeseries/data/` | TODO |
+| `bls_observations` | BLS CPI-U, U.S. city average, all items `CUUR0000SA0` (deflator) | `https://api.bls.gov/publicAPI/v2/timeseries/data/`, saved as `data/status_quo/bls_cpi_u_us_city_average_all_items.csv` | Loaded from the saved file |
 
 ## 3. Hand-entered official data (reference files in `data/`)
 
@@ -71,7 +71,7 @@ Each row carries its own `source`; the data checks fail on a row without one.
 
 | File | What to enter | Where |
 |---|---|---|
-| `sco_city_revenue_statewide.csv` | All California cities' property tax, VLF in-lieu, sales tax and other taxes, by fiscal year (until the SCO API is wired) | SCO bythenumbers.sco.ca.gov |
+| `sco_city_revenue_statewide.csv` | All California cities' property tax (including VLF in-lieu), sales tax and other taxes, by fiscal year; written by `ingest/status_quo.py` | SCO City - Revenues |
 | `boe_assessed_value.csv` | Statewide net taxable assessed value and 1% general levy, by fiscal year | BOE Annual Report statistical tables |
 | `hcd_housing_completions.csv` | Units completed by jurisdiction and calendar year (until the HCD API is wired) | HCD APR data, data.ca.gov |
 | `city_budget_gaps.csv` | City budget gaps, for comparison with what-if results | City budgets; the memo's news sources. One row entered (Los Angeles, approximate) |
@@ -111,7 +111,7 @@ Jobs-Housing Balance program (HCD, 2007).
 
 ## Open items
 
-1. Enter `sco_city_revenue_statewide.csv` and `boe_assessed_value.csv`, or wire `sco_city_revenue_lines`.
+1. Enter `boe_assessed_value.csv` (optional for the forecast).
 2. Enter `hcd_housing_completions.csv`, or wire `hcd_apr_completions`.
 3. Wire `bls_observations` (needed for real dollars).
 4. A2: 15 of the 30 measures from 2018 on have no city-reported figure (documents not found or not stated); finding them raises the A2 floor.

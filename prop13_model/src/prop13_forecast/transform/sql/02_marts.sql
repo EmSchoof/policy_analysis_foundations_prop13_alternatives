@@ -11,11 +11,11 @@ from staging.hcd_completions
 order by fy desc, completed_units desc, jurisdiction;
 
 -- California modeling panel: one row per fiscal year ------------------------------
--- Real dollars use the LA-area CPI (config.BLS_SERIES 'cpi_la'), rebased to the latest full year.
+-- Real dollars use the U.S. city average CPI-U (config.BLS_SERIES 'cpi_us'), rebased to the latest full year.
 create or replace table marts.ca_fy_panel as
 with cpi as (
     select fy, value as cpi from marts.bls_fy join staging.bls_series using (series_id)
-    where column_name = 'cpi_la' and n_months = 12
+    where column_name = 'cpi_us' and n_months = 12
 ),
 units as (select fy, sum(completed_units) as completed_units from staging.hcd_completions group by fy),
 years as (
