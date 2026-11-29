@@ -6,8 +6,10 @@
 > **A4** Housing growth allocation.
 
 Part A is the **data engineering**. Part B is the **data science**: the status-quo forecast and stability (B2–B3),
-break-even targets and what-if scenarios (B4), and the impact simulation (B5), which is built but not reported
-until its inputs are sourced.
+break-even targets and the A3 what-if (B4), and the A2 and A4 impact simulation (B5), which is built but not
+reported until the single model run. **Method by data:** where the data is public (A2, A4) the model forecasts it;
+where it is not (A3) the model shows a what-if at documented estimates. Every value comes from a document or data
+file with its source; nothing is a team assumption.
 
 ---
 
@@ -36,11 +38,17 @@ flowchart LR
 |---|---|---|
 | `manual_sco_city_revenue_statewide` | `data/sco_city_revenue_statewide.csv` | Loader works; file empty |
 | `manual_boe_assessed_value` | `data/boe_assessed_value.csv` | Loader works; file empty |
-| `manual_hcd_housing_completions` | `data/hcd_housing_completions.csv` | Loader works; file empty |
+| `manual_hcd_housing_completions` | `data/hcd_housing_completions.csv` | Loader works; filled by `ingest/hcd_completions.py` (HCD APR Table A2, 2018–2025) |
+| `manual_acs_new_home_value` | `data/acs_new_home_value.csv` | Filled by `ingest/acs_new_home_value.py` (Census ACS B25107) |
 | `manual_city_budget_gaps` | `data/city_budget_gaps.csv` | Loader works; one row |
 | `sco_city_revenue_lines` | State Controller Socrata API | TODO |
 | `hcd_apr_completions` | HCD APR data on data.ca.gov | TODO |
 | `bls_observations` | BLS API v2 | TODO |
+
+**Reusable converters** (one process per kind of source; each source then needs only a small spec module):
+`pdf_tables.py` (PDF to CSV; downloads to a temporary folder and deletes them), `api_tables.py` (OData, Socrata and
+JSON APIs to CSV or JSON), `csv_tables.py` (stream a large remote CSV and sum columns by group), `table_io.py`
+(shared writers). Each pull writes a `_source.json` or `_checks.csv` beside the data.
 
 ### A3. Transformation (`transform/sql/`)
 
@@ -62,10 +70,14 @@ Warnings: no data yet, no deflator, the 1% levy far from 1% of assessed value, o
 | `boe_assessed_value.csv` | Statewide net taxable assessed value and 1% levy | dlt → `raw` |
 | `hcd_housing_completions.csv` | Units completed by jurisdiction and year | dlt → `raw`; also read by `04_impact.py` |
 | `city_budget_gaps.csv` | City budget gaps (comparison only) | dlt → `raw` |
+| `acs_new_home_value.csv` | California median value of homes built 2020 or later, ACS 2021–2024 | read by `ingest/` and documented in the input row |
+| `status_quo/` | Statewide city revenue by source, BLS CPI-U and the real-dollar series that feed Part 1 | `ingest/status_quo.py` |
+| `a2/` | City measures from 25 election reports (`city_tax_measures.csv`), checks, and each failed special tax's city-reported revenue (`ballot_stated_revenue.csv`) | `ingest/a2_measures.py`; read for A2's inputs |
 | `impact_assumptions.csv` | Every alternatives-model input: low / likely / high, unit, status, source | read by the model |
 | `impact_phases.csv` | When each alternative starts and reaches full scale | read by the model |
 
-**Statuses:** `official` · `published` · `design` · `assumption`. Only the first three count as sourced.
+**Statuses:** `official` · `published` · `design` · `assumption`. Only the first three count as sourced. No row
+is an `assumption` today, and new rows must come from a document or data file.
 
 ---
 

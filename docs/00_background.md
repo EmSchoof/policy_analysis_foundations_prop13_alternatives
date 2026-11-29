@@ -43,8 +43,8 @@ reform. TODO: confirm with the group.
 
 | Criterion | What the model provides |
 |---|---|
-| **Effectiveness** | New annual local revenue (A2, A3, A4); and **stability**: measured year-to-year volatility of each city revenue source (property vs. sales vs. other taxes) |
+| **Effectiveness** | New annual local revenue (A2 and A4 forecast from public data; A3 shown as a what-if at documented estimates); and **stability**: measured year-to-year volatility of each city revenue source (property vs. sales vs. other taxes) |
 | **Political feasibility** | The approval path per alternative (a table). Opposition ratings stay in the memo |
-| **Equity** | Taxpayer equity: the gap between new and long-held commercial property (A3). Government equity: each city's share of A4's allocation, from HCD completions |
+| **Equity** | Taxpayer equity: the gap between new and long-held commercial property (A3; reported from LAO, not modeled). Government equity: each city's share of A4's allocation, from HCD completions |
 | **Cost** | Change in state General Fund spending per alternative, under each Prop 98 test, against the $15B+ deficit |
 | **Cost: self-funded** | Self-funded = no rise in state General Fund spending, checked under each Prop 98 test (`outputs/tables/self_funding.csv`) |

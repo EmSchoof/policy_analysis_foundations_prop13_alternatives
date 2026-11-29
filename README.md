@@ -11,7 +11,7 @@
 <div align="center">
   <h2 align="center">Prop 13 Reform Alternatives: Status-Quo Forecast &amp; What-If Model</h2>
   <p align="center">
-    Break-even targets, what-if scenarios and a status-quo forecast for reforms that strengthen California cities' revenue.
+    Break-even targets, forecasts (A2, A4), an A3 what-if and a status-quo forecast for reforms that strengthen California cities' revenue.
     <br />
     <em>PPD 554: Foundations of Policy Analysis · Group Policy Analysis Project · USC Price, Fall 2026</em>
     <br /><br />
@@ -47,16 +47,18 @@
 
 ## What this model does, and doesn't
 
-It **forecasts** what California can measure today *if nothing changes*. It does **not** forecast what the
-alternatives would do until every input behind them has a source. Until then it states what each alternative would
-have to achieve (break-even) and what follows if one unknown takes a given value (what-if).
+It **forecasts** what California can measure today *if nothing changes*. For the alternatives it uses the method
+the public data allows: **A2 and A4 are forecast** from observed data (city special-tax measures and their
+city-reported revenue; HCD completions and Census new-home values), and **A3 is a what-if**, because the data it
+needs (company-owned property value, how often partial transfers happen) is not public. Every value comes from a
+document or data file; none is a team assumption.
 
 | Part | What it gives | Is it a forecast? | Reported? |
 |---|---|---|---|
 | **1. Status-quo forecast** | California cities' property and sales tax revenue and statewide housing completions *if nothing changes*, with a likely range; plus how stable each revenue source is | **Yes.** Fitted to 20+ years of State Controller and HCD data, tested on years the model hadn't seen | **Not yet:** waiting on the reference files in `data/` |
-| **2. Break-even targets** | What each alternative must achieve, e.g. "$10B of reassessed value raises $100M a year" | **No.** Arithmetic from the 1% rate, the design and the memo's benchmarks | Yes (two targets wait on inputs) |
-| **3. What-if scenarios** | For each alternative, the result if ONE unknown takes a smaller, middle or larger value, e.g. "if $75B of homes is completed a year, cities gain $750M a year at full scale" | **No.** Scenarios, not predictions | Yes |
-| **4. Impact simulation** | Projected local revenue and state cost per alternative, under each Prop 98 test | It would be | **Not yet.** Switched off until every input behind an alternative has a source; today none qualify |
+| **2. Break-even targets** | What each alternative must achieve, e.g. "$10B of added taxable value raises $100M a year" | **No.** Arithmetic from the 1% rate, the design and the memo's benchmarks | Yes |
+| **3. A3 what-if** | A3 at the revenue estimates documented for similar policies ($26M, $73M, $6.5B, $11.5B a year), as added taxable value, city revenue and state savings | **No.** Scenarios, not predictions: A3's data is not public | Yes |
+| **4. Impact simulation (A2, A4)** | Projected city revenue and state cost under each Prop 98 test, from low / likely / high values read from public data | **Yes**, from observed history | **Not yet.** Reported in the single model run |
 
 ## The alternatives
 
@@ -107,10 +109,11 @@ data source and where it lives in the repo.
    model is kept only if it beats "same as last year" by 10%. The forecast gives a low, likely and high outcome.
 3. **Set a break-even target for each alternative.** These come from the 1% rate, the proposal's design and the
    memo's benchmarks (e.g. the $15B deficit). They are targets, not forecasts.
-4. **Show what-if scenarios.** Each alternative's one deciding unknown is shown at a smaller, middle and larger
-   value. These are scenarios, not predictions.
-5. **Estimate impacts later.** A step-by-step simulation of each alternative is built. It stays switched off until
-   every step has a sourced number.
+4. **Show the A3 what-if.** A3's data is not public, so it is shown at the revenue estimates documented for similar
+   policies. These are scenarios, not predictions.
+5. **Forecast A2 and A4.** Their inputs are read from public data: A2 from the 15 failed city special taxes (2018 on)
+   with a city-reported revenue; A4 from HCD completions and the Census median value of new homes. A result is
+   reported only when every input has a source.
 
 **Learn more:** [Methods](docs/02_methods.md) has the formulas and the data-engineering detail.
 
@@ -188,12 +191,14 @@ policy_analysis_foundations_prop13_alternatives/
 
 ## Roadmap
 
-- [x] Four-part architecture: status-quo forecast, break-even targets, what-if scenarios, gated impact simulation
+- [x] Four-part architecture: status-quo forecast, break-even targets, A3 what-if, gated A2/A4 impact simulation
 - [x] Alternatives matched to the final memo (A2 55% threshold, A3 proportional reassessment, A4 housing allocation)
 - [x] Prop 98 test as a named scenario; approval paths as a feasibility table
-- [ ] Enter `sco_city_revenue_statewide.csv`, `boe_assessed_value.csv`, `hcd_housing_completions.csv`
-- [ ] Wire the API sources (State Controller, HCD, BLS CPI) in `ingest/sources.py`
-- [ ] Source `city_share` and `school_share` from LAO (2012b)
-- [ ] Pull CEDA local-measure results for A2
-- [ ] Replace the remaining `TEAM ASSUMPTION` rows; `outputs/tables/impact_evidence_gaps.csv` lists them
+- [x] Filled `hcd_housing_completions.csv` (HCD APR Table A2, 2018–2025) and `acs_new_home_value.csv` (Census ACS)
+- [x] City and school property tax shares from BOE Publication 306 (FY 2024-25)
+- [x] A2 data: failed city special taxes since 2009 and city-reported revenue for the 30 measures since 2018
+- [x] A3 reworked to a what-if at documented estimates; A2 and A4 reworked to forecasts; no team assumptions remain
+- [ ] Enter `sco_city_revenue_statewide.csv` and `boe_assessed_value.csv`, or wire the API sources in `ingest/sources.py`
+- [ ] Find city-reported revenue for the 15 measures since 2018 with no figure (raises the A2 floor)
+- [ ] One model run to regenerate the outputs
 - [ ] Write the conclusions once Part 1 reports

@@ -13,9 +13,9 @@ This document records *why* the model is built the way it is.
 |---|---|---|
 | City revenue isn't keeping up with costs | City budgets; Brennan (2026) | **Part 1** forecasts statewide city revenue by source if nothing changes |
 | Property tax is the steadier source | Dye & Reschovsky (2007); LAO (2026) | **Stability** is measured, not asserted: volatility of each revenue source (`revenue_stability.csv`) |
-| Two-thirds thresholds block local measures | LAO (2014b) | **A2** counts measures that won 55% to two-thirds and failed |
-| Entity ownership changes escape reassessment | AB 2372, SB 259 (2016, failed) analyses | **A3** is modeled from entity-held value and its untaxed turnover |
-| Long-held commercial property pays far less | LAO (2016): $2.69 vs $0.87 per sq ft | **A3** value gap; taxpayer equity |
+| Two-thirds thresholds block local measures | LAO (2014b) | **A2** is forecast from the city special taxes that won 55% to two-thirds and failed, with each city's own revenue estimate |
+| Entity ownership changes escape reassessment | AB 2372, SB 259 (2016, failed) analyses | **A3** is a what-if at the revenue estimates documented for similar policies, because entity-held value and turnover are not public |
+| Long-held commercial property pays far less | LAO (2016): $2.69 vs $0.87 per sq ft | Taxpayer equity (not modeled as an A3 input) |
 | Cities gain little from new housing | LAO (2012b, 2016) | **A4** pays cities 0.1% of new homes' value for 10 years; by-city shares from HCD |
 | The state can't absorb new costs | LAO (2026): $15B+ deficits | **Cost** is reported per alternative and against the deficit |
 
@@ -25,8 +25,12 @@ This document records *why* the model is built the way it is.
 |---|---|---|---|
 | **1. Status-quo forecast** | Cities' property and sales tax revenue and housing completions *if nothing changes*; stability of each revenue source | **Yes.** Fitted to history, tested on years the model hadn't seen | Not yet (no data) |
 | **2. Break-even targets** | What each alternative must achieve | **No.** Arithmetic from the 1% rate, the design and the memo's benchmarks | Yes |
-| **3. What-if scenarios** | The result if ONE unknown takes a smaller, middle or larger value | **No.** Scenarios, not predictions | Yes |
-| **4. Impact simulation** | Projected revenue and state cost | It would be | **Not yet.** Switched off until every input has a source |
+| **3. A3 what-if** | A3 at the revenue estimates documented for similar policies | **No.** Scenarios, not predictions | Yes |
+| **4. Impact simulation (A2, A4)** | Projected city revenue and state cost, from values read from public data | **Yes**, from observed history | Not yet; reported in the single model run |
+
+**Which method for which alternative:** the data decides. A2 and A4 have public data (observed measures and their
+city-reported revenue; HCD completions and Census new-home values), so they are forecast. A3's decisive inputs
+(company-owned property value, how often partial transfers happen) are not public, so A3 is a what-if.
 
 **The dividing line:** a series goes in Part 1 only if California has 20+ years of it and it would continue
 without any reform. Anything that depends on how an alternative is designed or how voters, companies or builders
@@ -43,7 +47,10 @@ path (`config.APPROVAL_PATHS`) but does not score opposition.
 | City revenue by source | **State Controller** city revenues, all cities | Audited, comparable, 20+ years; includes VLF in-lieu, the precedent for A4 |
 | Assessed value and the 1% levy | **BOE** Annual Report | The official statewide record |
 | Housing completions by city | **HCD** Annual Progress Reports (Gov. Code § 65400) | What A4 would use to track eligible units; also gives the by-city distribution |
-| Local measure results | **CEDA**, via LAO (2014b) | The record of every local measure's vote share |
+| City tax measures and their results | **CaliforniaCityFinance.com** election reports (2009–2026) | One report per election; city rows checked against each report's own summary |
+| A2 revenue per measure | **County voter information guides and city documents** | The city's own pre-election estimate, used as stated; official documents only |
+| City and school share of the 1% | **BOE Publication 306** (FY 2024-25) | Official statewide split |
+| Value of a new home | **Census ACS B25107**, California | Median value of homes built 2020 or later; the only California-specific series found |
 | Inflation (real dollars) | **BLS CPI-U**, Los Angeles area | The deflator for every real series |
 
 - **Hand-entered figures carry a source on every row;** a data check fails without one.
@@ -61,6 +68,10 @@ path (`config.APPROVAL_PATHS`) but does not score opposition.
 | **Prop 98 test as a named scenario** | It decides both A3's state savings and A4's state cost, and it is close to all-or-nothing | A 0–1 range centered on 0.5 |
 | A2 counts only measures that reached the ballot | No data exists on measures never placed on the ballot | Guessing a "discouraged measures" effect |
 | Results gated on sourced inputs | A result built on a placeholder reads as a finding | Reporting with a footnote |
+| **Documented values only** | Every input and what-if level comes from a document or data file | Chosen "small / middle / large" steps and team assumptions |
+| A2 is a floor | 15 of 30 measures since 2018 have no city-reported figure; none is filled in | Applying the average to the unreported measures |
+| A4 values held at completion | The 2% cap raises assessed value at most 2% a year; growth is not modeled | A real-growth assumption |
+| A2 amounts used as the city stated them | It is not the model's job to second-guess city projections | Adjusting or re-estimating them |
 
 ## 5. Engineering decisions
 

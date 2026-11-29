@@ -53,8 +53,9 @@ Context only (no data the model loads): Brown (2003), whose figures date from 19
 (2014) on tax increment financing, Lincoln Institute, Haveman & Sexton, League of California Cities,
 CalChamber, EdSource, CSAC, Washington Examiner.
 
-**Still needed:** CEDA measure-level results for A2 (special taxes, not bonds); the BOE Annual Report; county
-assessor new-construction values for A4; BOE LEOP counts for A3's turnover under a proportional rule.
+**Still needed:** city-reported revenue for the 15 failed city special taxes since 2018 that have none (A2 is a floor);
+the BOE Annual Report for assessed value. A3's company-owned property value and partial-transfer counts are not
+public, so A3 stays a what-if.
 
 ## 2. Downloaded public data
 

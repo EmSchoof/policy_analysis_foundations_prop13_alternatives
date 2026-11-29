@@ -5,8 +5,9 @@
 > **Key:** **A1** Status quo · **A2** 55% threshold for local special taxes · **A3** Proportional reassessment ·
 > **A4** Housing growth allocation.
 
-> **SKELETON.** Sections 2–4 are generated from sourced inputs today. Section 1 waits on the reference files in
-> `data/`; section 5 lists what blocks the impact simulation. Regenerate with `pnpm nx run prop13-forecast:report`
+> **SKELETON.** Sections 2–4 are generated from sourced inputs. Section 1 waits on the reference files in
+> `data/`; section 5 lists what is still missing. The charts reflect the last model run and refresh at the next
+> single run. Regenerate with `pnpm nx run prop13-forecast:report`
 > (from `prop13_model/`).
 
 ## 1. If nothing changes (status quo, A1)
@@ -24,20 +25,20 @@ test: property tax swings less than sales tax, especially in recessions.
 
 ![What each alternative must achieve](../outputs/charts/impact_break_even.png)
 
-## 3. What-if scenarios (not predictions)
+## 3. A3 what-if (not a prediction)
 
-![What-if scenarios](../outputs/charts/impact_what_if.png)
+![A3 what-if](../outputs/charts/impact_what_if.png)
 
-**A3 reality check (from published figures).** Entity-held property was assessed at $646B in 2014-15, about 71%
-of market value (SB 259 (2016, failed) analysis). Reassessing all of it would raise about $2.6B a year, well under Prop 15's
-$6.5B–$11.5B for full commercial reassessment. At the BOE's own 1% turnover assumption the model reproduces the
-BOE's $26M a year. Revenue builds as more entity property changes hands: at 2.5% a year it reaches roughly $0.6B a
-year by year 10. TODO: weigh this against the memo's "new, stable revenue" claim.
+**A3 what-if (documented estimates).** A3's data (company-owned property value, how often partial transfers happen)
+is not public, so A3 is not forecast. It is shown at the revenue estimates documented for similar policies: BOE's
+$26M a year (SB 259 (2016, failed)), BOE's $73M (AB 2372), and LAO's $6.5B–$11.5B (Prop 15, full commercial
+reassessment). Each is converted to added taxable value at the 1% rate; cities receive 12.2% and schools 53.5%
+(BOE, FY 2024-25). TODO: weigh this against the memo's "new, stable revenue" claim.
 
 **A4 precedent.** The Jobs-Housing Balance program paid $500–$1,300 per unit to 104 jurisdictions (LA received the
 largest award). Its budget was cut from $110M to $60M in 2001 and then eliminated, before $25M from Proposition 46
-funded the awards (HCD, 2007). A4 pays about $650 a year per $650K home
-for 10 years, and the memo's fix is to set it in statute.
+funded the awards (HCD, 2007). A4 pays about $720 a year per $722K home
+(the Census median for homes built 2020 or later) for 10 years, and the memo's fix is to set it in statute.
 
 ## 4. Feasibility, equity and cost
 
@@ -50,13 +51,13 @@ for 10 years, and the memo's fix is to set it in statute.
 
 ## 5. What the model can't estimate yet
 
-`outputs/tables/impact_evidence_gaps.csv` lists every unsourced input by alternative.
+`outputs/tables/impact_evidence_gaps.csv` lists every unsourced input by alternative (none today).
 
-| Alternative | Highest-impact first step |
+| Alternative | What is still missing |
 |---|---|
-| A2 | CEDA results: measure counts, vote shares and stated revenue |
-| A3 | BOE LEOP data for turnover; LAO (2012b) for the city and school shares |
-| A4 | HCD APR completions; county assessor new-construction values |
+| A2 | City-reported revenue for the 15 measures since 2018 with no figure (A2 is a floor); no source for measures before 2018 |
+| A3 | Not forecastable: company-owned property value and partial-transfer frequency are not public |
+| A4 | Census values are owner-reported for owner-occupied homes, not assessor values; HCD completions are gross |
 
 ## 6. Summary
 
