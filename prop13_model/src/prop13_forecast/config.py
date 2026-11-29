@@ -49,6 +49,9 @@ BLS_SERIES = {
 }
 
 # ---- Part 1: status-quo forecast -------------------------------------------
+# Every historical series starts here: FY 2004-05 is the first year after the 2004 VLF swap and the
+# start of the sales-tax "triple flip", so earlier years are not comparable (approved 2026-11-28).
+FIRST_DATA_FY = 2005
 # Series with 20+ years of California history that continue without any reform (analysis/02-03).
 # Each must beat "same as last year" out of sample to replace it (SELECTION_MIN_GAIN).
 FORECAST_TARGETS = {
