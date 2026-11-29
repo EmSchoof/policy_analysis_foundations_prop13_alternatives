@@ -124,20 +124,6 @@ PROP98_SOURCE = (
     "scenario. TODO: check the test LAO (2026) projects for each year"
 )
 
-# What-if scenarios (analysis/04_impact.py): ONE unknown per alternative at round steps. Chosen, not
-# sourced; everything else in each row must be official data or the proposal's design.
-WHAT_IF_NAMES = ("Smaller", "Middle", "Larger")
-WHAT_IF_LEVELS = {
-    "A2": (100e6, 300e6, 600e6),  # new special-tax revenue per year from measures that newly pass, USD
-    "A3": (
-        0.01,
-        0.025,
-        0.053,
-    ),  # share of entity-held property changing hands each year (BOE's SB 259 (2016, failed)
-    # assumption, a middle step, and LA County's 2002 commercial turnover)
-    "A4": (50e9, 75e9, 100e9),  # assessed value of homes completed per year, USD
-}
-
 # Approval path per alternative (political feasibility; reported as a table, never modeled).
 APPROVAL_PATHS = {
     "A1": ("None", "No action"),

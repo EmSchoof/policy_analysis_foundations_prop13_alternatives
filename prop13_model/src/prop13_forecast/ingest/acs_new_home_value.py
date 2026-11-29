@@ -1,4 +1,4 @@
-"""A4 data: California's median value of owner-occupied homes built 2020 or later (Census ACS 1-year, table B25107).
+"""A4 data: California's median value of homes built 2020 or later (Census ACS 1-year, table B25107).
 
     python -m prop13_forecast.ingest.acs_new_home_value
 

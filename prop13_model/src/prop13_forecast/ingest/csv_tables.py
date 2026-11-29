@@ -7,7 +7,7 @@ columns by group, and write one small file. Companion to `pdf_tables` (PDFs), `a
     rows = ct.sum_by(ct.stream_csv(URL), keys=("YEAR", "JURIS_NAME"), value_cols=("CO_A", "CO_B"))
     ct.save(rows, Path("data/x/summary.csv"), source={"url": URL})
 
-Every pull also writes `<file stem>_source.json` (via `api_tables.save`), so the file records where it came from.
+Every pull also writes `<file stem>_source.json` (via `api_tables.save`) recording where it came from.
 """
 
 from __future__ import annotations

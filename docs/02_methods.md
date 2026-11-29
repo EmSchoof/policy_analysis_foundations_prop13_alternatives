@@ -86,38 +86,42 @@ P10 / P50 / P90 for 10 years from a bootstrap of the selected model's out-of-sam
 (`modeling/stability.py`) for each city revenue source: the standard deviation of real log-growth, the worst year,
 and average growth in recession years (`config.RECESSION_FYS`).
 
-### B4. Break-even targets and what-if scenarios (`modeling/impact.py`)
+### B4. Break-even targets and the A3 what-if (`modeling/impact.py`)
 
-Both use **only sourced inputs**; anything else is listed as blocked with what it is waiting on.
+Each alternative is assessed in the way its data allows. **A2 and A4 are forecast** from public data (observed
+history sets each input's low / likely / high). **A3 is a what-if**, because the data it needs (company-owned
+property value, how often partial transfers happen) is not public. Everything uses **only sourced inputs**.
 
-| Alternative | Break-even target | What-if (one unknown) |
+| Alternative | Break-even target | Method |
 |---|---|---|
-| **A2** | Measures that must newly pass each year to add $100M a year (**blocked:** revenue per measure) | Newly passing measures raise $L a year → local revenue in year 1 and after 10 years (measures keep collecting); no state cost |
-| **A3** | $10B of added taxable value per $100M a year; **check:** at the BOE's 1% turnover the model gives $26.5M a year vs the BOE's $26M; **ceiling:** reassessing all $646B of entity property at its 41% gap gives $2.6B a year (vs Prop 15's $6.5B–$11.5B); turnover needed for $100M a year by year 10 (0.38% a year); value that gives cities $100M a year (**blocked:** city share) | Share of entity property changing hands each year (levels pending your approval) → local tax in year 1 and year 10, and state savings under Tests 2/3 |
-| **A4** | Home value completed per year that gives cities $100M a year at full scale; value whose state cost reaches 1% of the deficit, per Prop 98 test | Home value completed per year → city revenue and state cost at full scale, per Prop 98 test, as a share of the deficit |
+| **A2** | Measures that must newly pass each year to add $100M a year | Forecast (B5) from the 15 city special taxes since 2018 that got 55% to under two-thirds yes and have a city-reported revenue |
+| **A3** | $10B of added taxable value per $100M a year; value that gives cities $100M a year | What-if at the documented revenue estimates: $26M (BOE, SB 259 (2016, failed)), $73M (BOE, AB 2372), $6.5B and $11.5B (LAO, Prop 15) → added taxable value at the 1% rate, city revenue (12.2%) and state savings under Tests 2/3 (school share 53.5%) |
+| **A4** | Home value completed per year that gives cities $100M a year at full scale; value whose state cost reaches 1% of the deficit, per Prop 98 test | Forecast (B5) from HCD completions (2018–2025) and the Census median value of homes built 2020 or later |
 
 **Government equity (A4):** the 0.1% is the same everywhere, so each city's share of the allocation equals its
 share of completed homes. `04_impact.py` reports the top 10 cities and their combined share from HCD data.
 
-### B5. Impact simulation (not reported yet)
+### B5. Impact simulation (A2 and A4; not reported yet)
 
-FY 2027-28 to FY 2036-37, real FY 2026-27 dollars, 20,000 draws, run once per Prop 98 scenario.
+FY 2027-28 to FY 2036-37, 20,000 draws, run once per Prop 98 scenario. A2 amounts are each city's own nominal
+estimate; A4 values are held at their value at completion (the 2% cap would raise them at most 2% a year).
 
 ```
-A2  new revenue_t   = sum over past years of (measures a year x share winning 55%-66.7% x revenue per measure)
+A2  new revenue_t   = sum over past years of (measures a year x city-reported revenue per measure)
     state cost_t    = 0
-A3  added value_t   = entity value x untaxed turnover x (1 - turnover)^t x market-to-assessed gap
-    local revenue_t = 1% x sum of past cohorts of added value;  city revenue_t = local revenue_t x city share
-    state cost_t    = - local revenue_t x school share x Prop 98 offset          (negative = savings)
-A4  city revenue_t  = 0.1% x sum over the last 10 years of (new homes x assessed value per home)
+A4  city revenue_t  = 0.1% x sum over the last 10 years of (homes completed x median new-home value)
     state cost_t    = city revenue_t x Prop 98 offset          (the General Fund backfills ERAF's loss)
 ```
 
+A3 is not simulated; see B4.
+
 ### B6. Known limitations
 
-- **A2** counts only measures that reached the ballot; a lower threshold may also bring more measures forward.
-  Special taxes may be parcel taxes (stable) or sales taxes (volatile); TODO classify CEDA measures by base.
-- **A3** ignores deals restructured to avoid reassessment (lowers revenue). `a3_entity_av` ($646B) is a 2014-15
-  figure in nominal dollars, not yet restated in FY 2026-27 dollars, so A3 results are understated for now.
-- **A4** counts only homes assumed completed; any extra homes the incentive causes are not modeled.
+- **A2** is a floor: 15 of the 30 measures since 2018 have no city-reported figure and add nothing. It counts only
+  measures that reached the ballot; a lower threshold may also bring more measures forward. City estimates are used
+  as stated, in nominal dollars. Special taxes may be parcel taxes (stable) or sales taxes (volatile).
+- **A3** is a what-if at estimates documented for similar policies (2014–2020); it is not a forecast of A3.
+- **A4** counts only homes completed; extra homes the incentive causes are not modeled. HCD completions are gross
+  (demolitions not subtracted) and omit jurisdictions that did not file. New-home value is owner-reported for
+  owner-occupied homes (Census ACS), not an assessor value.
 - `school_share` and `city_share` are statewide averages; ERAF shares vary widely by county.

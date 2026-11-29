@@ -1,30 +1,39 @@
-"""Alternatives model: what each alternative ADDS on top of the status quo (A1), in three layers.
+"""Alternatives model: what each alternative ADDS on top of the status quo (A1).
+
+Two methods, chosen by what the public data allows:
+  FORECAST  (A2, A4)  the data is public, so the model projects it: observed history gives each
+                      input's low / likely / high, and the chain below is simulated (Part 4).
+  WHAT-IF   (A3)      the data is not public (company-owned property value, how often partial
+                      transfers occur), so A3 is never forecast: it is shown at the documented
+                      revenue estimates of similar policies (Part 3).
 
   Part 2  Break-even targets   arithmetic from official rates, the design and the memo's benchmarks
-  Part 3  What-if scenarios    ONE unknown per alternative at chosen levels, everything else sourced
-  Part 4  Impact simulation    the full cause-and-effect chain below, Monte Carlo over input ranges;
-                               reported only once every input behind an alternative has a source
+  Part 3  What-if (A3)         the documented estimates, converted to added taxable value at the 1% rate
+  Part 4  Impact simulation    A2 and A4 only; Monte Carlo over input ranges, reported only when every
+                               input behind an alternative has a source
 
 Status quo (A1) is the baseline: every outcome is an increment over it, so A1 is zero by
 construction (Part 1, the status-quo forecast, lives in analysis/02-03). Each arrow below is a row in
 data/impact_assumptions.csv. Criteria: effectiveness = new local revenue (and its source, for
 stability); cost = change in state General Fund spending (positive = cost to the state).
 
-  A2 55% threshold for local     special-tax measures a year x share winning 55% to two-thirds
-     special taxes               x revenue per measure -> new local revenue; each year's measures
-                                 keep collecting, so revenue accumulates. No state cost.
-  A3 Proportional reassessment   entity-held value not yet reassessed x untaxed turnover
-                                 -> newly reassessed value x market-to-assessed gap x 1%
-                                 -> new local property tax (accumulates); cities get `city_share`.
-                                 State savings = new tax x school share x Prop 98 offset.
-  A4 Housing growth allocation   net new homes x assessed value x 0.1%, for 10 years per cohort
-                                 -> city revenue, shifted from ERAF; state cost = that shift x
-                                 Prop 98 offset (the General Fund backfills schools under Tests 2/3).
+  A2 55% threshold for local     city special taxes a year that got 55% to two-thirds yes (with a
+     special taxes               city-reported revenue) x that revenue per measure -> new city
+                                 revenue; each year's measures keep collecting, so revenue accumulates.
+                                 A floor: measures with no reported figure add nothing. No state cost.
+  A3 Proportional reassessment   (what-if) documented revenue estimate -> added taxable value at the 1%
+                                 rate; cities get `city_share`. State savings = new tax x school share
+                                 x Prop 98 offset.
+  A4 Housing growth allocation   units completed x median value of a new home x 0.1%, for 10 years per
+                                 cohort -> city revenue, shifted from ERAF (inside the fixed 1%); state
+                                 cost = that shift x Prop 98 offset (the General Fund backfills schools
+                                 under Tests 2/3).
 
-The Prop 98 offset is a named scenario (config.PROP98_SCENARIOS), not a range. Outputs are in real
-(FY 2026-27) dollars. Not modeled (stated, not hidden): deals restructured to avoid A3; measures
-that would not be placed on the ballot at all under today's threshold (A2 counts only measures that
-reached the ballot); homes built because of A4 beyond those assumed completed.
+The Prop 98 offset is a named scenario (config.PROP98_SCENARIOS), not a range. Outputs are in dollars as
+reported by their sources (A2 amounts are each city's own nominal estimate; A4 values are held at their
+value at completion: the 2% cap would raise them at most 2% a year, which is not modeled). Not modeled
+(stated, not hidden): deals restructured to avoid A3; measures that would not be placed on the ballot at
+all under today's threshold; homes built because of A4 beyond those completed.
 """
 
 from __future__ import annotations
@@ -127,11 +136,11 @@ def override(a: Assumption, low: float, mode: float, high: float, status: str, s
 # Inputs each alternative's simulated result depends on. A result is reported only when every one
 # of these has a source (see `evidence_gaps`); otherwise it would be a guess.
 INPUTS_BY_ALT = {
-    "A2": ("a2_measures_per_year", "a2_newly_passing_share", "a2_revenue_per_measure"),
-    "A3": ("prop_tax_rate", "school_share", "city_share", "value_growth", "a3_entity_av",
-           "a3_untaxed_transfer_rate", "a3_value_gap"),
-    "A4": ("value_growth", "a4_net_new_units", "a4_new_unit_av", "a4_extra_share"),
-}  # fmt: skip
+    "A2": ("a2_measures_per_year", "a2_revenue_per_measure"),
+    "A3": ("prop_tax_rate", "school_share", "city_share"),  # what-if only; never simulated
+    "A4": ("a4_net_new_units", "a4_new_unit_av", "a4_extra_share"),
+}
+SIMULATED = ("A2", "A4")  # forecast alternatives; A3 is a what-if because its data is not public
 
 
 def label(alt: str) -> str:
@@ -157,8 +166,8 @@ def evidence_gaps(A: dict[str, Assumption], alts: tuple[str, ...] = ALTS) -> lis
     ]
 
 
-def reportable(A: dict[str, Assumption], alts: tuple[str, ...] = ALTS) -> tuple[str, ...]:
-    """Alternatives whose impact simulation may be reported (no unsourced input)."""
+def reportable(A: dict[str, Assumption], alts: tuple[str, ...] = SIMULATED) -> tuple[str, ...]:
+    """Forecast alternatives whose impact simulation may be reported (no unsourced input)."""
     return tuple(alt for alt in alts if not unsourced(A, INPUTS_BY_ALT[alt]))
 
 
@@ -197,8 +206,6 @@ def break_even_targets(
     """
     c = _Collector(A)
     m = lambda k: A[k].mode  # noqa: E731
-    sb259 = benchmarks["sb259_boe_revenue_estimate"][1]
-    p15 = (benchmarks["prop15_local_revenue_low"][1], benchmarks["prop15_local_revenue_high"][1])
     deficit = benchmarks["state_deficit_per_year"][1]
 
     c.add(
@@ -212,38 +219,6 @@ def break_even_targets(
         "added taxable value per $100M a year of new local property tax",
         ("prop_tax_rate",),
         lambda: {"value": 100e6 / m("prop_tax_rate"), "unit": "USD", "compared_with": ""},
-    )
-    pool = ("a3_entity_av", "a3_value_gap", "prop_tax_rate")
-    ceiling = lambda: m("a3_entity_av") * m("a3_value_gap") * m("prop_tax_rate")  # noqa: E731
-    c.add(
-        "A3",
-        "check: year-1 revenue at the BOE's SB 259 (2016, failed) assumption (1% of entity property a year)",
-        pool,
-        lambda: {
-            "value": 0.01 * ceiling(),
-            "unit": "USD/yr",
-            "compared_with": f"SB 259 (2016, failed) BOE estimate, ${sb259 / 1e6:,.0f}M a year",
-        },
-    )
-    c.add(
-        "A3",
-        "ceiling: revenue if every entity-held property were reassessed",
-        pool,
-        lambda: {
-            "value": ceiling(),
-            "unit": "USD/yr",
-            "compared_with": f"Prop 15 (full commercial), ${p15[0] / 1e9:,.1f}B-${p15[1] / 1e9:,.1f}B",
-        },
-    )
-    c.add(
-        "A3",
-        f"share of entity property that must change hands each year to add $100M a year by year {horizon}",
-        pool,
-        lambda: {
-            "value": 1 - (1 - min(100e6 / ceiling(), 1.0)) ** (1 / horizon),
-            "unit": "share/yr",
-            "compared_with": "BOE assumed 1% a year for SB 259 (2016, failed) (90% rule)",
-        },
     )
     c.add(
         "A3",
@@ -277,74 +252,40 @@ def break_even_targets(
 
 
 # ---------------------------------------------------------------------------
-# Part 3: what-if scenarios (one unknown per alternative)
+# Part 3: what-if (A3 only)
 # ---------------------------------------------------------------------------
-def what_if_scenarios(
-    A: dict[str, Assumption],
-    levels: dict[str, tuple[float, ...]],
-    names: tuple[str, ...],
-    benchmarks: dict,
-    prop98: dict[str, float],
-    allocation_years: int,
-    horizon: int,
-) -> tuple[list[dict], list[dict]]:
-    """Scenarios, not predictions: each row varies ONE unknown at stated levels; everything else is
-    official data, the design or a benchmark. Rows needing an unsourced input go to `blocked`.
+# A3's data is not public, so it is never forecast. Its levels are revenue estimates documented for
+# similar policies (config.BENCHMARKS keys below); each is converted to added taxable value at the 1% rate.
+A3_WHAT_IF_LEVELS = {
+    "sb259_boe_revenue_estimate": "BOE, SB 259 (2016, failed)",
+    "ab2372_boe_revenue_estimate": "BOE, AB 2372 (2014)",
+    "prop15_local_revenue_low": "LAO, Prop 15 (2020), low",
+    "prop15_local_revenue_high": "LAO, Prop 15 (2020), high",
+}
 
-    A2: if newly passing measures raise $L a year -> local revenue in year 1 and after `horizon` years
-        (each year's measures keep collecting). No state cost.
-    A3: if r of entity-held property changes hands each year -> local property tax in year 1 and after
-        `horizon` years (the unreassessed pool shrinks), and state savings under Tests 2/3.
-    A4: if $V of homes is completed each year -> city revenue and state cost at full scale, per
-        Prop 98 test, and that cost as a share of the LAO deficit.
+
+def what_if_scenarios(A: dict[str, Assumption], benchmarks: dict) -> tuple[list[dict], list[dict]]:
+    """A3 at each documented revenue estimate. Scenarios, not predictions.
+
+    local revenue = the documented estimate; added taxable value = estimate / 1% rate;
+    city revenue = estimate x city share; state savings under Prop 98 Tests 2/3 = estimate x school share.
+    Returns (rows, blocked).
     """
     c = _Collector(A)
-    deficit = benchmarks["state_deficit_per_year"][1]
-    for name, lv in zip(names, levels["A2"], strict=True):
-        c.add(
-            "A2",
-            f"{name}: ${lv / 1e6:,.0f}M a year of newly passing measures",
-            (),
-            lambda lv=lv, name=name: {
-                "scenario": name,
-                "level": lv,
-                "local_revenue_year1": lv,
-                "local_revenue_final_year": lv * horizon,
-                "state_cost": 0.0,
-            },
-        )
-    ceiling = A["a3_entity_av"].mode * A["a3_value_gap"].mode * A["prop_tax_rate"].mode
-    for name, lv in zip(names, levels["A3"], strict=True):
+    for key, name in A3_WHAT_IF_LEVELS.items():
+        rev = benchmarks[key][1]
         c.add(
             "A3",
-            f"{name}: {lv:.1%} of entity-held property changes hands each year",
-            ("a3_entity_av", "a3_value_gap", "prop_tax_rate", "school_share"),
-            lambda lv=lv, name=name: (
-                lambda final: {
-                    "scenario": name,
-                    "level": lv,
-                    "local_revenue_year1": lv * ceiling,
-                    "local_revenue_final_year": final,
-                    "state_savings_final_year_tests_2_3": final * A["school_share"].mode,
-                }
-            )(ceiling * (1 - (1 - lv) ** horizon)),
+            f"{name}: ${rev / 1e6:,.0f}M a year",
+            INPUTS_BY_ALT["A3"],
+            lambda rev=rev, name=name: {
+                "scenario": name,
+                "local_revenue": rev,
+                "added_taxable_value": rev / A["prop_tax_rate"].mode,
+                "city_revenue": rev * A["city_share"].mode,
+                "state_savings_tests_2_3": rev * A["school_share"].mode,
+            },
         )
-    for name, lv in zip(names, levels["A4"], strict=True):
-        for test, off in prop98.items():
-            c.add(
-                "A4",
-                f"{name}: ${lv / 1e9:,.0f}B of homes a year, Prop 98 {test}",
-                ("a4_extra_share",),
-                lambda lv=lv, off=off, name=name: (
-                    lambda city: {
-                        "scenario": name,
-                        "level": lv,
-                        "city_revenue_full_scale": city,
-                        "state_cost_full_scale": city * off,
-                        "share_of_state_deficit": city * off / deficit,
-                    }
-                )(lv * A["a4_extra_share"].mode * allocation_years),
-            )
     return c.rows, c.blocked
 
 
@@ -431,28 +372,19 @@ def simulate(
 ) -> Result:
     """One Prop 98 scenario (`prop98_offset`): run once per entry in config.PROP98_SCENARIOS."""
     d = {k: a.draw(n, rng) for k, a in A.items()}
-    t = np.arange(len(years))
     res = Result(years=years)
-    on = {alt: ramp(years, *phases[alt][:2]) for alt in ALTS}
+    on = {alt: ramp(years, *phases[alt][:2]) for alt in SIMULATED}
     zero = np.zeros(n)
 
     # A2: each year's newly passing measures keep collecting for the rest of the window.
-    new_measures = d["a2_measures_per_year"] * d["a2_newly_passing_share"] * d["a2_revenue_per_measure"]
-    a2 = cohort_sum(new_measures[:, None] * on["A2"], zero)
+    new_revenue = d["a2_measures_per_year"] * d["a2_revenue_per_measure"]
+    a2 = cohort_sum(new_revenue[:, None] * on["A2"], zero)
     res.series["A2_local_revenue"] = a2
     res.series["A2_state_cost"] = np.zeros_like(a2)
 
-    # A3: the pool of entity value not yet reassessed shrinks as it turns over.
-    rate = d["a3_untaxed_transfer_rate"][:, None]
-    added_value = d["a3_entity_av"][:, None] * rate * (1 - rate) ** t * on["A3"] * d["a3_value_gap"][:, None]
-    a3 = cohort_sum(added_value, d["value_growth"]) * d["prop_tax_rate"][:, None]
-    res.series["A3_local_revenue"] = a3
-    res.series["A3_city_revenue"] = a3 * d["city_share"][:, None]
-    res.series["A3_state_cost"] = -a3 * (d["school_share"] * prop98_offset)[:, None]  # savings
-
     # A4: each year's homes earn the extra share for `allocation_years` years, shifted from ERAF.
     new_value = (d["a4_net_new_units"] * d["a4_new_unit_av"])[:, None] * on["A4"]
-    a4 = cohort_sum(new_value, d["value_growth"], allocation_years) * d["a4_extra_share"][:, None]
+    a4 = cohort_sum(new_value, zero, allocation_years) * d["a4_extra_share"][:, None]
     res.series["A4_local_revenue"] = a4
     res.series["A4_state_cost"] = a4 * prop98_offset
     return res
@@ -461,15 +393,12 @@ def simulate(
 # (alternative, series, how to summarize, label). "sum" = window total; "last" = final-year value.
 HEADLINES = [
     ("A2", "A2_local_revenue", "last", "A2 new local revenue, final year ($/yr)"),
-    ("A3", "A3_local_revenue", "last", "A3 new local property tax, final year ($/yr)"),
-    ("A3", "A3_city_revenue", "last", "A3 new city property tax, final year ($/yr)"),
-    ("A3", "A3_state_cost", "last", "A3 change in state cost, final year ($/yr; negative = savings)"),
     ("A4", "A4_local_revenue", "last", "A4 city revenue, final year ($/yr)"),
     ("A4", "A4_state_cost", "last", "A4 state cost, final year ($/yr)"),
 ]
 
 
-def summarize(res: Result, alts: tuple[str, ...] = ALTS, q=(0.10, 0.50, 0.90)) -> list[dict]:
+def summarize(res: Result, alts: tuple[str, ...] = SIMULATED, q=(0.10, 0.50, 0.90)) -> list[dict]:
     out = []
     for alt, key, how, text in HEADLINES:
         if alt not in alts:

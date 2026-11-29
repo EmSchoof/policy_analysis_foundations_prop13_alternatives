@@ -4,8 +4,8 @@
 # Question: what does each alternative ADD to the status quo, against the memo's four criteria?
 #
 #   Part 2  Break-even targets  official rates, the design, the memo's benchmarks   reported
-#   Part 3  What-if scenarios   one unknown per alternative, all else sourced         reported
-#   Part 4  Impact simulation   full chain, Monte Carlo over input ranges             only once every input
+#   Part 3  What-if (A3)        A3's data is not public: documented estimates        reported
+#   Part 4  Impact simulation   A2, A4: forecast from public data, Monte Carlo       only once every input
 #                                                                                     behind it is sourced
 #   Feasibility                 approval path per alternative (APPROVAL_PATHS)        reported, not modeled
 #   Government equity (A4)      each city's share of completed homes (HCD)            once HCD data exists
@@ -109,59 +109,31 @@ pages.append(("impact_break_even", pathway_chart(
     height=1.8 + 0.75 * len(rows))))  # fmt: skip
 
 # %% [markdown]
-# ## 4. Part 3: what-if scenarios (reported; not predictions)
+# ## 4. Part 3: what-if (A3 only; not a prediction)
+# A3's data (company-owned property value, how often partial transfers occur) is not public, so A3 is shown
+# at the revenue estimates documented for similar policies, never forecast.
 
 # %%
-scen, blocked_s = impact.what_if_scenarios(
-    A, config.WHAT_IF_LEVELS, config.WHAT_IF_NAMES, BENCH, PROP98, config.ALLOCATION_YEARS, H
-)
+scen, blocked_s = impact.what_if_scenarios(A, BENCH)
 write_csv(scen, config.TABLES_DIR / "impact_what_if_scenarios.csv")
-by = defaultdict(list)
-for r in scen:
-    by[(r["alternative"][:2], r["scenario"])].append(r)
 
 
-def cell(alt: str, name: str) -> str:
-    rs = by[(alt, name)]
-    if not rs:
-        return ""
-    r = rs[0]
-    if alt == "A2":
-        return f"{usd(r['level'])}/yr newly approved: {usd(r['local_revenue_year1'])} in year 1, " \
-               f"{usd(r['local_revenue_final_year'])} by year {H}; no state cost"  # fmt: skip
-    if alt == "A3":
-        return (
-            f"{r['level']:.1%} a year: {usd(r['local_revenue_year1'])} in year 1, "
-            f"{usd(r['local_revenue_final_year'])} by year {H}; state saves "
-            f"{usd(r['state_savings_final_year_tests_2_3'])} (Tests 2/3)"
-        )
-    cost = {x["item"].rsplit("Prop 98 ", 1)[1]: x for x in rs}
-    t23 = cost["Test 2 or 3"]
-    return (f"{usd(r['level'])} of homes/yr: cities {usd(r['city_revenue_full_scale'])} a year; state "
-            f"{usd(cost['Test 1']['state_cost_full_scale'])} (Test 1) or {usd(t23['state_cost_full_scale'])} "
-            f"(Tests 2/3, {t23['share_of_state_deficit']:.1%} of the deficit)")  # fmt: skip
-
-
-QUESTION = {
-    "A2": "Measures that newly pass at 55% raise this much a year → local revenue as they accumulate",
-    "A3": "This share of $646B of entity-held property changes hands a year → new local property tax",
-    "A4": "This much home value is completed each year → city revenue and state cost at full scale",
-}
-rows = []
-for alt in impact.ALTS:
-    block = [b for b in blocked_s if b["alternative"].startswith(alt)]
-    cells = [f"Waiting on: {waiting(block[0])}", "", ""] if block else \
-        [cell(alt, n) for n in config.WHAT_IF_NAMES]  # fmt: skip
-    rows.append({"rec": alt, "name": impact.label(alt), "chain": QUESTION[alt],
-                 "kpi": cells[0], "short": cells[1], "long": cells[2]})  # fmt: skip
+if blocked_s:
+    rows = blocked_rows(blocked_s)
+else:
+    rows = [{"rec": "A3", "name": impact.label("A3"), "chain": r["scenario"],
+             "kpi": f"{usd(r['local_revenue'])} a year on {usd(r['added_taxable_value'])} of added value",
+             "short": f"Cities: {usd(r['city_revenue'])} a year",
+             "long": f"State saves {usd(r['state_savings_tests_2_3'])} (Tests 2/3)"}
+            for r in scen]  # fmt: skip
 pages.append(("impact_what_if", pathway_chart(
-    rows, ("Alternative", "What if…", *config.WHAT_IF_NAMES),
-    title="What-if scenarios (not predictions)",
-    subtitle="Each row varies one unknown at chosen levels; everything else is official data, the design "
-    "or the memo's benchmarks.",
-    source=f"Levels: config.WHAT_IF_LEVELS (chosen, not sourced). Deficit: LAO (2026), "
-    f"{usd(DEFICIT)} a year. These scenarios are not forecasts.",
-    height=6.0, xs=(0.0, 0.17, 0.38, 0.59, 0.80), widths=(20, 26, 26, 26, 26),
+    rows, ("Alternative", "Documented estimate", "Local revenue", "Cities", "State"),
+    title="A3 what-if (not a prediction)",
+    subtitle="A3's data is not public, so it is shown at revenue estimates documented for similar policies, "
+    "converted at the 1% rate.",
+    source="BOE on SB 259 (2016, failed) and AB 2372 (2014); LAO (2020) on Prop 15. "
+    "Shares of the 1%: BOE Publication 306 (FY 2024-25).",
+    height=1.8 + 0.75 * len(rows), xs=(0.0, 0.17, 0.38, 0.59, 0.80), widths=(20, 26, 26, 26, 26),
     muted=("chain",))))  # fmt: skip
 
 # %% [markdown]
@@ -185,11 +157,11 @@ if hcd:
 
 # %% [markdown]
 # ## 6. Part 4: the gate
-# A projected result is reported only for alternatives with no unsourced input. Today none qualify.
+# A projected result is reported only for forecast alternatives (A2, A4) with no unsourced input.
 
 # %%
 ready = impact.reportable(A)
-for alt in impact.ALTS:
+for alt in impact.SIMULATED:
     if alt not in ready:
         n = sum(g["alternative"].startswith(alt) for g in gaps)
         print(f"{impact.label(alt)}: no projected result reported; {n} unsourced input(s)")

@@ -1,4 +1,4 @@
-"""A4 data: housing units completed, by city/county and year, from HCD's Annual Progress Report (APR) Table A2.
+"""A4 data: housing units completed, by city and year, from HCD's Annual Progress Report (APR) Table A2.
 
     python -m prop13_forecast.ingest.hcd_completions
 
