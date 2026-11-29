@@ -120,11 +120,6 @@ def load_assumptions(path: Path) -> dict[str, Assumption]:
     return out
 
 
-def load_phases(path: Path) -> dict[str, tuple[int, int, str]]:
-    """alternative -> (first FY with any effect, first FY at full scale, source)."""
-    return {r["alternative"]: (int(r["start_fy"]), int(r["full_fy"]), r["source"]) for r in _rows(path)}
-
-
 def override(a: Assumption, low: float, mode: float, high: float, status: str, source: str) -> Assumption:
     """Replace a placeholder with a data-derived value (data takes precedence)."""
     return replace(a, low=low, mode=mode, high=high, status=status, source=source)
@@ -333,14 +328,6 @@ def self_funding(prop98: dict[str, float]) -> list[dict]:
 # ---------------------------------------------------------------------------
 # Part 4: impact simulation
 # ---------------------------------------------------------------------------
-def ramp(years: np.ndarray, start: int, full: int) -> np.ndarray:
-    """Program scale by year: 0 before start, rising linearly to 1 at `full`."""
-    y = np.asarray(years, float)
-    if full <= start:
-        return (y >= start).astype(float)
-    return np.clip((y - start + 1) / (full - start + 1), 0.0, 1.0)
-
-
 def cohort_sum(inflow: np.ndarray, growth: np.ndarray, life: int | None = None) -> np.ndarray:
     """Sum of past cohorts, each growing at `growth` per year and lasting `life` years.
 
@@ -366,24 +353,22 @@ def simulate(
     years: np.ndarray,
     n: int,
     rng: np.random.Generator,
-    phases: dict[str, tuple[int, int, str]],
     prop98_offset: float,
     allocation_years: int,
 ) -> Result:
     """One Prop 98 scenario (`prop98_offset`): run once per entry in config.PROP98_SCENARIOS."""
     d = {k: a.draw(n, rng) for k, a in A.items()}
     res = Result(years=years)
-    on = {alt: ramp(years, *phases[alt][:2]) for alt in SIMULATED}
     zero = np.zeros(n)
 
     # A2: each year's newly passing measures keep collecting for the rest of the window.
     new_revenue = d["a2_measures_per_year"] * d["a2_revenue_per_measure"]
-    a2 = cohort_sum(new_revenue[:, None] * on["A2"], zero)
+    a2 = cohort_sum(new_revenue[:, None] * np.ones(len(years)), zero)
     res.series["A2_local_revenue"] = a2
     res.series["A2_state_cost"] = np.zeros_like(a2)
 
     # A4: each year's homes earn the extra share for `allocation_years` years, shifted from ERAF.
-    new_value = (d["a4_net_new_units"] * d["a4_new_unit_av"])[:, None] * on["A4"]
+    new_value = (d["a4_net_new_units"] * d["a4_new_unit_av"])[:, None] * np.ones(len(years))
     a4 = cohort_sum(new_value, zero, allocation_years) * d["a4_extra_share"][:, None]
     res.series["A4_local_revenue"] = a4
     res.series["A4_state_cost"] = a4 * prop98_offset

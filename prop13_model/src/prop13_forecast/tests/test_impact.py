@@ -6,7 +6,7 @@ import pytest
 from prop13_forecast import config
 from prop13_forecast.modeling import impact
 
-YEARS = np.arange(config.FIRST_FY, config.LAST_FY + 1)
+YEARS = np.arange(1, config.IMPACT_YEARS + 1)
 PROP98 = config.PROP98_SCENARIOS
 BENCH = config.BENCHMARKS
 
@@ -18,7 +18,7 @@ def A():
 
 @pytest.fixture(scope="module")
 def sim():
-    return dict(phases=impact.load_phases(config.IMPACT_PHASES), allocation_years=config.ALLOCATION_YEARS)
+    return dict(allocation_years=config.ALLOCATION_YEARS)
 
 
 @pytest.fixture(scope="module")
@@ -31,11 +31,6 @@ def test_alternatives_match_the_final_memo():
     assert set(config.APPROVAL_PATHS) == set(impact.ALTERNATIVES)
 
 
-def test_ramp():
-    np.testing.assert_allclose(impact.ramp(np.array([2027, 2028, 2029, 2030]), 2028, 2029), [0, 0.5, 1, 1])
-    np.testing.assert_allclose(impact.ramp(np.array([2027, 2028]), 2028, 2028), [0, 1])
-
-
 def test_cohort_sum_life_drops_old_cohorts():
     inflow = np.ones((1, 5))
     np.testing.assert_allclose(impact.cohort_sum(inflow, np.zeros(1), life=2)[0], [1, 2, 2, 2, 2])
@@ -45,7 +40,6 @@ def test_cohort_sum_life_drops_old_cohorts():
 def test_inputs_are_valid_and_gated_inputs_exist(A, sim):
     assert all(a.source and a.status in impact.STATUSES for a in A.values())
     assert all(k in A for keys in impact.INPUTS_BY_ALT.values() for k in keys)
-    assert set(sim["phases"]) == set(impact.ALTS)
     assert "prop98_offset" not in A  # a named scenario, not a range
 
 
@@ -122,12 +116,11 @@ def test_a4_costs_the_state_only_under_tests_2_3(A, sim):
     assert not any(k.startswith("A3") for k in r)  # A3 is a what-if, never simulated
 
 
-def test_a2_accumulates_from_its_start_year(A, sim):
+def test_a2_accumulates_from_year_one(A, sim):
     fixed = {k: a.fixed() for k, a in A.items()}
     r = impact.simulate(fixed, YEARS, 1, np.random.default_rng(0), prop98_offset=1.0, **sim)
     per_year = A["a2_measures_per_year"].mode * A["a2_revenue_per_measure"].mode
-    start = sim["phases"]["A2"][0]
-    expected = per_year * np.clip(YEARS - start + 1, 0, None)
+    expected = per_year * YEARS
     np.testing.assert_allclose(r.series["A2_local_revenue"][0], expected)
 
 

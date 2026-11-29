@@ -1,6 +1,6 @@
 """Single source of truth for paths, sources, the alternatives' design and report settings.
 
-SKELETON: the structure matches the final model; values marked TODO are waiting on data.
+SKELETON: the structure matches the final model.
 """
 
 from __future__ import annotations
@@ -97,12 +97,11 @@ SCENARIO_QUANTILES = (0.10, 0.50, 0.90)
 
 # ---- Parts 2-4: the alternatives ---------------------------------------------
 IMPACT_ASSUMPTIONS = DATA_DIR / "impact_assumptions.csv"
-IMPACT_PHASES = DATA_DIR / "impact_phases.csv"
-IMPACT_INPUT_FILES = (IMPACT_ASSUMPTIONS, IMPACT_PHASES)
+IMPACT_INPUT_FILES = (IMPACT_ASSUMPTIONS,)
 
-# Fiscal years projected (bills introduced in 2027 take effect in FY 2027-28 at the earliest).
-FIRST_FY = 2028
-LAST_FY = 2037
+# Alternatives are projected as years since implementation (year 1 to 10), not calendar years: no start
+# date is assumed.
+IMPACT_YEARS = 10
 IMPACT_SIMS = 20_000
 IMPACT_SEED = 554
 
@@ -116,12 +115,12 @@ ALLOCATION_YEARS = 10
 #   Tests 2/3: the guarantee grows from last year's total, so school property tax offsets the
 #           state's General Fund share about dollar for dollar.
 # Applied to A3 (new school property tax -> state savings) and A4 (ERAF shifted to cities -> state
-# backfill). TODO: confirm both values and the test LAO expects in each projected year.
+# backfill). Both cases are always shown; the model does not pick one.
 PROP98_SCENARIOS = {"Test 1": 0.0, "Test 2 or 3": 1.0}
 PROP98_SOURCE = (
     "LAO (2017), Proposition 98 outlook: 'In most years, Test 2 or Test 3 is operative', with property tax "
     "increases 'usually reducing General Fund costs dollar-for-dollar'; Test 1 is operative in its recession "
-    "scenario. TODO: check the test LAO (2026) projects for each year"
+    "scenario. LAO (2026) shows Test 1 operative from 2024-25 through 2026-27"
 )
 
 # Approval path per alternative (political feasibility; reported as a table, never modeled).

@@ -74,7 +74,6 @@ Warnings: no data yet, no deflator, the 1% levy far from 1% of assessed value, o
 | `status_quo/` | Statewide city revenue by source, BLS CPI-U and the real-dollar series that feed Part 1 | `ingest/status_quo.py` |
 | `a2/` | City measures from 25 election reports (`city_tax_measures.csv`), checks, and each failed special tax's city-reported revenue (`ballot_stated_revenue.csv`) | `ingest/a2_measures.py`; read for A2's inputs |
 | `impact_assumptions.csv` | Every alternatives-model input: low / likely / high, unit, status, source | read by the model |
-| `impact_phases.csv` | When each alternative starts and reaches full scale | read by the model |
 
 **Statuses:** `official` · `published` · `design` · `assumption`. Only the first three count as sourced. No row
 is an `assumption` today, and new rows must come from a document or data file.
@@ -115,7 +114,7 @@ share of completed homes. `04_impact.py` reports the top 10 cities and their com
 
 ### B5. Impact simulation (A2 and A4; not reported yet)
 
-FY 2027-28 to FY 2036-37, 20,000 draws, run once per Prop 98 scenario. A2 amounts are each city's own nominal
+Years 1 to 10 after implementation (no start date is assumed), 20,000 draws, run once per Prop 98 scenario. A2 amounts are each city's own nominal
 estimate; A4 values are held at their value at completion (the 2% cap would raise them at most 2% a year).
 
 ```

@@ -62,7 +62,7 @@ public, so A3 stays a what-if.
 | Resource | Source | Endpoint / ID | Status |
 |---|---|---|---|
 | `sco_city_revenue_lines` | SCO city revenues, every California city: property tax, VLF in-lieu, sales tax, other taxes | `https://bythenumbers.sco.ca.gov/resource/` dataset `rrtv-rsj9.json` | TODO |
-| `hcd_apr_completions` | HCD APR, units completed by jurisdiction and year | `https://data.ca.gov/` (TODO: dataset id) | TODO |
+| `hcd_apr_completions` | HCD APR, units completed by jurisdiction and year | `https://data.ca.gov/` (dataset: APR Table A2) | Pulled by `ingest/hcd_completions.py` |
 | `bls_observations` | BLS CPI-U, Los Angeles area, all items `CUURS49ASA0` (deflator) | `https://api.bls.gov/publicAPI/v2/timeseries/data/` | TODO |
 
 ## 3. Hand-entered official data (reference files in `data/`)
@@ -78,7 +78,7 @@ Each row carries its own `source`; the data checks fail on a row without one.
 | `acs_new_home_value.csv` | California median value of owner-occupied homes built 2020 or later, by ACS survey year (2021–2024); the source of A4's value per new home | Census ACS 1-year, table B25107 (data.census.gov). Pulled by `ingest/acs_new_home_value.py` |
 | `a2/ballot_stated_revenue.csv` | The city's own estimate of annual revenue for each failed city special tax from 2018 on, with the document and link for each | County election offices' voter information guides and sample ballots; city clerks and councils. Official documents only |
 
-## 4. Model inputs (`impact_assumptions.csv`, `impact_phases.csv`)
+## 4. Model inputs (`impact_assumptions.csv`)
 
 Every input has a source. A2 and A4 are forecast from public data; A3's data is not public, so A3 is a what-if at the documented estimates ($26M, $73M, $6.5B, $11.5B a year), not an input range.
 
@@ -94,7 +94,7 @@ Every input has a source. A2 and A4 are forecast from public data; A3's data is 
 | `a4_new_unit_av` | **official** | $647,000 to $725,000 (latest $722,200): Census ACS B25107, California, homes built 2020 or later, survey years 2021–2024. Owner-reported market value of owner-occupied homes, not assessor value | — |
 
 **Not an input, a scenario:** the Prop 98 offset (`config.PROP98_SCENARIOS`: Test 1 = 0, Tests 2/3 = 1), per LAO
-(2017). TODO: check which test LAO (2026) projects for each year.
+(2017); LAO (2026) shows Test 1 operative from 2024-25 through 2026-27. Both cases are always shown.
 
 **Benchmarks (comparison only, `config.BENCHMARKS`):** LAO (2026) deficit, more than $15B a year; BOE estimates of
 $26M (SB 259 (2016, failed), verified) and $73M (AB 2372); Prop 15's $6.5B–$11.5B a year. **Precedent (`config.PRECEDENTS`):** the

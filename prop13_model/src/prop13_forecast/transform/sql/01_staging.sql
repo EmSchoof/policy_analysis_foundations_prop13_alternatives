@@ -36,8 +36,8 @@ create or replace table staging.boe_assessed_value as
 select cast(fy as integer) as fy, net_taxable_av, general_levy_1pct, source
 from raw.manual_boe_assessed_value where fy is not null;
 
--- HCD Annual Progress Reports are by calendar year. TODO decide the mapping: units completed in
--- calendar year t are assigned here to the fiscal year ending June of year t + 1.
+-- HCD Annual Progress Reports are by calendar year. A calendar year ends in the fiscal year that ends the
+-- following June, so units completed in calendar year t are labeled fiscal year t + 1.
 create or replace table staging.hcd_completions as
 select cast(year as integer) + 1 as fy, cast(year as integer) as calendar_year, jurisdiction,
        completed_units, source

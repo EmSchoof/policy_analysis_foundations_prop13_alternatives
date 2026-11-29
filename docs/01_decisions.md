@@ -55,7 +55,7 @@ path (`config.APPROVAL_PATHS`) but does not score opposition.
 
 - **Hand-entered figures carry a source on every row;** a data check fails without one.
 - **Fiscal year ends June 30.** HCD reports by calendar year; units completed in year *t* are assigned to the
-  fiscal year ending June of *t* + 1 (TODO: confirm).
+  fiscal year ending June of *t* + 1 (a labeling rule).
 - **Shock years** (`config.SHOCK_FYS`: Great Recession and COVID) are left out of fitting but still scored, and
   the recession years are what the stability measure's `recession_mean` reports.
 

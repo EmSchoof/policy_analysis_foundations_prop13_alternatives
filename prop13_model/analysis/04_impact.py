@@ -28,11 +28,10 @@ from prop13_forecast.reporting.charts import pathway_chart, tornado_chart, usd  
 from prop13_forecast.reporting.export import export_figures, write_csv  # noqa: E402
 
 A = impact.load_assumptions(config.IMPACT_ASSUMPTIONS)
-phases = impact.load_phases(config.IMPACT_PHASES)
-years = np.arange(config.FIRST_FY, config.LAST_FY + 1)
+years = np.arange(1, config.IMPACT_YEARS + 1)  # years since implementation
 H = len(years)
 PROP98, BENCH = config.PROP98_SCENARIOS, config.BENCHMARKS
-SIM = dict(phases=phases, allocation_years=config.ALLOCATION_YEARS)
+SIM = dict(allocation_years=config.ALLOCATION_YEARS)
 DEFICIT = BENCH["state_deficit_per_year"][1]
 pages = []
 
