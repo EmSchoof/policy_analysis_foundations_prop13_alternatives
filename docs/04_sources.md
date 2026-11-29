@@ -33,9 +33,9 @@ pass; it is not the bill cited anywhere in this repo.
 
 | Memo reference | What it holds | Used for |
 |---|---|---|
-| ✓ Senate Appropriations (2016), [SB 259 (2016, failed) analysis](https://www.leginfo.ca.gov/pub/15-16/bill/sen/sb_0251-0300/sb_259_cfa_20160119_121215_sen_comm.html) | Legal entities owned property assessed at **$646 billion** (2014-15); BOE's effective assessment level for it **about 71%**; BOE assumed **1%** of entity properties reassessed a year; estimate **$26M a year**; Prop 98 savings "up to roughly 50 percent" | `a3_entity_av`, `a3_value_gap`, the low end of `a3_untaxed_transfer_rate`, `school_share` (high end); the $26M is reproduced by the model as a check |
+| ✓ Senate Appropriations (2016), [SB 259 (2016, failed) analysis](https://www.leginfo.ca.gov/pub/15-16/bill/sen/sb_0251-0300/sb_259_cfa_20160119_121215_sen_comm.html) | Legal entities owned property assessed at **$646 billion** (2014-15); BOE's effective assessment level for it **about 71%**; BOE assumed **1%** of entity properties reassessed a year; estimate **$26M a year**; Prop 98 savings "up to roughly 50 percent" | `a3_entity_av`, `a3_value_gap`, the low end of `a3_untaxed_transfer_rate`; the $26M is reproduced by the model as a check |
 | ✓ Senate Governance and Finance (2014), AB 2372 analysis | BOE estimate **$73M a year** (method not stated); case examples only | Benchmark |
-| ✓ LAO (2020), Proposition 15 ballot analysis | Full commercial reassessment: **$6.5B–$11.5B a year**, 60% local / 40% schools; property taxes overall: **about 60%** to cities, counties and special districts | A3 ceiling (benchmark); `school_share` (about 40%) |
+| ✓ LAO (2020), Proposition 15 ballot analysis | Full commercial reassessment: **$6.5B–$11.5B a year**, 60% local / 40% schools; property taxes overall: **about 60%** to cities, counties and special districts | A3 ceiling (benchmark) |
 | ✓ LAO (2024), Proposition 5 ballot analysis | **20%–50%** more local *bond* measures would have passed at 55%; "a couple billion dollars over many years" | Brackets `a2_newly_passing_share` (bonds, not special taxes) |
 | ✓ LAO (2017), Proposition 98 outlook | Test 2 or 3 operative in most years, with property tax increases "usually reducing General Fund costs dollar-for-dollar"; Test 1 in its recession scenario | The Prop 98 scenarios (`config.PROP98_SCENARIOS`) |
 | ✓ HCD (2007), Jobs-Housing Balance program report | **$25M** to **104** jurisdictions for **60,806** units, **$500–$1,300 per unit**; LA received the largest award (**$3.35M**); $110M (2000) cut to $60M (2001), then eliminated | A4 precedent (`config.PRECEDENTS`): per-unit size, who benefits, durability |
@@ -85,8 +85,8 @@ Replace each team assumption with data, then change its row's `status` and `sour
 | `prop_tax_rate` | official | Cal. Const. art. XIII A, § 1 | — |
 | `av_annual_increase_cap` | official | 2% a year maximum: Cal. Const. art. XIII A, § 2(b); Rev. & Tax. Code § 51 (lower of 2% or California CPI) | — |
 | `a4_extra_share` | design | Proposed design (0.1% of assessed value) | — |
-| `school_share` | **published** | About 40% (LAO 2020); up to 50% (SB 259 (2016, failed) analysis) | — |
-| `city_share` | assumption | Statewide allocation of the 1% levy | LAO (2012b) Figure 9; county auditor-controller tables |
+| `school_share` | **official** | 53.5% of general county property tax revenue, FY 2024-25 (BOE Publication 306, p. 17) | — |
+| `city_share` | **official** | 12.2% of general county property tax revenue, FY 2024-25 (BOE Publication 306, p. 17) | — |
 | `value_growth` | assumption | 2% nominal cap less inflation | Cal. Const. art. XIII A, § 2(b); BLS CPI |
 | `a2_measures_per_year`, `a2_newly_passing_share` | assumption (share bracketed 20%–50% by LAO 2024, for bonds) | Local special-tax measures and their vote shares | CEDA |
 | `a2_revenue_per_measure` | assumption | Revenue stated in each measure's ballot question | CEDA measure text; agency budgets |
@@ -117,6 +117,5 @@ Jobs-Housing Balance program (HCD, 2007).
 1. Enter `sco_city_revenue_statewide.csv` and `boe_assessed_value.csv`, or wire `sco_city_revenue_lines`.
 2. Enter `hcd_housing_completions.csv`, or wire `hcd_apr_completions`.
 3. Wire `bls_observations` (needed for real dollars).
-4. Read `city_share` off LAO (2012b) Figure 9; this unblocks A3's city break-even.
-5. Pull CEDA results for A2; `a2_revenue_per_measure` unblocks A2's break-even.
-6. Restate `a3_entity_av` in FY 2026-27 dollars; find the LA CAO revenue outlook on lms.lacity.gov.
+4. Pull CEDA results for A2; `a2_revenue_per_measure` unblocks A2's break-even.
+5. Restate `a3_entity_av` in FY 2026-27 dollars; find the LA CAO revenue outlook on lms.lacity.gov.

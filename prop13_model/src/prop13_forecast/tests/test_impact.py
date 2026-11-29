@@ -92,7 +92,7 @@ def test_break_even_uses_sourced_inputs_and_blocks_the_rest(A):
     assert np.isinf(a4_cost[next(k for k in a4_cost if "Test 1" in k)])
     assert a4_cost[next(k for k in a4_cost if "Test 2 or 3" in k)] == pytest.approx(15e9)
     waiting = {b["waiting_on"] for b in blocked}
-    assert waiting == {"a2_revenue_per_measure", "city_share"}
+    assert waiting == {"a2_revenue_per_measure"}
 
 
 def test_break_even_unblocks_with_sources(A):
@@ -121,7 +121,7 @@ def test_what_if_one_unknown_each(A):
     for r in a3:
         assert r["local_revenue_year1"] == pytest.approx(r["level"] * ceiling)
         assert r["local_revenue_year1"] < r["local_revenue_final_year"] < ceiling
-        assert r["state_savings_final_year_tests_2_3"] == pytest.approx(0.40 * r["local_revenue_final_year"])
+        assert r["state_savings_final_year_tests_2_3"] == pytest.approx(0.535 * r["local_revenue_final_year"])
     a4 = [r for r in rows if r["alternative"].startswith("A4")]
     assert len(a4) == 3 * len(PROP98)
     for r in a4:
