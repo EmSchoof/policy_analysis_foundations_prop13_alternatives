@@ -1,0 +1,18 @@
+{
+  "name": "prop13-alternatives-forecast",
+  "private": true,
+  "description": "Nx orchestration for the Python pipeline (uv runs the Python; Nx runs the graph)",
+  "license": "MIT",
+  "scripts": {
+    "lint": "nx run prop13-forecast:lint",
+    "test": "nx run prop13-forecast:test",
+    "report": "nx run prop13-forecast:report",
+    "e2e": "nx run prop13-forecast:e2e",
+    "graph": "nx graph"
+  },
+  "devDependencies": {
+    "@nx/devkit": "^20.8.0",
+    "nx": "^20.8.0",
+    "@prop13/pipeline-plugin": "workspace:*"
+  }
+}

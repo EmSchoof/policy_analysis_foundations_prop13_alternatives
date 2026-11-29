@@ -7,6 +7,17 @@ dist/
 .venv/
 .pytest_cache/
 .ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+
+# uv: commit uv.lock and .python-version; nothing else from uv to ignore
+
+# --- Node / Nx (commit package.json, pnpm-lock.yaml, nx.json, project.json) ---
+node_modules/
+**/.nx/cache/
+**/.nx/workspace-data/
 
 # --- IDE / OS ----------------------------------------------------------
 .idea/
@@ -16,10 +27,27 @@ dist/
 # --- Secrets (API keys) -------------------------------------------------
 .env
 .env.*
+# **/ so keys are ignored wherever dlt runs (it reads .dlt/ in prop13_model/)
+**/.dlt/secrets.toml
+**/.dlt/*.secrets.toml
 
-# --- Generated data and results (rebuildable; not committed) ------------
+# --- dlt state ----------------------------------------------------------
+.dlt_pipelines/
+
+# --- Generated data (rebuildable from the pipeline) ---------------------
 data/raw/
-outputs/
+data/warehouse/
+*.duckdb
+*.duckdb.wal
+*.csv.gz
+*.parquet
+
+# --- Generated exploratory output -----------------------------------------
+outputs/eda/
 
 # Tracked on purpose:
-#   data/assumptions/   model inputs (each with a source and status)
+#   data/*.csv          reference figures + alternatives-model inputs (docs/02_methods.md A6)
+#   outputs/charts/     deliverable charts (PNG, SVG, PDF)
+#   outputs/tables/     every charted number as CSV
+#   outputs/models/     fitted status-quo models (small, reviewable)
+# Every source is registered in docs/04_sources.md.
