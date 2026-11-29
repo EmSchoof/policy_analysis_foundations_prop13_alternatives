@@ -76,7 +76,8 @@
       "dependsOn": [
         "eda",
         "scenarios",
-        "impact"
+        "impact",
+        "exhibits"
       ]
     },
     "e2e": {
@@ -99,6 +100,17 @@
       "cache": false,
       "options": {
         "command": "uv run python -m prop13_forecast.ingest.pums"
+      }
+    },
+    "exhibits": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "dependsOn": [],
+      "options": {
+        "command": "uv run python analysis/05_exhibits.py",
+        "env": {
+          "MPLBACKEND": "Agg"
+        }
       }
     }
   }

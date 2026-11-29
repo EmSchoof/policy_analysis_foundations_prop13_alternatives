@@ -6,6 +6,7 @@ from the State Controller's history of California cities' revenue, in real dolla
 
     volatility      standard deviation of real log-growth (all years)
     worst_year      lowest real log-growth
+    worst_fy        the fiscal year in which that happened
     recession_mean  average real log-growth in recession fiscal years (config.RECESSION_FYS)
 """
 
@@ -19,12 +20,19 @@ def stability(fy: np.ndarray, level_real: np.ndarray, recession_fys) -> dict[str
     ok = np.isfinite(y) & (y > 0)
     fy, y = fy[ok], y[ok]
     if len(y) < 3:
-        return {"n_years": len(y), "volatility": np.nan, "worst_year": np.nan, "recession_mean": np.nan}
+        return {
+            "n_years": len(y),
+            "volatility": np.nan,
+            "worst_year": np.nan,
+            "worst_fy": None,
+            "recession_mean": np.nan,
+        }
     g, gy = np.diff(np.log(y)), fy[1:]
     rec = np.isin(gy, list(recession_fys))
     return {
         "n_years": int(len(g)),
         "volatility": float(np.std(g, ddof=1)),
         "worst_year": float(g.min()),
+        "worst_fy": int(gy[np.argmin(g)]),
         "recession_mean": float(g[rec].mean()) if rec.any() else np.nan,
     }

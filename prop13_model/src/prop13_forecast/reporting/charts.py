@@ -349,3 +349,26 @@ def tornado_chart(
         ],
     )
     return fig
+
+
+def lines_chart(
+    x: np.ndarray,
+    series: dict[str, tuple[np.ndarray, str]],
+    *,
+    title: str,
+    subtitle: str,
+    source: str,
+    fmt: Callable[[float], str],
+    x_label: Callable[[float], str],
+):
+    """One line per series over fiscal years, each direct-labeled at the right edge. Axis starts at zero."""
+    fig, ax = _new_figure()
+    for y, color in series.values():
+        ax.plot(x, y, color=color, lw=2, solid_capstyle="round")
+        ax.plot(x[-1], y[-1], marker="o", ms=7, color=color, mec=SURFACE, mew=2, ls="none", zorder=5)
+    _style_axes(ax, fmt, x_label)
+    ax.set_xlim(x[0] - 0.5, x[-1] + 0.4)
+    ax.set_ylim(0, ax.get_ylim()[1])
+    _end_labels(ax, x[-1], [y[-1] for y, _ in series.values()], list(series), fmt)
+    _frame(fig, title, subtitle, source)
+    return fig

@@ -186,3 +186,33 @@ PRECEDENTS = {
         "eliminated"
     ),
 }
+
+# ---- Exhibits (analysis/05_exhibits.py) ----------------------------------------
+# (citation as the slides must give it: author, date; what it is; link). Links are blank where the memo
+# cites the law itself and none has been verified.
+SOURCE_SCO = (
+    "California State Controller's Office (2026)",
+    "City - Revenues, fiscal years 2003-2025",
+    "https://data.ca.gov/@california-state-controllers-office/city-revenues",
+)
+SOURCE_BLS = (
+    "U.S. Bureau of Labor Statistics (2026)",
+    "CPI-U, U.S. city average, all items (series CUUR0000SA0)",
+    "https://www.bls.gov/news.release/cpi.t03.htm",
+)
+SOURCE_LAO_PROP98 = (
+    "Legislative Analyst's Office (2026)",
+    "Proposition 98 key inputs and outcomes under the 2026-27 budget package (July 2026)",
+    "https://lao.ca.gov/Education/EdBudget/Details/1131",
+)
+SOURCE_CONSTITUTION = (
+    "California Constitution (art. XIII A, § 3; art. XVIII, §§ 1, 4; art. IV, § 8)",
+    "Approval paths for each alternative",
+    "",
+)
+EXHIBIT_SOURCES = {
+    "exhibit_1_city_tax_trends": [SOURCE_SCO, SOURCE_BLS],
+    "exhibit_2_revenue_stability": [SOURCE_SCO, SOURCE_BLS],
+    "exhibit_3_cam_table": [SOURCE_SCO, SOURCE_BLS, SOURCE_CONSTITUTION, SOURCE_LAO_PROP98],
+    "exhibit_4_cost_effectiveness": [SOURCE_LAO_PROP98],
+}
