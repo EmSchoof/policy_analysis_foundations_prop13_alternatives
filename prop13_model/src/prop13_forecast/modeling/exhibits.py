@@ -25,7 +25,7 @@ NOT_MEASURED = "Not yet measured"
 # Why the state cost behaves as it does (from the model's equations, docs/02_methods.md).
 COST_BASIS = {
     "A2": "Revenue goes to the city that places the measure; no state money is involved",
-    "A3": "State saves only under Tests 2/3; the size needs a 2024+ school share",
+    "A3": "State saves the school share of the new property tax under Tests 2/3 (BOE, FY 2024-25)",
     "A4": "Allocation shifts property tax out of ERAF; under Tests 2/3 the General Fund backfills schools",
 }
 # Equity cells that are blank today, and what would fill them.
@@ -72,12 +72,12 @@ def stability_rows(fy: np.ndarray, series: dict[str, np.ndarray], recession_fys)
     return rows
 
 
-def cost_effectiveness(prop98: dict[str, float]) -> list[dict]:
+def cost_effectiveness(prop98: dict[str, float], school_share: float) -> list[dict]:
     """State General Fund cost per $1 of new annual local revenue, per alternative and Prop 98 case.
 
     The values follow from each alternative's state-cost equation (impact.STATE_COST_SIGN): A2 has no
-    state cost; A4's allocation costs the state `offset` dollars per dollar; A3 can only save money,
-    and its size is left blank until its inputs have sources.
+    state cost; A4's allocation costs the state `offset` dollars per dollar; A3 only saves money, at
+    `school_share` x `offset` dollars per dollar of new property tax (a negative cost).
     """
     rows = []
     for alt in impact.ALTS:
@@ -87,12 +87,12 @@ def cost_effectiveness(prop98: dict[str, float]) -> list[dict]:
             if sign == "cost_when_offset" and offset:
                 per, effect = offset, "state pays the allocation"
             elif sign == "savings" and offset:
-                per, effect = None, "state saves (amount pending)"
+                per, effect = -school_share * offset, "state saves"
             rows.append(
                 {
                     "alternative": impact.label(alt),
                     "prop98_case": case,
-                    "state_cost_per_dollar": "" if per is None else per,
+                    "state_cost_per_dollar": per,
                     "effect": effect,
                 }
             )
@@ -101,9 +101,7 @@ def cost_effectiveness(prop98: dict[str, float]) -> list[dict]:
 
 def per_dollar_text(row: dict) -> str:
     v = row["state_cost_per_dollar"]
-    if v == "":
-        return row["effect"]
-    return f"${v:.2f} per $1" + (f" ({row['effect']})" if v else "")
+    return f"{'-' if v < 0 else ''}${abs(v):.2f} per $1" + (f" ({row['effect']})" if v else "")
 
 
 def _cost_cell(rows: list[dict]) -> str:
@@ -122,11 +120,13 @@ def cam_rows(
     rate: float,
     extra_share: float,
     allocation_years: int,
+    a2_reported: tuple[int, float],
 ) -> list[dict]:
     """The criteria-alternatives matrix: one row per alternative (A1 to A4), one cell per criterion.
 
-    Effectiveness cells hold only sourced arithmetic (the 1% rate and the 0.1% x 10-year design) and
-    the measured yearly swing of the revenue source; anything else says NOT_MEASURED.
+    Effectiveness cells hold only sourced arithmetic (the 1% rate and the 0.1% x 10-year design), the
+    city-reported revenue of A2's failed measures, and the measured yearly swing of the revenue source.
+    `a2_reported` is (number of measures, their city-reported annual revenue added up).
     """
     swing = {r["revenue_source"]: r["yearly_swing_pts"] for r in stab}
     p, s, o = (swing[SOURCES[k]] for k in ("property_tax_real", "sales_tax_real", "other_taxes_real"))
@@ -134,7 +134,8 @@ def cam_rows(
     effectiveness = {
         "A1": f"Baseline: {money(total)} a year in city taxes (FY{latest_fy}). Yearly swing, in points: "
         f"property {p:.1f}, sales {s:.1f}, other {o:.1f}",
-        "A2": NOT_MEASURED,
+        "A2": f"{a2_reported[0]} failed city special taxes since 2018 (55% to under two-thirds yes) have a "
+        f"city-reported revenue: {money(a2_reported[1])} a year in total, a floor",
         "A3": f"{money(100e6 / rate)} of added taxable value = $100M a year ({rate:.0%} rate). {tax}",
         "A4": f"{money(100e6 / (extra_share * allocation_years))} of new homes a year = $100M a year to "
         f"cities at full scale ({extra_share:.1%} for {allocation_years} years). {tax}",

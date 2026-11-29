@@ -38,7 +38,7 @@ def test_load_status_quo(tmp_path):
 
 
 def test_cost_effectiveness_follows_the_model_equations():
-    rows = {(r["alternative"][:2], r["prop98_case"]): r for r in ex.cost_effectiveness(PROP98)}
+    rows = {(r["alternative"][:2], r["prop98_case"]): r for r in ex.cost_effectiveness(PROP98, 0.535)}
     assert (
         rows[("A2", "Test 1")]["state_cost_per_dollar"]
         == 0
@@ -46,7 +46,9 @@ def test_cost_effectiveness_follows_the_model_equations():
     )
     assert rows[("A4", "Test 1")]["state_cost_per_dollar"] == 0
     assert rows[("A4", "Test 2 or 3")]["state_cost_per_dollar"] == PROP98["Test 2 or 3"]
-    assert rows[("A3", "Test 2 or 3")]["state_cost_per_dollar"] == ""  # saves; size pending
+    assert rows[("A3", "Test 1")]["state_cost_per_dollar"] == 0
+    assert rows[("A3", "Test 2 or 3")]["state_cost_per_dollar"] == pytest.approx(-0.535)  # state saves
+    assert ex.per_dollar_text(rows[("A3", "Test 2 or 3")]) == "-$0.54 per $1 (state saves)"
     assert ex.per_dollar_text(rows[("A4", "Test 2 or 3")]) == "$1.00 per $1 (state pays the allocation)"
 
 
@@ -60,14 +62,16 @@ def test_cam_table_has_every_alternative_and_marks_unmeasured_cells():
         total=4.45e10,
         stab=stab,
         approval=config.APPROVAL_PATHS,
-        cost_rows=ex.cost_effectiveness(PROP98),
+        cost_rows=ex.cost_effectiveness(PROP98, 0.535),
         rate=0.01,
         extra_share=0.001,
         allocation_years=10,
+        a2_reported=(15, 70.2e6),
     )
     by = {r["alternative"][:2]: r for r in rows}
     assert list(by) == ["A1", "A2", "A3", "A4"]
-    assert by["A2"]["effectiveness"] == ex.NOT_MEASURED
+    assert "15 failed city special taxes" in by["A2"]["effectiveness"]
+    assert "$70M a year in total" in by["A2"]["effectiveness"]
     assert all(r["equity"].startswith(ex.NOT_MEASURED) for r in rows)
     assert "$10.0B of added taxable value = $100M a year (1% rate)" in by["A3"]["effectiveness"]
     assert "$10.0B of new homes a year = $100M a year to cities" in by["A4"]["effectiveness"]

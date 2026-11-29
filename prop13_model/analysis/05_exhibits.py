@@ -7,11 +7,12 @@
 #   2  How much each revenue source swings                            (CAM: effectiveness, stability)
 #   3  Criteria-alternatives matrix (CAM)                             (all four criteria, A1-A4)
 #   4  State cost per $1 of new local revenue                         (cost-effectiveness)
-# Cells without sourced data say "Not yet measured". No interpretation or recommendation text.
+# Cells without sourced data say "Not yet measured" (equity today). No interpretation or recommendation text.
 #
 #   python analysis/05_exhibits.py      (needs data/status_quo/city_tax_revenue_fy.csv)
 
 # %%
+import csv
 import sys
 
 import matplotlib
@@ -112,7 +113,8 @@ pages.append(
 # ## Exhibit 4 numbers first (they feed the CAM table): state cost per $1 of new local revenue
 
 # %%
-cost = ex.cost_effectiveness(config.PROP98_SCENARIOS)
+A = impact.load_assumptions(config.IMPACT_ASSUMPTIONS)
+cost = ex.cost_effectiveness(config.PROP98_SCENARIOS, A["school_share"].mode)
 write_csv(cost, config.TABLES_DIR / "exhibit_4_cost_effectiveness.csv")
 cases = list(config.PROP98_SCENARIOS)
 by = {}
@@ -152,7 +154,10 @@ pages.append(
 # ## Exhibit 3: criteria-alternatives matrix (CAM)
 
 # %%
-A = impact.load_assumptions(config.IMPACT_ASSUMPTIONS)
+with open(config.DATA_DIR / "a2" / "ballot_stated_revenue.csv", newline="") as f:
+    reported = [
+        float(r["stated_annual_revenue_usd"]) for r in csv.DictReader(f) if r["stated_annual_revenue_usd"]
+    ]
 cam = ex.cam_rows(
     latest_fy=last,
     total=sum(float(series[k][-1]) for k in ex.SOURCES),
@@ -162,6 +167,7 @@ cam = ex.cam_rows(
     rate=A["prop_tax_rate"].mode,
     extra_share=A["a4_extra_share"].mode,
     allocation_years=config.ALLOCATION_YEARS,
+    a2_reported=(len(reported), sum(reported)),
 )
 write_csv(cam, config.TABLES_DIR / "exhibit_3_cam_table.csv")
 rows = [

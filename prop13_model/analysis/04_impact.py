@@ -47,8 +47,7 @@ write_csv(
 )  # fmt: skip
 gaps = impact.evidence_gaps(A)
 write_csv(gaps, config.TABLES_DIR / "impact_evidence_gaps.csv")
-n_assume = sum(not a.sourced for a in A.values())
-print(f"{n_assume} of {len(A)} inputs are TEAM ASSUMPTIONS awaiting sources (impact_evidence_gaps.csv)")
+print(f"{len(gaps)} of {len(A)} inputs lack a source (impact_evidence_gaps.csv)")
 
 # %% [markdown]
 # ## 2. Political feasibility: the approval path (reported, not modeled)

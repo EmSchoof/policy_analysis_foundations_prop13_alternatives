@@ -85,7 +85,6 @@ Every input has a source. A2 and A4 are forecast from public data; A3's data is 
 | Input key | Status today | Data to replace it with | Where |
 |---|---|---|---|
 | `prop_tax_rate` | official | Cal. Const. art. XIII A, § 1 | — |
-| `av_annual_increase_cap` | official | 2% a year maximum: Cal. Const. art. XIII A, § 2(b); Rev. & Tax. Code § 51 (lower of 2% or California CPI) | — |
 | `a4_extra_share` | design | Proposed design (0.1% of assessed value) | — |
 | `school_share` | **official** | 53.5% of general county property tax revenue, FY 2024-25 (BOE Publication 306, p. 17) | — |
 | `city_share` | **official** | 12.2% of general county property tax revenue, FY 2024-25 (BOE Publication 306, p. 17) | — |
