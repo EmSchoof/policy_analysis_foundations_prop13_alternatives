@@ -181,3 +181,12 @@ def test_summary_and_tornado_run(A, res, sim):
     assert {r["series"][:2] for r in impact.summarize(res, ("A4",))} == {"A4"}
     tor = impact.tornado(A, YEARS, "A3_local_revenue", prop98_offset=1.0, **sim)
     assert tor and abs(tor[0][2] - tor[0][1]) >= abs(tor[-1][2] - tor[-1][1])
+
+
+def test_self_funding_matches_the_simulated_state_cost(A, sim):
+    rows = {(r["alternative"][:2], r["prop98_case"]): r["self_funded"] for r in impact.self_funding(PROP98)}
+    for case, offset in PROP98.items():
+        s = impact.simulate(A, YEARS, 200, np.random.default_rng(0), prop98_offset=offset, **sim).series
+        for alt in impact.ALTS:
+            assert rows[(alt, case)] == bool((s[f"{alt}_state_cost"] <= 1e-9).all()), (alt, case)
+    assert rows[("A4", "Test 1")] and not rows[("A4", "Test 2 or 3")]

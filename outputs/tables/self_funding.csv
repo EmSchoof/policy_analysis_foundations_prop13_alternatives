@@ -1,0 +1,7 @@
+alternative,prop98_case,self_funded,state_general_fund_effect
+A2 55% threshold for local special taxes,Test 1,True,no state cost
+A2 55% threshold for local special taxes,Test 2 or 3,True,no state cost
+A3 Proportional reassessment,Test 1,True,no state cost
+A3 Proportional reassessment,Test 2 or 3,True,state saves
+A4 Housing growth allocation,Test 1,True,no state cost
+A4 Housing growth allocation,Test 2 or 3,False,state pays the allocation

@@ -60,6 +60,12 @@ write_csv(
     config.TABLES_DIR / "feasibility_approval_paths.csv",
 )  # fmt: skip
 
+# %% [markdown]
+# ## 2b. Cost: self-funded = no rise in state General Fund spending, per Prop 98 case
+
+# %%
+write_csv(impact.self_funding(PROP98), config.TABLES_DIR / "self_funding.csv")
+
 
 def fmt_value(v: float, unit: str) -> str:
     if not np.isfinite(v):

@@ -47,3 +47,4 @@ reform. TODO: confirm with the group.
 | **Political feasibility** | The approval path per alternative (a table). Opposition ratings stay in the memo |
 | **Equity** | Taxpayer equity: the gap between new and long-held commercial property (A3). Government equity: each city's share of A4's allocation, from HCD completions |
 | **Cost** | Change in state General Fund spending per alternative, under each Prop 98 test, against the $15B+ deficit |
+| **Cost: self-funded** | Self-funded = no rise in state General Fund spending, checked under each Prop 98 test (`outputs/tables/self_funding.csv`) |

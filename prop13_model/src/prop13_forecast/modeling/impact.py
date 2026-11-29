@@ -360,6 +360,36 @@ def allocation_shares(units_by_city: dict[str, float], top: int = 10) -> tuple[l
 
 
 # ---------------------------------------------------------------------------
+# Self-funding (definition approved 2026-11-28)
+# ---------------------------------------------------------------------------
+# Self-funded = the alternative does not raise state General Fund spending (state cost <= 0), checked
+# under each Prop 98 case. The answer follows from the sign of each alternative's state-cost equation
+# in `simulate`, so it needs no input values, only that revenues and shares are positive:
+#   A2  state cost = 0                                   -> self-funded in every case
+#   A3  state cost = -(new property tax x school share x offset) <= 0  -> self-funded in every case
+#   A4  state cost = allocation x offset                 -> self-funded only when the offset is 0 (Test 1)
+STATE_COST_SIGN = {"A2": "zero", "A3": "savings", "A4": "cost_when_offset"}
+
+
+def self_funding(prop98: dict[str, float]) -> list[dict]:
+    """One row per alternative and Prop 98 case: is the state's General Fund cost zero or less?"""
+    rows = []
+    for alt in ALTS:
+        for case, offset in prop98.items():
+            sign = STATE_COST_SIGN[alt]
+            funded = sign in ("zero", "savings") or offset == 0
+            if sign == "savings" and offset:
+                effect = "state saves"
+            elif sign == "cost_when_offset" and offset:
+                effect = "state pays the allocation"
+            else:
+                effect = "no state cost"
+            rows.append({"alternative": label(alt), "prop98_case": case, "self_funded": funded,
+                         "state_general_fund_effect": effect})  # fmt: skip
+    return rows
+
+
+# ---------------------------------------------------------------------------
 # Part 4: impact simulation
 # ---------------------------------------------------------------------------
 def ramp(years: np.ndarray, start: int, full: int) -> np.ndarray:
