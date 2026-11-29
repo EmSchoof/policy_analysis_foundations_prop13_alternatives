@@ -50,7 +50,7 @@ pass; it is not the bill cited anywhere in this repo.
 | SB 1179 (2020) bill text | A design precedent for A4 (LA County infill allocation) | Memo only |
 
 Context only (no data the model loads): Brown (2003), whose figures date from 1999–2002 and are too old to use; Danforth (2021), LAO (1996) on Prop 218, LAO (2012a) on redevelopment, LAO
-(2014) on tax increment financing, Lincoln Institute, Haveman & Sexton, League of California Cities, Ballotpedia,
+(2014) on tax increment financing, Lincoln Institute, Haveman & Sexton, League of California Cities,
 CalChamber, EdSource, CSAC, Washington Examiner.
 
 **Still needed:** CEDA measure-level results for A2 (special taxes, not bonds); the BOE Annual Report; county
@@ -74,6 +74,7 @@ Each row carries its own `source`; the data checks fail on a row without one.
 | `boe_assessed_value.csv` | Statewide net taxable assessed value and 1% general levy, by fiscal year | BOE Annual Report statistical tables |
 | `hcd_housing_completions.csv` | Units completed by jurisdiction and calendar year (until the HCD API is wired) | HCD APR data, data.ca.gov |
 | `city_budget_gaps.csv` | City budget gaps, for comparison with what-if results | City budgets; the memo's news sources. One row entered (Los Angeles, approximate) |
+| `a2/ballot_stated_revenue.csv` | The city's own estimate of annual revenue for each failed city special tax from 2018 on, with the document and link for each | County election offices' voter information guides and sample ballots; city clerks and councils. Official documents only |
 
 ## 4. Model inputs (`impact_assumptions.csv`, `impact_phases.csv`)
 
