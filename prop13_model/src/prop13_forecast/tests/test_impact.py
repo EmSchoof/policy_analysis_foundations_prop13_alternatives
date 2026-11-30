@@ -121,13 +121,28 @@ def test_revenue_nonnegative_and_shapes(res):
 def test_a4_is_funded_by_counties_and_districts_in_proportion_to_their_shares(A, sim):
     r = impact.simulate(A, YEARS, 200, np.random.default_rng(0), **sim, a4_units=units(200)).series
     assert (r["A2_state_cost"] == 0).all() and (r["A4_state_cost"] == 0).all()
-    # what cities gain, counties and special districts give up: statewide local revenue is unchanged
+    # what cities gain from the allocation, counties and special districts give up
     np.testing.assert_allclose(r["A4_counties_forgo"] + r["A4_other_districts_forgo"], r["A4_local_revenue"])
     # in proportion to their shares of the 1% (BOE: counties 14.1%, other 20.2%); schools are untouched
     np.testing.assert_allclose(
         r["A4_counties_forgo"] / r["A4_other_districts_forgo"], A["county_share"].mode / A["other_share"].mode
     )
     assert not any(k.startswith("A3") for k in r)  # A3 is a what-if, never simulated
+
+
+def test_a4_is_new_revenue_above_base_and_everyone_still_gains(A, sim):
+    fixed = {k: a.fixed() for k, a in A.items()}  # inputs at their likely values, so the totals are exact
+    r = impact.simulate(fixed, YEARS, 5, np.random.default_rng(0), **sim, a4_units=units(5)).series
+    levy = r["A4_new_home_property_tax"]
+    parts = ("A4_cities_new_tax", "A4_counties_new_tax", "A4_districts_new_tax", "A4_schools_new_tax")
+    np.testing.assert_allclose(sum(r[k] for k in parts), levy)  # the new homes' tax is all accounted for
+    for k in parts:  # nobody loses: each ends up with more than before the homes were built
+        assert (r[k] > 0).all(), k
+    # cities get their usual 12.2% of the new tax plus the allocation
+    np.testing.assert_allclose(r["A4_cities_new_tax"], 0.122 * levy + r["A4_local_revenue"])
+    # year 10 of a flat 115,000 homes a year: 10 cohorts x 115,000 x the home value, taxed at 1%
+    expected = 10 * 115_000 * fixed["a4_new_unit_av"].mode * 0.01
+    assert levy[0, -1] == pytest.approx(expected)
 
 
 def test_a2_accumulates_from_year_one(A, sim):

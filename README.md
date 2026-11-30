@@ -9,9 +9,9 @@
 
 <br />
 <div align="center">
-  <h2 align="center">Prop 13 Reform Alternatives: Status-Quo Forecast &amp; What-If Model</h2>
+  <h2 align="center">Raising Local Revenue After Prop 13: Alternatives, Forecasts &amp; What-If Model</h2>
   <p align="center">
-    Break-even targets, forecasts (A2, A4), an A3 what-if and a status-quo forecast for reforms that strengthen California cities' revenue.
+    How could California increase local revenue after repeated Prop 13 reform failures? Break-even targets, forecasts and what-if models for four alternatives, for Senator McNerney, Chair of the Senate Revenue and Taxation Committee.
     <br />
     <em>PPD 554: Foundations of Policy Analysis · Group Policy Analysis Project · USC Price, Fall 2026</em>
     <br /><br />
@@ -46,7 +46,7 @@
 
 ## What this model does, and doesn't
 
-It **forecasts** what California can measure today *if nothing changes*. For the alternatives it uses the method
+Each alternative is a way to increase local revenue, assessed on how much it raises and how stable that revenue is, how feasible it is to pass, how equitable it is, and what it costs the state. The model **forecasts** what California can measure today *if nothing changes*. For the alternatives it uses the method
 the public data allows: **A2 and A4 are forecast** from observed data (city special-tax measures and their
 city-reported revenue; DOF net new housing units and Census new-home values), and **A3 is a what-if**, because the data it
 needs (company-owned property value, how often partial transfers happen) is not public. Every value comes from a
@@ -66,9 +66,9 @@ The status quo is the baseline: every result is what an alternative **adds** to 
 | Code | Alternative | Approval path |
 |---|---|---|
 | **A1** | Status quo: cities keep closing gaps through layoffs and service cuts | None |
-| **A2** | Constitutional amendment: 55% voter threshold for local special taxes (from two-thirds) | Two-thirds of each house + voters |
-| **A3** | Proportional reassessment of company-owned property (Rev. & Tax. Code § 64) | Two-thirds of each house + Governor |
-| **A4** | Housing growth allocation: cities get an extra 0.1% of each new home's assessed value for 10 years, funded entirely by counties and special districts out of the new home's 1% (in proportion to their shares); schools are untouched and the state pays nothing | Majority of each house + Governor |
+| **A2** | Constitutional amendment: 55% voter threshold for local special taxes (from two-thirds) | Constitutional amendment: two-thirds of each house + voters |
+| **A3** | Change state law to increase taxes: proportional reassessment of company-owned property (Rev. & Tax. Code § 64) | Statutory tax increase: two-thirds of each house + Governor |
+| **A4** | Housing growth allocation: an incentive for new housing, which adds property tax above the base. Cities get an extra 0.1% of each new home's assessed value for 10 years, funded out of the new home's 1% by counties and special districts in proportion to their shares; schools are untouched and the state pays nothing | Statutory change to state spending or revenue allocation: majority of each house + Governor |
 
 **Client:** Senator Jerry McNerney, Chair of the California Senate Revenue and Taxation Committee.
 **Recommendation (memo):** A4 as a near-term step; build support for A3 as the longer-term reform.
@@ -80,6 +80,12 @@ The status quo is the baseline: every result is what an alternative **adds** to 
 California's largest cities are projecting budget deficits: revenue isn't keeping up with the cost of services.
 Proposition 13 and the measures that followed it limit how cities can raise revenue, and the state, facing deficits
 of more than $15 billion a year from 2028-29, has shown little ability to step in.
+
+Reform has repeatedly failed. Voters expanded Prop 13's protections (Propositions 58, 193 and 60) and rejected
+measures that would have widened local revenue capacity: Proposition 15 (2020) lost 48% to 52% and Proposition 5
+(2024) lost 45% to 55%. Bills to tighten reassessment of company-owned property (SB 17, AB 2372, SB 259 of 2016) died
+in the Legislature. This project asks which alternatives could still **increase local revenue**, how much, and at
+what cost, for a client who can move legislation but not rewrite the constitution alone.
 
 **Learn more:** [Background](docs/00_background.md) covers the assignment, the client and each alternative.
 

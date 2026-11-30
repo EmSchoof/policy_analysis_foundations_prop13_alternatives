@@ -119,7 +119,7 @@ APPROVAL_PATHS = {
     "A2": ("Constitutional amendment", "Two-thirds of each house, then a majority of voters (art. XVIII)"),
     "A3": ("Statutory tax increase", "Two-thirds of each house and the Governor (art. XIII A, § 3)"),
     "A4": (
-        "Statutory change to revenue allocation",
+        "Statutory change to state spending or revenue allocation",
         "Majority of each house and the Governor (art. IV, § 8)",
     ),
 }

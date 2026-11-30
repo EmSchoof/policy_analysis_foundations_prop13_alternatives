@@ -138,7 +138,9 @@ A4  city revenue_t  = 0.1% x sum over the last 10 years of (net new units x medi
     districts give up_t = city revenue_t x other share  / (county share + other share)
                        (carved from the new home's 1% in proportion; schools and ERAF are untouched)
     state cost_t    = 0
-                       statewide local revenue is unchanged: cities gain what counties and districts give up
+    new property tax from the new homes = 1% x all new homes' value (above the base)
+                       cities get 12.2% of it plus the allocation; counties and districts keep their shares
+                       less what they give up (so they still gain); schools keep their 53.5%
 ```
 
 A3 is not simulated; see B4.
@@ -161,7 +163,8 @@ from data. Run with `pnpm nx run prop13-forecast:cost_splits`; it writes
   measures that reached the ballot; a lower threshold may also bring more measures forward. City estimates are used
   as stated and converted to 2026 dollars. Each measure is tagged by tax type (sales, parcel, hotel, cannabis).
 - **A3** is a what-if at estimates documented for similar policies (2014–2020); it is not a forecast of A3.
-- **A4** counts only homes completed; extra homes the incentive causes are not modeled. HCD completions (used only for by-city shares) are gross
+- **A4** counts only the homes in the Part 1 forecast: the new revenue is the property tax on those homes, and any extra homes
+  the incentive induces are not modeled (LAO, 2016 finds limited evidence that fiscal incentives change zoning). HCD completions (used only for by-city shares) are gross
   (demolitions not subtracted) and omit jurisdictions that did not file. New-home value is owner-reported for
   owner-occupied homes (Census ACS), not an assessor value.
 - `school_share` and `city_share` are statewide averages; the split of the 1% varies widely by county.

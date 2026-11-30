@@ -27,8 +27,9 @@ stability); cost = change in state General Fund spending (positive = cost to the
   A4 Housing growth allocation   net new units (the Part 1 housing forecast) x value of a new home x 0.1%,
                                  for 10 years per cohort -> city revenue, funded entirely by counties and
                                  special districts out of the new home's 1%, in proportion to their shares
-                                 (`county_share`, `other_share`). Schools (ERAF) are untouched. No state cost;
-                                 statewide local revenue is unchanged.
+                                 (`county_share`, `other_share`). Schools (ERAF) are untouched. No state cost.
+                                 The new homes' 1% is new property tax above the base: every local
+                                 government ends up with more than before, and A4 tilts the split to cities.
 
 The Prop 98 offset (config.PROP98_SCENARIOS, a named scenario, not a range) matters only for A3's state
 savings, which are not simulated. Outputs are in dollars as
@@ -134,7 +135,15 @@ INPUTS_BY_ALT = {
     # A3: what-if only; never simulated. The new tax is split in today's proportions (BOE shares of the 1%)
     "A3": ("prop_tax_rate", "school_share", "city_share", "county_share", "other_share"),
     # A4: units per year come from the Part 1 housing forecast
-    "A4": ("a4_new_unit_av", "a4_extra_share", "county_share", "other_share"),
+    "A4": (
+        "prop_tax_rate",
+        "a4_new_unit_av",
+        "a4_extra_share",
+        "school_share",
+        "city_share",
+        "county_share",
+        "other_share",
+    ),
 }
 SIMULATED = ("A2", "A4")  # forecast alternatives; A3 is a what-if because its data is not public
 
@@ -360,7 +369,8 @@ def simulate(
 
     # A4: each year's homes earn the extra share for `allocation_years` years. Counties and special districts
     # fund all of it out of the new home's 1%, in proportion to their shares (schools and ERAF are
-    # untouched), so the state pays nothing and local revenue is unchanged.
+    # untouched), so the state pays nothing. The new homes' 1% is new revenue above the base, so counties and
+    # districts still gain what is left of their share of it; A4 only shifts the split toward cities.
     new_value = a4_units * d["a4_new_unit_av"][:, None]
     a4 = cohort_sum(new_value, zero, allocation_years) * d["a4_extra_share"][:, None]
     non_city = (d["county_share"] + d["other_share"])[:, None]
@@ -368,13 +378,29 @@ def simulate(
     res.series["A4_state_cost"] = np.zeros_like(a4)
     res.series["A4_counties_forgo"] = a4 * d["county_share"][:, None] / non_city
     res.series["A4_other_districts_forgo"] = a4 * d["other_share"][:, None] / non_city
+    # New property tax from all the new homes (above the base), and who ends up with it under A4.
+    levy = cohort_sum(new_value, zero) * d["prop_tax_rate"][:, None]
+    res.series["A4_new_home_property_tax"] = levy
+    res.series["A4_cities_new_tax"] = levy * d["city_share"][:, None] + a4
+    res.series["A4_counties_new_tax"] = levy * d["county_share"][:, None] - res.series["A4_counties_forgo"]
+    res.series["A4_districts_new_tax"] = (
+        levy * d["other_share"][:, None] - res.series["A4_other_districts_forgo"]
+    )
+    res.series["A4_schools_new_tax"] = levy * d["school_share"][:, None]
     return res
 
 
 # (alternative, series, how to summarize, label). "sum" = window total; "last" = final-year value.
 HEADLINES = [
     ("A2", "A2_local_revenue", "last", "A2 new local revenue, final year ($/yr)"),
-    ("A4", "A4_local_revenue", "last", "A4 city revenue, final year ($/yr)"),
+    (
+        "A4",
+        "A4_new_home_property_tax",
+        "last",
+        "A4 new property tax from the new homes (above base), final year ($/yr)",
+    ),
+    ("A4", "A4_cities_new_tax", "last", "A4 of which cities receive, final year ($/yr)"),
+    ("A4", "A4_local_revenue", "last", "A4 city revenue from the allocation alone, final year ($/yr)"),
     ("A4", "A4_counties_forgo", "last", "A4 new-home revenue counties give up, final year ($/yr)"),
     (
         "A4",
