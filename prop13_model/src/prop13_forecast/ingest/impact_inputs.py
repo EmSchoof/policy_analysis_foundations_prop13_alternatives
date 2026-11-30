@@ -8,8 +8,6 @@ amount is converted to 2026 dollars with the CPI-U (modeling/prices.py), using t
   a2_measures_per_year    data/a2/ballot_stated_revenue.csv: measures with a city-reported revenue per
                           two-year election cycle, divided by two (lowest / average / highest cycle)
   a2_revenue_per_measure  the same file: the city-reported annual amounts (lowest / median / highest)
-  a4_net_new_units        data/status_quo/dof_net_new_housing_units.csv: DOF statewide net new housing units,
-                          2004-2025 (lowest / latest / highest year)
   a4_new_unit_av          data/a4/acs_new_home_value.csv: median value of homes built 2020 or later
                           (lowest / latest / highest survey year)
 """
@@ -24,7 +22,6 @@ from prop13_forecast.modeling import prices
 
 A2_FILE = config.A2_DIR / "ballot_stated_revenue.csv"
 ACS_FILE = config.A4_DIR / "acs_new_home_value.csv"
-DOF_FILE = config.STATUS_QUO_DIR / "dof_net_new_housing_units.csv"
 FIRST_CYCLE_YEAR = 2018  # cycles: 2018-19, 2020-21, ... (the first year the ballot had to state revenue)
 
 
@@ -42,7 +39,7 @@ def a2_reported(path=A2_FILE) -> list[tuple[int, float, str]]:
     ]
 
 
-def derive(a2_path=A2_FILE, acs_path=ACS_FILE, dof_path=DOF_FILE) -> dict[str, dict]:
+def derive(a2_path=A2_FILE, acs_path=ACS_FILE) -> dict[str, dict]:
     """input key -> {low, mode, high, unit, source}."""
     cpi = prices.calendar_year_cpi()
     reported = a2_reported(a2_path)
@@ -51,8 +48,6 @@ def derive(a2_path=A2_FILE, acs_path=ACS_FILE, dof_path=DOF_FILE) -> dict[str, d
     for y, *_ in reported:
         cycles[(y - FIRST_CYCLE_YEAR) // 2] += 1
     per_year = [c / 2 for c in cycles]
-    dof = sorted(_rows(dof_path), key=lambda r: int(r["year"]))
-    units = [float(r["net_new_units"]) for r in dof]
     acs = sorted(_rows(acs_path), key=lambda r: int(r["survey_year"]))
     values = [
         prices.to_2026(float(r["median_value_built_2020_or_later"]), int(r["survey_year"]), cpi) for r in acs
@@ -72,14 +67,6 @@ def derive(a2_path=A2_FILE, acs_path=ACS_FILE, dof_path=DOF_FILE) -> dict[str, d
             "source": f"data/a2/ballot_stated_revenue.csv: the {len(amounts)} city-reported annual amounts "
             "from county voter information guides and city documents, each converted to 2026 dollars "
             "from its election year with the CPI-U (lowest, median, highest)",
-        },
-        "a4_net_new_units": {
-            "low": min(units), "mode": units[-1], "high": max(units),
-            "unit": "units/yr",
-            "source": "California Department of Finance, E-8 (2000-2010 and 2010-2020) and E-5 (2020-2026): "
-            "statewide net new housing units (change in housing stock, less demolitions), "
-            f"{dof[0]['year']}-{dof[-1]['year']} "
-            "(data/status_quo/dof_net_new_housing_units.csv): lowest, latest and highest year",
         },
         "a4_new_unit_av": {
             "low": min(values), "mode": values[-1], "high": max(values),

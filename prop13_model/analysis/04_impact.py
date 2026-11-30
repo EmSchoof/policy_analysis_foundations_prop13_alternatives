@@ -23,7 +23,7 @@ matplotlib.use("Agg")
 
 from prop13_forecast import config  # noqa: E402
 from prop13_forecast.ingest.sources import read_reference  # noqa: E402
-from prop13_forecast.modeling import impact  # noqa: E402
+from prop13_forecast.modeling import impact, status_quo_units  # noqa: E402
 from prop13_forecast.reporting.charts import pathway_chart, tornado_chart, usd  # noqa: E402
 from prop13_forecast.reporting.export import export_figures, write_csv  # noqa: E402
 
@@ -90,7 +90,7 @@ def blocked_rows(blocked: list[dict]) -> list[dict]:
 # ## 3. Part 2: break-even targets (reported)
 
 # %%
-targets, blocked_t = impact.break_even_targets(A, BENCH, PROP98, config.ALLOCATION_YEARS, H)
+targets, blocked_t = impact.break_even_targets(A, BENCH, config.ALLOCATION_YEARS)
 write_csv(targets, config.TABLES_DIR / "impact_break_even_targets.csv")
 rows = [{"rec": t["alternative"][:2], "name": t["alternative"], "chain": t["item"],
          "kpi": fmt_value(t["value"], t["unit"]), "short": t["compared_with"], "long": t["inputs"]}
@@ -98,19 +98,17 @@ rows = [{"rec": t["alternative"][:2], "name": t["alternative"], "chain": t["item
 
 
 def one_a4_row(rows: list[dict]) -> list[dict]:
-    """A4 has three targets (cities' $100M, and the state cost per Prop 98 test): show them as one row."""
+    """A4 has two targets (cities' $100M; state cost at 1% of the deficit): show them as one row."""
     a4 = [r for r in rows if r["rec"] == "A4"]
-    if len(a4) != 3:
+    if len(a4) != 2:
         return rows
     cities = next(r for r in a4 if "gives cities" in r["chain"])
-    cost = {"Test 1": next(r for r in a4 if "(Test 1)" in r["chain"]),
-            "Tests 2/3": next(r for r in a4 if "(Test 2 or 3)" in r["chain"])}  # fmt: skip
+    cost = next(r for r in a4 if "state cost" in r["chain"])
     merged = {**cities,
               "chain": "Home value completed per year that gives cities $100M a year at full scale, and "
                        "that makes the state cost 1% of the deficit",
-              "kpi": f"{cities['kpi']} for cities; state cost 1% of deficit: Test 1 "
-                     f"{cost['Test 1']['kpi'].split(' (')[0]}, Tests 2/3 {cost['Tests 2/3']['kpi']}",
-              "short": f"{cities['short']}; LAO deficit $15B a year"}  # fmt: skip
+              "kpi": f"{cities['kpi']} for cities; {cost['kpi']} for 1% of the deficit",
+              "short": f"{cities['short']}; LAO deficit $15B a year; paid in every Prop 98 case"}  # fmt: skip
     return [merged if r is cities else r for r in rows if r["rec"] != "A4" or r is cities]
 
 
@@ -157,6 +155,7 @@ pages.append(("impact_what_if", pathway_chart(
 # %% [markdown]
 # ## 5. Government equity (A4): which cities the allocation reaches
 # Each city's share of the allocation equals its share of completed homes, so this needs only HCD data.
+# Unincorporated county areas are left out: the allocation goes to cities.
 
 # %%
 hcd = read_reference(config.A4_DIR / "hcd_housing_completions.csv")
@@ -166,7 +165,7 @@ if hcd:
     for r in hcd:
         if r["year"] == latest and r["completed_units"]:
             units[r["jurisdiction"]] += r["completed_units"]
-    top, top_share = impact.allocation_shares(units)
+    top, top_share = impact.allocation_shares(impact.cities_only(units))
     write_csv(top, config.TABLES_DIR / "a4_allocation_by_city.csv")
     print(
         f"A4: the top {len(top)} cities would receive {top_share:.0%} of the allocation "
@@ -191,6 +190,15 @@ if not ready:
 # ## 7. Impact simulation, one run per Prop 98 scenario (reportable alternatives only)
 
 # %%
+# A4's net new housing units are the Part 1 status-quo forecast (analysis/02-03), so the parts agree.
+units_model = config.MODELS_DIR / "completed_units_model.json"
+if not units_model.exists():
+    print("A4: no housing model; run analysis/02_variable_selection.py first")
+    sys.exit(1)
+units_file = config.STATUS_QUO_DIR / "dof_net_new_housing_units.csv"
+a4_units = status_quo_units.paths(units_file, units_model, len(years), config.IMPACT_SIMS,
+                                  np.random.default_rng(config.IMPACT_SEED))  # fmt: skip
+SIM = dict(SIM, a4_units=a4_units)
 summary = []
 for name, offset in PROP98.items():
     res = impact.simulate(A, years, config.IMPACT_SIMS, np.random.default_rng(config.IMPACT_SEED),
@@ -200,7 +208,8 @@ write_csv(summary, config.TABLES_DIR / "impact_summary.csv")
 
 labels = {k: a.label for k, a in A.items()}
 for alt in ready:
-    rows = impact.tornado(A, years, f"{alt}_local_revenue", prop98_offset=1.0, **SIM)
+    rows = impact.tornado(A, years, f"{alt}_local_revenue", prop98_offset=1.0,
+                          **dict(SIM, a4_units=np.median(a4_units, axis=0)[None, :]))  # fmt: skip
     pages.append((f"impact_tornado_{alt}", tornado_chart(
         rows, labels, title=f"{impact.label(alt)}: what moves new local revenue",
         subtitle="Each input swung from its low to its high value, all others at their likely value.",

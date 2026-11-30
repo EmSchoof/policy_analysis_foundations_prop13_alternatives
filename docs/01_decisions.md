@@ -23,13 +23,13 @@ This document records *why* the model is built the way it is.
 
 | Part | What it gives | Is it a forecast? | Reported? |
 |---|---|---|---|
-| **1. Status-quo forecast** | Cities' property and sales tax revenue and housing completions *if nothing changes*; stability of each revenue source | **Yes.** Fitted to history, tested on years the model hadn't seen | Not yet (no data) |
+| **1. Status-quo forecast** | Cities' property and sales tax revenue and statewide net new housing units *if nothing changes*; stability of each revenue source | **Yes.** Fitted to history, tested on years the model hadn't seen | Yes |
 | **2. Break-even targets** | What each alternative must achieve | **No.** Arithmetic from the 1% rate, the design and the memo's benchmarks | Yes |
 | **3. A3 what-if** | A3 at the revenue estimates documented for similar policies | **No.** Scenarios, not predictions | Yes |
-| **4. Impact simulation (A2, A4)** | Projected city revenue and state cost, from values read from public data | **Yes**, from observed history | Not yet; reported in the single model run |
+| **4. Impact simulation (A2, A4)** | Projected city revenue and state cost, from values read from public data | **Yes**, from observed history | Yes |
 
 **Which method for which alternative:** the data decides. A2 and A4 have public data (observed measures and their
-city-reported revenue; DOF net new housing units and Census new-home values), so they are forecast. A3's decisive inputs
+city-reported revenue; the Part 1 housing forecast and Census new-home values), so they are forecast. A3's decisive inputs
 (company-owned property value, how often partial transfers happen) are not public, so A3 is a what-if.
 
 **The dividing line:** a series goes in Part 1 only if California has 20+ years of it and it would continue
@@ -66,9 +66,11 @@ path (`config.APPROVAL_PATHS`) but does not score opposition.
 |---|---|---|
 | Growth rates, not levels | Levels of trending series correlate by accident | Regressing levels |
 | "Same as last year" must be beaten by 10% | ~20 yearly points can't tell a small edge from luck | Lowest in-sample error |
-| **Prop 98 test as a named scenario** | It decides both A3's state savings and A4's state cost, and it is close to all-or-nothing | A 0–1 range centered on 0.5 |
+| **Prop 98 test as a named scenario** | It decides A3's state savings (and the savings the state already gets from new homes' school property tax), and it is close to all-or-nothing | A 0–1 range centered on 0.5 |
+| **The state pays A4** | The proposal takes nothing from schools, cities, counties or special districts: the state pays the extra 0.1% of each new home's assessed value, so the cost is the allocation under every Prop 98 test (the group confirmed this on 2026-11-29; an earlier outline draft's ERAF-shift wording is dropped as inequitable) | Taking the money from ERAF (schools would lose it), or from the school share of new homes' tax |
 | A2 counts only measures that reached the ballot | No data exists on measures never placed on the ballot | Guessing a "discouraged measures" effect |
 | Results gated on sourced inputs | A result built on a placeholder reads as a finding | Reporting with a footnote |
+| **Part 1 feeds A4** | A4's homes per year are the same "if nothing changes" housing forecast as Part 1, so the parts agree; a separate range would make the two parts unrelated | A4 units as the lowest, latest and highest year of history (it put the 2005 boom, an outlier, at the high end) |
 | **Documented values only** | Every input and what-if level comes from a document or data file | Chosen "small / middle / large" steps and team assumptions |
 | A2 is a floor | 15 of 30 measures since 2018 have no city-reported figure; none is filled in | Applying the average to the unreported measures |
 | A4 values held at completion | The 2% cap raises assessed value at most 2% a year; growth is not modeled | A real-growth assumption |
@@ -78,3 +80,21 @@ path (`config.APPROVAL_PATHS`) but does not score opposition.
 
 Same stack as the final Ontario model: **uv** (environment), **dlt** (loading), **DuckDB + SQL** (`raw` → `staging`
 → `marts`, plus checks), **Nx + pnpm** (pipeline graph), **pytest + ruff + pre-commit**.
+
+## 6. What we removed to keep the repo lean
+
+Removed as unused or replaced (the code, tests and docs were updated together):
+
+| Removed | Why |
+|---|---|
+| `sco_city_revenue_lines` and `hcd_apr_completions` resources, and the `SCO_*` and `HCD_APR_URL` constants | Empty TODO placeholders; the State Controller and HCD data are pulled by `ingest/status_quo.py` and `ingest/hcd_completions.py` |
+| The `ingest-pums` target in `project.json` | Its module (`ingest/pums.py`) does not exist |
+| `impact.override` | Unused; derived inputs are written by `ingest/impact_inputs.py` |
+| `a4_net_new_units` (an input row) | A4's units now come from the Part 1 forecast |
+| `scenarios.share_paths`, `evaluation.rmse`, `stats.spearman`, `charts.pct` | Unused (left over from the template model) |
+| The unincorporated-county rows in A4's by-city table | A4's allocation goes to cities; counties' unincorporated areas were about 11% of 2025 completions |
+| Earlier: the chosen what-if levels, `impact_phases.csv`, the assumed A2 and A3 inputs, `av_annual_increase_cap` | Replaced by documented values (see the changes above) |
+
+Overlaps kept on purpose: the exhibits read `data/status_quo/city_tax_revenue_fy.csv` (a derived file) while the warehouse reads
+`sco_city_revenue_statewide.csv`; both come from the same State Controller pull, written together by `ingest/status_quo.py`.
+HCD completions are kept only for A4's by-city shares; the statewide housing series is DOF's.

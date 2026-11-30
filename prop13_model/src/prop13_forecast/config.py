@@ -39,15 +39,7 @@ TABLES_DIR = OUTPUTS_DIR / "tables"  # charted numbers + analysis-ready marts as
 MODELS_DIR = OUTPUTS_DIR / "models"  # fitted model JSON
 EDA_DIR = OUTPUTS_DIR / "eda"  # exploratory figures (git-ignored)
 
-# ---- Geography -----------------------------------------------------------
-# California only: every dataset is a California source or a federal one filtered to California.
-STATE_FIPS = "06"
-
 # ---- Sources -------------------------------------------------------------
-# API sources still to be wired into ingest/sources.py (see docs/04_sources.md, Open items).
-SCO_BASE_URL = "https://bythenumbers.sco.ca.gov/resource/"
-SCO_CITY_REVENUES = "rrtv-rsj9.json"  # Socrata dataset: City - Revenues (all California cities)
-HCD_APR_URL = "https://data.ca.gov/"  # HCD Housing Element Annual Progress Report data (TODO: dataset id)
 BLS_API_URL = "https://api.bls.gov/publicAPI/v2/timeseries/data/"
 
 # BLS series_id -> (panel column name, description). The ONLY place series IDs live.
@@ -120,14 +112,10 @@ ALLOCATION_YEARS = 10
 #           in school property tax changes school funding, not the state's cost.
 #   Tests 2/3: the guarantee grows from last year's total, so school property tax offsets the
 #           state's General Fund share about dollar for dollar.
-# Applied to A3 (new school property tax -> state savings) and A4 (ERAF shifted to cities -> state
-# backfill). Both cases are always shown; the model does not pick one.
+# Applied to A3 (new school property tax -> state savings) and to the savings the state already gets
+# from new homes' school property tax (context for A4). A4 itself does not depend on it: schools are held
+# harmless, so the state pays the allocation in every case. Both cases are always shown.
 PROP98_SCENARIOS = {"Test 1": 0.0, "Test 2 or 3": 1.0}
-PROP98_SOURCE = (
-    "LAO (2017), Proposition 98 outlook: 'In most years, Test 2 or Test 3 is operative', with property tax "
-    "increases 'usually reducing General Fund costs dollar-for-dollar'; Test 1 is operative in its recession "
-    "scenario. LAO (2026) shows Test 1 operative from 2024-25 through 2026-27"
-)
 
 # Approval path per alternative (political feasibility; reported as a table, never modeled).
 APPROVAL_PATHS = {
@@ -167,16 +155,6 @@ BENCHMARKS = {
         "schools' a year from full commercial reassessment (a ceiling for A3)",
     ),
     "prop15_local_revenue_high": (2025, 11.5e9, "LAO (2020), Proposition 15 (see prop15_local_revenue_low)"),
-}
-
-# Precedents for A4: earlier state rewards to cities for housing (comparison only).
-PRECEDENTS = {
-    "jhb_program": (
-        "HCD (2007), Jobs-Housing Balance program report: $25 million to 104 jurisdictions for 60,806 units "
-        "permitted in 2001, at $500-$1,300 per unit; the City of Los Angeles received the largest award "
-        "($3,350,730). The Budget Act of 2000 provided $110 million, cut to $60 million in 2001, then "
-        "eliminated"
-    ),
 }
 
 # ---- Exhibits (analysis/05_exhibits.py) ----------------------------------------

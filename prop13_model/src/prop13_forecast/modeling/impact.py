@@ -24,10 +24,11 @@ stability); cost = change in state General Fund spending (positive = cost to the
   A3 Proportional reassessment   (what-if) documented revenue estimate -> added taxable value at the 1%
                                  rate; cities get `city_share`. State savings = new tax x school share
                                  x Prop 98 offset.
-  A4 Housing growth allocation   units completed x median value of a new home x 0.1%, for 10 years per
-                                 cohort -> city revenue, shifted from ERAF (inside the fixed 1%); state
-                                 cost = that shift x Prop 98 offset (the General Fund backfills schools
-                                 under Tests 2/3).
+  A4 Housing growth allocation   net new units (the Part 1 housing forecast) x value of a new home x 0.1%,
+                                 for 10 years per cohort -> city revenue, paid by the state through the
+                                 VLF-swap channel (county auditor-controllers); nothing is taken from schools,
+                                 cities, counties or special districts. State cost = the allocation, whatever
+                                 the Prop 98 test.
 
 The Prop 98 offset is a named scenario (config.PROP98_SCENARIOS), not a range. Outputs are in dollars as
 reported by their sources (A2 amounts are each city's own nominal estimate; A4 values are held at their
@@ -122,11 +123,6 @@ def load_assumptions(path: Path) -> dict[str, Assumption]:
     return out
 
 
-def override(a: Assumption, low: float, mode: float, high: float, status: str, source: str) -> Assumption:
-    """Replace a placeholder with a data-derived value (data takes precedence)."""
-    return replace(a, low=low, mode=mode, high=high, status=status, source=source)
-
-
 # ---------------------------------------------------------------------------
 # What is known: the gate
 # ---------------------------------------------------------------------------
@@ -135,7 +131,7 @@ def override(a: Assumption, low: float, mode: float, high: float, status: str, s
 INPUTS_BY_ALT = {
     "A2": ("a2_measures_per_year", "a2_revenue_per_measure"),
     "A3": ("prop_tax_rate", "school_share", "city_share"),  # what-if only; never simulated
-    "A4": ("a4_net_new_units", "a4_new_unit_av", "a4_extra_share"),
+    "A4": ("a4_new_unit_av", "a4_extra_share"),  # units per year come from the Part 1 housing forecast
 }
 SIMULATED = ("A2", "A4")  # forecast alternatives; A3 is a what-if because its data is not public
 
@@ -183,19 +179,13 @@ class _Collector:
             self.rows.append({**head, **fn(), "inputs": ", ".join(inputs)})
 
 
-def _per(value: float, offset: float) -> float:
-    return float("inf") if offset == 0 else value / offset
-
-
 # ---------------------------------------------------------------------------
 # Part 2: break-even targets (sourced inputs only)
 # ---------------------------------------------------------------------------
 def break_even_targets(
     A: dict[str, Assumption],
     benchmarks: dict,
-    prop98: dict[str, float],
     allocation_years: int,
-    horizon: int = 10,
 ) -> tuple[list[dict], list[dict]]:
     """What each alternative must achieve, from official rates, the design and the memo's benchmarks.
 
@@ -234,17 +224,16 @@ def break_even_targets(
             "compared_with": f"{allocation_years}-year allocation",
         },
     )
-    for name, offset in prop98.items():
-        c.add(
-            "A4",
-            f"home value completed per year whose state cost reaches 1% of the deficit ({name})",
-            ("a4_extra_share",),
-            lambda o=offset, name=name: {
-                "value": _per(0.01 * deficit / full(), o),
-                "unit": "USD/yr",
-                "compared_with": f"LAO deficit ${deficit / 1e9:,.0f}B a year; Prop 98 {name}",
-            },
-        )
+    c.add(
+        "A4",
+        "home value completed per year whose state cost reaches 1% of the deficit",
+        ("a4_extra_share",),
+        lambda: {
+            "value": 0.01 * deficit / full(),
+            "unit": "USD/yr",
+            "compared_with": f"LAO deficit ${deficit / 1e9:,.0f}B a year; paid in every Prop 98 case",
+        },
+    )
     return c.rows, c.blocked
 
 
@@ -290,6 +279,11 @@ def what_if_scenarios(A: dict[str, Assumption], benchmarks: dict) -> tuple[list[
     return c.rows, c.blocked
 
 
+def cities_only(units_by_jurisdiction: dict[str, float]) -> dict[str, float]:
+    """Drop HCD's unincorporated-county rows ("LOS ANGELES COUNTY"): A4's allocation goes to cities."""
+    return {j: u for j, u in units_by_jurisdiction.items() if not j.strip().upper().endswith(" COUNTY")}
+
+
 def allocation_shares(units_by_city: dict[str, float], top: int = 10) -> tuple[list[dict], float]:
     """Government equity for A4: each city's share of the allocation equals its share of completed
     homes (the 0.1% is the same everywhere). Returns (top cities, share going to the top `top`)."""
@@ -309,8 +303,9 @@ def allocation_shares(units_by_city: dict[str, float], top: int = 10) -> tuple[l
 # in `simulate`, so it needs no input values, only that revenues and shares are positive:
 #   A2  state cost = 0                                   -> self-funded in every case
 #   A3  state cost = -(new property tax x school share x offset) <= 0  -> self-funded in every case
-#   A4  state cost = allocation x offset                 -> self-funded only when the offset is 0 (Test 1)
-STATE_COST_SIGN = {"A2": "zero", "A3": "savings", "A4": "cost_when_offset"}
+#   A4  state cost = allocation                          -> never self-funded: the state pays the allocation
+#                                                           in every case
+STATE_COST_SIGN = {"A2": "zero", "A3": "savings", "A4": "cost"}
 
 
 def self_funding(prop98: dict[str, float]) -> list[dict]:
@@ -319,10 +314,10 @@ def self_funding(prop98: dict[str, float]) -> list[dict]:
     for alt in ALTS:
         for case, offset in prop98.items():
             sign = STATE_COST_SIGN[alt]
-            funded = sign in ("zero", "savings") or offset == 0
+            funded = sign in ("zero", "savings")
             if sign == "savings" and offset:
                 effect = "state saves"
-            elif sign == "cost_when_offset" and offset:
+            elif sign == "cost":
                 effect = "state pays the allocation"
             else:
                 effect = "no state cost"
@@ -361,8 +356,12 @@ def simulate(
     rng: np.random.Generator,
     prop98_offset: float,
     allocation_years: int,
+    a4_units: np.ndarray,
 ) -> Result:
-    """One Prop 98 scenario (`prop98_offset`): run once per entry in config.PROP98_SCENARIOS."""
+    """One Prop 98 scenario (`prop98_offset`): run once per entry in config.PROP98_SCENARIOS.
+
+    a4_units: (n, len(years)) net new housing units per year, the Part 1 status-quo forecast
+    (`modeling/status_quo_units.paths`)."""
     d = {k: a.draw(n, rng) for k, a in A.items()}
     res = Result(years=years)
     zero = np.zeros(n)
@@ -373,11 +372,16 @@ def simulate(
     res.series["A2_local_revenue"] = a2
     res.series["A2_state_cost"] = np.zeros_like(a2)
 
-    # A4: each year's homes earn the extra share for `allocation_years` years, shifted from ERAF.
-    new_value = (d["a4_net_new_units"] * d["a4_new_unit_av"])[:, None] * np.ones(len(years))
+    # A4: each year's homes earn the extra share for `allocation_years` years. The state pays it (nothing is
+    # taken from schools or any local agency), whatever the Prop 98 test.
+    new_value = a4_units * d["a4_new_unit_av"][:, None]
     a4 = cohort_sum(new_value, zero, allocation_years) * d["a4_extra_share"][:, None]
     res.series["A4_local_revenue"] = a4
-    res.series["A4_state_cost"] = a4 * prop98_offset
+    res.series["A4_state_cost"] = a4
+    # Context, not an A4 effect: the school property tax on all new homes already lowers the state's cost
+    # under Tests 2/3 (offset 1), with or without A4. The proposal says A4 is paid for from these savings.
+    school_tax = cohort_sum(new_value, zero) * (d["school_share"] * d["prop_tax_rate"])[:, None]
+    res.series["A4_existing_state_savings"] = school_tax * prop98_offset
     return res
 
 
@@ -386,6 +390,12 @@ HEADLINES = [
     ("A2", "A2_local_revenue", "last", "A2 new local revenue, final year ($/yr)"),
     ("A4", "A4_local_revenue", "last", "A4 city revenue, final year ($/yr)"),
     ("A4", "A4_state_cost", "last", "A4 state cost, final year ($/yr)"),
+    (
+        "A4",
+        "A4_existing_state_savings",
+        "last",
+        "State savings already coming from new homes' school tax, final year ($/yr)",
+    ),
 ]
 
 

@@ -21,9 +21,16 @@ def sim():
     return dict(allocation_years=config.ALLOCATION_YEARS)
 
 
+def units(n, level=115_000.0):
+    """A flat Part 1 housing forecast for n simulations (net new units per year)."""
+    return np.full((n, len(YEARS)), level)
+
+
 @pytest.fixture(scope="module")
 def res(A, sim):
-    return impact.simulate(A, YEARS, 2_000, np.random.default_rng(1), prop98_offset=1.0, **sim)
+    return impact.simulate(
+        A, YEARS, 2_000, np.random.default_rng(1), prop98_offset=1.0, **sim, a4_units=units(2_000)
+    )
 
 
 def test_alternatives_match_the_final_memo():
@@ -62,7 +69,7 @@ def test_an_unsourced_input_blocks_its_alternative(A):
 
 
 def test_break_even_uses_sourced_inputs(A):
-    rows, blocked = impact.break_even_targets(A, BENCH, PROP98, 10)
+    rows, blocked = impact.break_even_targets(A, BENCH, 10)
     by = {r["item"]: r["value"] for r in rows}
     assert not blocked
     assert by["added taxable value per $100M a year of new local property tax"] == pytest.approx(10e9)
@@ -70,9 +77,9 @@ def test_break_even_uses_sourced_inputs(A):
     assert by["home value completed per year that gives cities $100M a year at full scale"] == pytest.approx(
         10e9
     )
-    a4_cost = {k: v for k, v in by.items() if "1% of the deficit" in k}
-    assert np.isinf(a4_cost[next(k for k in a4_cost if "Test 1" in k)])
-    assert a4_cost[next(k for k in a4_cost if "Test 2 or 3" in k)] == pytest.approx(15e9)
+    # the state pays A4's allocation in every Prop 98 case: one target
+    a4_cost = [v for k, v in by.items() if "1% of the deficit" in k]
+    assert a4_cost == [pytest.approx(15e9)]
     assert by[
         "measures that must newly pass each year to add $100M a year of local revenue"
     ] == pytest.approx(100e6 / A["a2_revenue_per_measure"].mode)
@@ -111,17 +118,25 @@ def test_revenue_nonnegative_and_shapes(res):
             assert (x >= 0).all(), key
 
 
-def test_a4_costs_the_state_only_under_tests_2_3(A, sim):
+def test_a4_costs_the_state_the_full_allocation_in_every_prop98_case(A, sim):
     for offset in (0.0, 1.0):
-        r = impact.simulate(A, YEARS, 200, np.random.default_rng(0), prop98_offset=offset, **sim).series
+        r = impact.simulate(
+            A, YEARS, 200, np.random.default_rng(0), prop98_offset=offset, **sim, a4_units=units(200)
+        ).series
         assert (r["A2_state_cost"] == 0).all()
-        np.testing.assert_allclose(r["A4_state_cost"], offset * r["A4_local_revenue"])
+        np.testing.assert_allclose(
+            r["A4_state_cost"], r["A4_local_revenue"]
+        )  # the state pays the full allocation
+        # context: the savings already coming from new homes' school property tax exist only under Tests 2/3
+        assert (r["A4_existing_state_savings"] > 0).all() == (offset == 1.0)
     assert not any(k.startswith("A3") for k in r)  # A3 is a what-if, never simulated
 
 
 def test_a2_accumulates_from_year_one(A, sim):
     fixed = {k: a.fixed() for k, a in A.items()}
-    r = impact.simulate(fixed, YEARS, 1, np.random.default_rng(0), prop98_offset=1.0, **sim)
+    r = impact.simulate(
+        fixed, YEARS, 1, np.random.default_rng(0), prop98_offset=1.0, **sim, a4_units=units(1)
+    )
     per_year = A["a2_measures_per_year"].mode * A["a2_revenue_per_measure"].mode
     expected = per_year * YEARS
     np.testing.assert_allclose(r.series["A2_local_revenue"][0], expected)
@@ -129,8 +144,12 @@ def test_a2_accumulates_from_year_one(A, sim):
 
 def test_a4_hand_calc(A, sim):
     fixed = {k: a.fixed() for k, a in A.items()}
-    r = impact.simulate(fixed, YEARS, 1, np.random.default_rng(0), prop98_offset=1.0, **sim)
-    per_year = A["a4_net_new_units"].mode * A["a4_new_unit_av"].mode * A["a4_extra_share"].mode
+    r = impact.simulate(
+        fixed, YEARS, 1, np.random.default_rng(0), prop98_offset=1.0, **sim, a4_units=units(1)
+    )
+    per_year = (
+        115_000.0 * A["a4_new_unit_av"].mode * A["a4_extra_share"].mode
+    )  # units from the (flat) forecast
     # zero real growth at the mode: year t holds t+1 cohorts (all within the 10-year life)
     np.testing.assert_allclose(r.series["A4_local_revenue"][0], per_year * np.arange(1, len(YEARS) + 1))
 
@@ -139,14 +158,28 @@ def test_summary_and_tornado_run(A, res, sim):
     rows = impact.summarize(res)
     assert all(r["p10"] <= r["p50"] <= r["p90"] for r in rows)
     assert {r["series"][:2] for r in impact.summarize(res, ("A4",))} == {"A4"}
-    tor = impact.tornado(A, YEARS, "A2_local_revenue", prop98_offset=1.0, **sim)
+    tor = impact.tornado(A, YEARS, "A2_local_revenue", prop98_offset=1.0, **sim, a4_units=units(1))
     assert tor and abs(tor[0][2] - tor[0][1]) >= abs(tor[-1][2] - tor[-1][1])
 
 
 def test_self_funding_matches_the_simulated_state_cost(A, sim):
     rows = {(r["alternative"][:2], r["prop98_case"]): r["self_funded"] for r in impact.self_funding(PROP98)}
     for case, offset in PROP98.items():
-        s = impact.simulate(A, YEARS, 200, np.random.default_rng(0), prop98_offset=offset, **sim).series
+        s = impact.simulate(
+            A, YEARS, 200, np.random.default_rng(0), prop98_offset=offset, **sim, a4_units=units(200)
+        ).series
         for alt in impact.SIMULATED:
             assert rows[(alt, case)] == bool((s[f"{alt}_state_cost"] <= 1e-9).all()), (alt, case)
-    assert rows[("A4", "Test 1")] and not rows[("A4", "Test 2 or 3")]
+    assert not rows[("A4", "Test 1")] and not rows[("A4", "Test 2 or 3")]  # A4 is never self-funded
+
+
+def test_cities_only_drops_unincorporated_county_rows():
+    raw = {
+        "LOS ANGELES": 18_701.0,
+        "LOS ANGELES COUNTY": 2_234.0,
+        "SANTA CLARA": 2_685.0,
+        "SANTA CLARA COUNTY": 1.0,
+    }
+    assert impact.cities_only(raw) == {"LOS ANGELES": 18_701.0, "SANTA CLARA": 2_685.0}
+    top, share = impact.allocation_shares(impact.cities_only(raw), top=1)
+    assert top[0]["jurisdiction"] == "LOS ANGELES" and share == pytest.approx(18_701 / (18_701 + 2_685))

@@ -19,8 +19,7 @@ def test_every_downloaded_resource_is_listed():
 
 
 def test_every_bls_series_and_endpoint_is_listed():
-    ids = [*config.BLS_SERIES, config.SCO_BASE_URL, config.SCO_CITY_REVENUES]
-    ids += [config.BLS_API_URL, config.HCD_APR_URL]
+    ids = [*config.BLS_SERIES, config.BLS_API_URL]
     assert [i for i in ids if i not in DOC] == []
 
 

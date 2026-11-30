@@ -1,9 +1,8 @@
 """dlt resources: one per source. Raw data lands in the `raw` schema unchanged except for type
 coercion (strings -> numbers) and snake_case keys.
 
-SKELETON. Working today: the hand-entered reference files in data/ (loaded as raw.manual_<stem>;
-empty until the team enters figures). TODO resources are registered so the pipeline graph, the SQL
-and docs/04_sources.md already have their shape; each yields nothing until it is written.
+Every reference file in config.REFERENCE_FILES is loaded as raw.manual_<stem>; the BLS CPI-U comes from the
+saved BLS pull in data/status_quo/ (raw.bls_observations).
 """
 
 from __future__ import annotations
@@ -62,17 +61,6 @@ def manual_resource(path: Path):
     return _load
 
 
-# ---------------------------------------------------------------------------
-# TODO: API sources (see docs/04_sources.md, Open items)
-# ---------------------------------------------------------------------------
-@dlt.resource(name="sco_city_revenue_lines", write_disposition="replace")
-def sco_city_revenue_lines() -> Iterator[dict]:
-    """TODO: CA State Controller city revenues (Socrata `config.SCO_CITY_REVENUES`), every California
-    city's property tax, VLF in-lieu, sales tax and other tax lines. Until then, enter statewide
-    totals in data/status_quo/sco_city_revenue_statewide.csv."""
-    yield from ()
-
-
 @dlt.resource(name="bls_observations", write_disposition="replace")
 def bls_observations() -> Iterator[dict]:
     """BLS CPI-U monthly values for `config.BLS_SERIES` (the deflator), read from the BLS pull in
@@ -91,18 +79,9 @@ def bls_observations() -> Iterator[dict]:
                 }
 
 
-@dlt.resource(name="hcd_apr_completions", write_disposition="replace")
-def hcd_apr_completions() -> Iterator[dict]:
-    """TODO: HCD Housing Element Annual Progress Report data (`config.HCD_APR_URL`), units completed by
-    jurisdiction and year (Cal. Gov. Code § 65400). Until then, use data/a4/hcd_housing_completions.csv."""
-    yield from ()
-
-
 @dlt.source(name="prop13")
 def prop13_source():
     return [
         *(manual_resource(p) for p in config.REFERENCE_FILES),
-        sco_city_revenue_lines,
-        hcd_apr_completions,
         bls_observations,
     ]

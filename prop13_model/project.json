@@ -95,13 +95,6 @@
         "parallel": false
       }
     },
-    "ingest-pums": {
-      "executor": "nx:run-commands",
-      "cache": false,
-      "options": {
-        "command": "uv run python -m prop13_forecast.ingest.pums"
-      }
-    },
     "exhibits": {
       "executor": "nx:run-commands",
       "cache": false,

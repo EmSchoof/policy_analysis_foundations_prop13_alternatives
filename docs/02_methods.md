@@ -6,8 +6,7 @@
 > **A4** Housing growth allocation.
 
 Part A is the **data engineering**. Part B is the **data science**: the status-quo forecast and stability (B2–B3),
-break-even targets and the A3 what-if (B4), and the A2 and A4 impact simulation (B5), which is built but not
-reported until the single model run. **Method by data:** where the data is public (A2, A4) the model forecasts it;
+break-even targets and the A3 what-if (B4), and the A2 and A4 impact simulation (B5). **Method by data:** where the data is public (A2, A4) the model forecasts it;
 where it is not (A3) the model shows a what-if at documented estimates. Every value comes from a document or data
 file with its source; nothing is a team assumption.
 
@@ -42,8 +41,6 @@ flowchart LR
 | `manual_dof_net_new_housing_units` | `data/status_quo/dof_net_new_housing_units.csv` | Filled by `ingest/dof_housing.py` from the DOF E-8 (2000–2010), E-8 (2010–2020) and E-5 workbooks (2004–2025); the statewide housing series |
 | `manual_acs_new_home_value` | `data/a4/acs_new_home_value.csv` | Filled by `ingest/acs_new_home_value.py` (Census ACS B25107) |
 | `manual_city_budget_gaps` | `data/status_quo/city_budget_gaps.csv` | Loader works; one row |
-| `sco_city_revenue_lines` | State Controller Socrata API | TODO |
-| `hcd_apr_completions` | HCD APR data on data.ca.gov | TODO |
 | `bls_observations` | BLS CPI-U, U.S. city average, from `data/status_quo/` | Loaded from the saved BLS pull |
 
 **Reusable converters** (one process per kind of source; each source then needs only a small spec module):
@@ -80,7 +77,7 @@ Shared files sit directly in `data/`; each part of the analysis has its own fold
 | `sco_city_revenue_statewide.csv` | All cities' tax revenue by source and fiscal year | dlt → `raw` |
 | `boe_assessed_value.csv` | Statewide net taxable assessed value and 1% levy | dlt → `raw` |
 | `hcd_housing_completions.csv` | Units completed by jurisdiction and year (gross, 2018 on) | dlt → `raw`; also read by `04_impact.py` |
-| `dof_net_new_housing_units.csv` | Statewide net new housing units by year, 2004–2025 (DOF) | dlt → `raw`; Part 1 housing series; A4 units input |
+| `dof_net_new_housing_units.csv` | Statewide net new housing units by year, 2004–2025 (DOF) | dlt → `raw`; Part 1 housing series (which A4 then uses) |
 | `city_budget_gaps.csv` | City budget gaps (comparison only) | dlt → `raw` |
 | `acs_new_home_value.csv` | California median value of homes built 2020 or later, ACS 2021–2024 | read by `ingest/` and documented in the input row |
 | `status_quo/` | Statewide city revenue by source, BLS CPI-U and the real-dollar series that feed Part 1 | `ingest/status_quo.py` |
@@ -119,12 +116,12 @@ property value, how often partial transfers happen) is not public. Everything us
 |---|---|---|
 | **A2** | Measures that must newly pass each year to add $100M a year | Forecast (B5) from the 15 city special taxes since 2018 that got 55% to under two-thirds yes and have a city-reported revenue |
 | **A3** | $10B of added taxable value per $100M a year; value that gives cities $100M a year | What-if at the documented revenue estimates: $26M (BOE, SB 259 (2016, failed)), $73M (BOE, AB 2372), $6.5B and $11.5B (LAO, Prop 15) → added taxable value at the 1% rate, city revenue (12.2%) and state savings under Tests 2/3 (school share 53.5%) |
-| **A4** | Home value completed per year that gives cities $100M a year at full scale; value whose state cost reaches 1% of the deficit, per Prop 98 test | Forecast (B5) from HCD completions (2018–2025) and the Census median value of homes built 2020 or later |
+| **A4** | Home value completed per year that gives cities $100M a year at full scale; value whose state cost reaches 1% of the deficit, per Prop 98 test | Forecast (B5): units per year are the Part 1 housing forecast; value is the Census median value of homes built 2020 or later |
 
 **Government equity (A4):** the 0.1% is the same everywhere, so each city's share of the allocation equals its
 share of completed homes. `04_impact.py` reports the top 10 cities and their combined share from HCD data.
 
-### B5. Impact simulation (A2 and A4; not reported yet)
+### B5. Impact simulation (A2 and A4)
 
 Years 1 to 10 after implementation (no start date is assumed), 20,000 draws, run once per Prop 98 scenario. All dollar amounts are in 2026 dollars:
 each city's own estimate is converted from its election year, Census home values from their survey year, and the
@@ -133,8 +130,14 @@ A3 estimates from their own year, with the CPI-U (`modeling/prices.py`). A4 valu
 ```
 A2  new revenue_t   = sum over past years of (measures a year x city-reported revenue per measure)
     state cost_t    = 0
-A4  city revenue_t  = 0.1% x sum over the last 10 years of (homes completed x median new-home value)
-    state cost_t    = city revenue_t x Prop 98 offset          (the General Fund backfills ERAF's loss)
+A4  city revenue_t  = 0.1% x sum over the last 10 years of (net new units x median new-home value)
+                       net new units = the Part 1 status-quo housing forecast (analysis/02-03), year k after
+                       implementation = the forecast k years after the last data year
+    state cost_t    = city revenue_t                           (the state pays the allocation, whatever the
+                                                               Prop 98 test; nothing is taken from schools)
+    context         = school share x 1% x all new homes' value x Prop 98 offset
+                                                               (the savings the state already gets from new
+                                                               homes' school property tax; zero under Test 1)
 ```
 
 A3 is not simulated; see B4.
@@ -148,4 +151,4 @@ A3 is not simulated; see B4.
 - **A4** counts only homes completed; extra homes the incentive causes are not modeled. HCD completions (used only for by-city shares) are gross
   (demolitions not subtracted) and omit jurisdictions that did not file. New-home value is owner-reported for
   owner-occupied homes (Census ACS), not an assessor value.
-- `school_share` and `city_share` are statewide averages; ERAF shares vary widely by county.
+- `school_share` and `city_share` are statewide averages; the split of the 1% varies widely by county.

@@ -55,10 +55,6 @@ def usd(v: float) -> str:
     return f"{sign}\\${body}"
 
 
-def pct(v: float) -> str:
-    return f"{v:.1%}"
-
-
 def _spread(ys: list[float], gap: float) -> list[float]:
     """Nudge label y-positions apart (top to bottom) so they never overlap."""
     order = np.argsort(ys)[::-1]

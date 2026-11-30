@@ -19,10 +19,9 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# Analysis & reporting. statsmodels/scipy are imported function-by-function (no statsmodels.api).
+# Analysis & reporting. statsmodels is imported function-by-function (no statsmodels.api).
 analysis = [
     "matplotlib>=3.8",
-    "scipy>=1.11",
     "statsmodels>=0.15",   # result_object= argument on adfuller/kpss
 ]
 dev = [

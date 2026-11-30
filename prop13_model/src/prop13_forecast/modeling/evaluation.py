@@ -56,10 +56,6 @@ def mae(e: np.ndarray) -> float:
     return float(np.mean(np.abs(e)))
 
 
-def rmse(e: np.ndarray) -> float:
-    return float(np.sqrt(np.mean(np.square(e))))
-
-
 def conformal_halfwidth(errors: np.ndarray, coverage: float = 0.8) -> float:
     """Split-conformal quantile of out-of-sample |errors| with the (n+1) correction.
 

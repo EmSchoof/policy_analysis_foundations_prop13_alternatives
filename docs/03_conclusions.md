@@ -5,8 +5,8 @@
 > **Key:** **A1** Status quo · **A2** 55% threshold for local special taxes · **A3** Proportional reassessment ·
 > **A4** Housing growth allocation.
 
-> **SKELETON.** Sections 2–4 are generated from sourced inputs. Section 1 waits on the reference files in
-> `data/`; section 5 lists what is still missing. The charts reflect the last model run and refresh at the next
+> Sections 1–4 are generated from sourced inputs; section 5 lists what is still missing. Cells marked TODO are the
+> group's to write. The charts reflect the last model run and refresh at the next
 > single run. Regenerate with `pnpm nx run prop13-forecast:report`
 > (from `prop13_model/`).
 
@@ -14,12 +14,14 @@
 
 | Target | Selected model | Out-of-sample result |
 |---|---|---|
-| Cities' property tax (incl. VLF in-lieu) | TODO | TODO |
-| Cities' sales tax | TODO | TODO |
-| Housing units completed | TODO | TODO |
+| Cities' property tax (incl. VLF in-lieu) | Naive ("same as last year") | Error 0.032 (ex-shock years); drift and AR(1) did not beat it by 10% |
+| Cities' sales tax | Naive | Error 0.043; drift and AR(1) did not beat it by 10% |
+| Net new housing units (DOF) | Naive | Error 0.069; drift and AR(1) did not beat it by 10% |
 
-**Stability (effectiveness criterion):** TODO from `outputs/tables/revenue_stability.csv`. The memo's claim to
-test: property tax swings less than sales tax, especially in recessions.
+**Stability (effectiveness criterion), FY2005–2025 real log-growth** (`outputs/tables/revenue_stability.csv`):
+yearly swing 5.1 points for property tax, 5.8 for other taxes and 7.5 for sales tax; in the recession years the
+average change was -2.1% for property tax, -7.1% for other taxes and -12.3% for sales tax. The memo's claim to test:
+property tax swings less than sales tax, especially in recessions.
 
 ## 2. What each alternative must achieve
 
@@ -37,8 +39,8 @@ reassessment). Each is converted to added taxable value at the 1% rate; cities r
 
 **A4 precedent.** The Jobs-Housing Balance program paid $500–$1,300 per unit to 104 jurisdictions (LA received the
 largest award). Its budget was cut from $110M to $60M in 2001 and then eliminated, before $25M from Proposition 46
-funded the awards (HCD, 2007). A4 pays about $720 a year per $722K home
-(the Census median for homes built 2020 or later) for 10 years, and the memo's fix is to set it in statute.
+funded the awards (HCD, 2007). A4 pays about $780 a year per $777K home
+(the Census median for homes built 2020 or later, in 2026 dollars) for 10 years, and the memo's fix is to set it in statute.
 
 ## 4. Feasibility, equity and cost
 
@@ -47,7 +49,7 @@ funded the awards (HCD, 2007). A4 pays about $720 a year per $722K home
 | A1 Status quo | None | None | — |
 | A2 55% threshold | Constitutional amendment: two-thirds of each house + voters | None | TODO: which cities place special-tax measures (CEDA) |
 | A3 Proportional reassessment | Statutory tax increase: two-thirds + Governor | Savings under Prop 98 Tests 2/3 | TODO: where entity-held property sits |
-| A4 Housing growth allocation | Statutory spending change: majority + Governor | A cost under Tests 2/3 | TODO: `a4_allocation_by_city.csv` |
+| A4 Housing growth allocation | Statutory spending change: majority + Governor | A cost in every case: the state pays the allocation | TODO: `a4_allocation_by_city.csv` |
 
 ## 5. What the model can't estimate yet
 

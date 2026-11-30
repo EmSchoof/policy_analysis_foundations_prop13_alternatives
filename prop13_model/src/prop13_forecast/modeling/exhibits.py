@@ -26,7 +26,7 @@ NOT_MEASURED = "Not yet measured"
 COST_BASIS = {
     "A2": "Revenue goes to the city that places the measure; no state money is involved",
     "A3": "State saves the school share of the new property tax under Tests 2/3 (BOE, FY 2024-25)",
-    "A4": "Allocation shifts property tax out of ERAF; under Tests 2/3 the General Fund backfills schools",
+    "A4": "The state pays the allocation to cities in every case; nothing is taken from schools",
 }
 # Equity cells that are blank today, and what would fill them.
 EQUITY_NEEDS = {"A4": " (needs HCD completions by city)"}
@@ -76,16 +76,16 @@ def cost_effectiveness(prop98: dict[str, float], school_share: float) -> list[di
     """State General Fund cost per $1 of new annual local revenue, per alternative and Prop 98 case.
 
     The values follow from each alternative's state-cost equation (impact.STATE_COST_SIGN): A2 has no
-    state cost; A4's allocation costs the state `offset` dollars per dollar; A3 only saves money, at
-    `school_share` x `offset` dollars per dollar of new property tax (a negative cost).
+    state cost; A4's allocation costs the state $1 per dollar in every case;
+    A3 only saves money, at `school_share` x `offset` dollars per dollar of new property tax.
     """
     rows = []
     for alt in impact.ALTS:
         sign = impact.STATE_COST_SIGN[alt]
         for case, offset in prop98.items():
             per, effect = 0.0, "no state cost"
-            if sign == "cost_when_offset" and offset:
-                per, effect = offset, "state pays the allocation"
+            if sign == "cost":
+                per, effect = 1.0, "state pays the allocation"
             elif sign == "savings" and offset:
                 per, effect = -school_share * offset, "state saves"
             rows.append(

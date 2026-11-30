@@ -34,7 +34,7 @@ unrelated topic did pass; it is not the bill cited here.)
 | **A1** | Status quo: cities keep closing gaps through layoffs and service cuts | None |
 | **A2** | Constitutional amendment lowering the voter threshold for local special taxes from two-thirds to 55% | Two-thirds of each house, then a majority of voters |
 | **A3** | Proportional reassessment of company-owned property (amend Rev. & Tax. Code § 64): when X% of a company's ownership changes hands, X% of its property is reassessed | Two-thirds of each house and the Governor |
-| **A4** | Housing growth allocation (new section modeled on § 97.70): cities receive an extra 0.1% of each new home's assessed value for 10 years, funded from ERAF as in the 2004 VLF swap | Majority of each house and the Governor |
+| **A4** | Housing growth allocation (new section modeled on § 97.70): cities receive an extra 0.1% of each new home's assessed value for 10 years, paid by the state through the channel the 2004 VLF swap already uses (county auditor-controllers); nothing is taken from schools, cities, counties or special districts | Majority of each house and the Governor |
 
 **Recommendation (memo):** prioritize A4 as a near-term step, while building support for A3 as the longer-term
 reform. TODO: confirm with the group.
@@ -47,4 +47,4 @@ reform. TODO: confirm with the group.
 | **Political feasibility** | The approval path per alternative (a table). Opposition ratings stay in the memo |
 | **Equity** | Taxpayer equity: the gap between new and long-held commercial property (A3; reported from LAO, not modeled). Government equity: each city's share of A4's allocation, from HCD completions |
 | **Cost** | Change in state General Fund spending per alternative, under each Prop 98 test, against the $15B+ deficit |
-| **Cost: self-funded** | Self-funded = no rise in state General Fund spending, checked under each Prop 98 test (`outputs/tables/self_funding.csv`) |
+| **Cost: self-funded** | Self-funded = no rise in state General Fund spending, checked under each Prop 98 test (`outputs/tables/self_funding.csv`). A2 and A3 are; A4 is not, because the state pays the allocation to keep schools whole. A4 also reports the savings the state already gets from new homes' school property tax (Tests 2/3), which the proposal says pays for it |

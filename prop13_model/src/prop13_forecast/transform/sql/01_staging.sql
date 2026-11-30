@@ -24,7 +24,7 @@ create table if not exists raw.bls_observations
 create or replace macro fiscal_year(d) as year(d) + case when month(d) >= 7 then 1 else 0 end;
 
 -- Statewide totals for all California cities (State Controller). Property tax includes the VLF
--- in-lieu payments from the 2004 swap, the precedent for A4's ERAF shift.
+-- in-lieu payments from the 2004 swap, the precedent for A4's allocation.
 create or replace table staging.sco_city_revenue as
 select cast(fy as integer) as fy,
        property_tax as city_property_tax,

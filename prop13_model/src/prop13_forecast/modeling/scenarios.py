@@ -33,14 +33,9 @@ Known limits (state them next to the charts):
 
 from __future__ import annotations
 
-from collections.abc import Iterable
 from dataclasses import dataclass
 
 import numpy as np
-from scipy.special import expit, logit
-
-from prop13_forecast.modeling.evaluation import mae, rolling_origin
-from prop13_forecast.modeling.features import fit_mask, shock_mask
 
 
 @dataclass(frozen=True)
@@ -129,33 +124,6 @@ def ar1_growth(
         prev = a + b * prev + shocks[:, h]
         g[:, h] = prev
     return g
-
-
-def share_paths(
-    periods: np.ndarray,
-    shares: np.ndarray,
-    shock_periods: Iterable[int],
-    horizon: int,
-    n_sims: int,
-    rng: np.random.Generator,
-    min_train: int = 8,
-) -> tuple[np.ndarray, str, int]:
-    """Status-quo simulation of a bounded share (e.g. live/work) on the logit scale.
-
-    Drift is used only if it beats no-change out of sample (same discipline as 02).
-    Returns (paths (n_sims, horizon) in share units, model label, n out-of-sample errors).
-    """
-    z = logit(np.asarray(shares, float))
-    dz, p = np.diff(z), np.asarray(periods)[1:]
-    fit_ok, scored = fit_mask(p, shock_periods), ~shock_mask(p, shock_periods)
-    drift = rolling_origin(dz, None, lambda y, X, x: float(np.mean(y)), min_train, fit_ok)
-    naive = rolling_origin(dz, None, lambda y, X, x: 0.0, min_train, fit_ok)
-    ex = scored[drift.test_idx]
-    use_drift = mae(drift.errors[ex]) < mae(naive.errors[ex])
-    bt = drift if use_drift else naive
-    mu = np.full(horizon, float(np.mean(dz[fit_ok])) if use_drift else 0.0)
-    paths = expit(z[-1] + np.cumsum(bootstrap_growth(mu, bt.errors[ex], n_sims, rng), axis=1))
-    return paths, ("trend" if use_drift else "no change"), int(ex.sum())
 
 
 def model_growth(

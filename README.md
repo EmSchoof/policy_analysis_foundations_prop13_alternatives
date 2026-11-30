@@ -25,9 +25,8 @@
   </p>
 </div>
 
-> **Status: skeleton.** The architecture is complete and runs end to end, but the data hasn't been entered yet.
-> Parts 2 and 3 already report, because they need only the 1% rate, the proposal's design and the memo's benchmarks. Part 1 is waiting on
-> the reference files in `data/`, and Part 4 on the sources listed in `outputs/tables/impact_evidence_gaps.csv`.
+> **Status:** the model runs end to end on sourced data (`outputs/tables/impact_evidence_gaps.csv` lists any input
+> still without a source: none today). The written findings are the group's; the model's results are in `outputs/`.
 
 <details>
   <summary>Table of Contents</summary>
@@ -58,7 +57,7 @@ document or data file; none is a team assumption.
 | **1. Status-quo forecast** | California cities' property and sales tax revenue and statewide net new housing units *if nothing changes*, with a likely range; plus how stable each revenue source is | **Yes.** Fitted to 20+ years of State Controller and DOF data, tested on years the model hadn't seen | **Not yet:** waiting on the reference files in `data/` |
 | **2. Break-even targets** | What each alternative must achieve, e.g. "$10B of added taxable value raises $100M a year" | **No.** Arithmetic from the 1% rate, the design and the memo's benchmarks | Yes |
 | **3. A3 what-if** | A3 at the revenue estimates documented for similar policies ($26M, $73M, $6.5B, $11.5B a year), as added taxable value, city revenue and state savings | **No.** Scenarios, not predictions: A3's data is not public | Yes |
-| **4. Impact simulation (A2, A4)** | Projected city revenue and state cost under each Prop 98 test, from low / likely / high values read from public data | **Yes**, from observed history | **Not yet.** Reported in the single model run |
+| **4. Impact simulation (A2, A4)** | Projected city revenue and the state General Fund cost, from values read from public data and the Part 1 housing forecast (Prop 98 shown as a named scenario) | **Yes**, from observed history | Yes |
 
 ## The alternatives
 
@@ -69,7 +68,7 @@ The status quo is the baseline: every result is what an alternative **adds** to 
 | **A1** | Status quo: cities keep closing gaps through layoffs and service cuts | None |
 | **A2** | Constitutional amendment: 55% voter threshold for local special taxes (from two-thirds) | Two-thirds of each house + voters |
 | **A3** | Proportional reassessment of company-owned property (Rev. & Tax. Code § 64) | Two-thirds of each house + Governor |
-| **A4** | Housing growth allocation: cities get an extra 0.1% of each new home's value for 10 years, funded from ERAF as in the VLF swap | Majority of each house + Governor |
+| **A4** | Housing growth allocation: cities get an extra 0.1% of each new home's value for 10 years, paid by the state through the VLF-swap channel; nothing is taken from schools or local agencies | Majority of each house + Governor |
 
 **Client:** Senator Jerry McNerney, Chair of the California Senate Revenue and Taxation Committee.
 **Recommendation (memo):** A4 as a near-term step; build support for A3 as the longer-term reform.
@@ -112,7 +111,7 @@ data source and where it lives in the repo.
 4. **Show the A3 what-if.** A3's data is not public, so it is shown at the revenue estimates documented for similar
    policies. These are scenarios, not predictions.
 5. **Forecast A2 and A4.** Their inputs are read from public data: A2 from the 15 failed city special taxes (2018 on)
-   with a city-reported revenue; A4 from DOF net new housing units and the Census median value of new homes. A result is
+   with a city-reported revenue; A4 from the Part 1 housing forecast (DOF net new units) and the Census median value of new homes. A result is
    reported only when every input has a source.
 
 **Learn more:** [Methods](docs/02_methods.md) has the formulas and the data-engineering detail.
@@ -121,8 +120,8 @@ data source and where it lives in the repo.
 
 ## 4. What we found
 
-> **Not yet.** Parts 2 and 3 are generated in `outputs/` and summarized in [Conclusions](docs/03_conclusions.md);
-> the findings will be written once Part 1's data is loaded.
+> The model's results are in `outputs/` and laid out in [Conclusions](docs/03_conclusions.md); the written findings
+> are the group's.
 
 [![What each alternative must achieve](outputs/charts/impact_break_even.png)](docs/03_conclusions.md)
 
@@ -202,4 +201,4 @@ policy_analysis_foundations_prop13_alternatives/
 - [ ] Enter `sco_city_revenue_statewide.csv` and `boe_assessed_value.csv`, or wire the API sources in `ingest/sources.py`
 - [ ] Find city-reported revenue for the 15 measures since 2018 with no figure (raises the A2 floor)
 - [ ] One model run to regenerate the outputs
-- [ ] Write the conclusions once Part 1 reports
+- [ ] Write the conclusions (the model results are ready)
