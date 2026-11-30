@@ -95,6 +95,26 @@ write_csv(targets, config.TABLES_DIR / "impact_break_even_targets.csv")
 rows = [{"rec": t["alternative"][:2], "name": t["alternative"], "chain": t["item"],
          "kpi": fmt_value(t["value"], t["unit"]), "short": t["compared_with"], "long": t["inputs"]}
         for t in targets] + blocked_rows(blocked_t)  # fmt: skip
+
+
+def one_a4_row(rows: list[dict]) -> list[dict]:
+    """A4 has three targets (cities' $100M, and the state cost per Prop 98 test): show them as one row."""
+    a4 = [r for r in rows if r["rec"] == "A4"]
+    if len(a4) != 3:
+        return rows
+    cities = next(r for r in a4 if "gives cities" in r["chain"])
+    cost = {"Test 1": next(r for r in a4 if "(Test 1)" in r["chain"]),
+            "Tests 2/3": next(r for r in a4 if "(Test 2 or 3)" in r["chain"])}  # fmt: skip
+    merged = {**cities,
+              "chain": "Home value completed per year that gives cities $100M a year at full scale, and "
+                       "that makes the state cost 1% of the deficit",
+              "kpi": f"{cities['kpi']} for cities; state cost 1% of deficit: Test 1 "
+                     f"{cost['Test 1']['kpi'].split(' (')[0]}, Tests 2/3 {cost['Tests 2/3']['kpi']}",
+              "short": f"{cities['short']}; LAO deficit $15B a year"}  # fmt: skip
+    return [merged if r is cities else r for r in rows if r["rec"] != "A4" or r is cities]
+
+
+rows = one_a4_row(rows)
 rows.sort(key=lambda r: r["rec"])
 pages.append(("impact_break_even", pathway_chart(
     rows, ("Alternative", "Target", "Value", "Compared with", "Inputs"),
