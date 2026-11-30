@@ -21,7 +21,6 @@ from prop13_forecast.modeling import exhibits as ex
 from prop13_forecast.modeling import prices
 from prop13_forecast.reporting import overviews as ov
 from prop13_forecast.reporting.export import chart_key, export_figures
-from prop13_forecast.reporting.overviews import BLUE, GRAY, GREEN
 
 T = config.TABLES_DIR
 
@@ -152,28 +151,17 @@ export_figures([(chart_key("A1", "status_quo_overview"), fig)], config.CHARTS_DI
 
 # %%
 paired = {(r["series"], int(r["year"])): r for r in read(T / "impact_paired_by_year.csv")}
-LAST = int(YEARS[-1])
 
 
-def pair(series_name):
-    return paired[(series_name, LAST)]
+def curve(series_name, which):
+    """(p10, p50, p90) by year for one paired series; which is 'base', 'with' or 'diff'."""
+    return tuple(
+        np.array([float(paired[(series_name, int(y))][f"{which}_{q}"]) for y in YEARS])
+        for q in ("p10", "p50", "p90")
+    )
 
 
-def base_item(row, label="Doing nothing"):
-    return (label, float(row["base_p50"]), GRAY, "", (float(row["base_p10"]), float(row["base_p90"])))
-
-
-def with_item(row, label, color, homes=False):
-    """The status quo plus the alternative in the same worlds, and what it adds (share of the status quo)."""
-    b50, d10, d50, d90 = (float(row[k]) for k in ("base_p50", "diff_p10", "diff_p50", "diff_p90"))
-    if homes:
-        tag = f"+{d50 / 1e3:,.0f}K (likely +{d10 / 1e3:,.0f}K to +{d90 / 1e3:,.0f}K)"
-    elif d90 - d10 < 1e-6 * max(b50, 1):
-        tag = f"+{d50 / b50 * 100:.1f}%"
-    else:
-        tag = f"+{d50 / b50 * 100:.1f}% (likely +{d10 / b50 * 100:.1f}% to +{d90 / b50 * 100:.1f}%)"
-    return (label, float(row["with_p50"]), color, tag, (float(row["with_p10"]), float(row["with_p90"])))
-
+FYEARS = np.asarray(fc_years)[: len(YEARS)]  # forecast year 1 is the first forecast fiscal year
 
 # %% [markdown]
 # ## A2: 55% threshold
@@ -199,10 +187,10 @@ fig = ov.a2_overview(
             "forecast, middle estimate."
         ),
         "measures": measures,
-        "years": YEARS,
+        "fyears": FYEARS,
         "revenue": band("A2_local_revenue"),
-        "compare_note": "All city taxes in year 10, in 2026 dollars. The line is the likely range.",
-        "compare": [base_item(pair("A2_city_taxes")), with_item(pair("A2_city_taxes"), "With A2", BLUE)],
+        "base": curve("A2_city_taxes", "base"),
+        "with_a2": curve("A2_city_taxes", "with"),
         "tiles": [
             (
                 "Who must approve it",
@@ -260,12 +248,17 @@ scenarios_a3 = [
     for r in wi
 ]
 save = [sc["state_savings"] for sc in scenarios_a3]
-compare_a3 = [base_item(pair(f"A3_city_property_tax:{wi[0]['scenario']}"))] + [
-    with_item(pair(f"A3_city_property_tax:{r['scenario']}"),
-              names.get(r["scenario"], r["scenario"]).replace("Legislative Analyst", "LAO")
-              .replace("Board of Equalization estimate for", "BOE"), BLUE)
-    for r in wi
-]  # fmt: skip
+first = scenarios_a3[0]
+shares = [
+    ("schools", "schools"),
+    ("counties", "counties"),
+    ("cities", "cities"),
+    ("special districts", "other"),
+]
+shares_note = (
+    "Split as today: " + ", ".join(f"{n} {first[k] / first['total'] * 100:.1f}%" for n, k in shares) + "."
+)
+LOW, HIGH = "A3_city_property_tax:LAO, Prop 15 (2020), low", "A3_city_property_tax:LAO, Prop 15 (2020), high"
 fig = ov.a3_overview(
     {
         "source": (
@@ -275,11 +268,11 @@ fig = ov.a3_overview(
             "estimate."
         ),
         "scenarios": scenarios_a3,
-        "compare_note": (
-            "City property tax in year 10. A what-if: cities' 12.2% share of each documented estimate is "
-            "added; the line is the status quo's range only."
-        ),
-        "compare": compare_a3,
+        "shares_note": shares_note,
+        "fyears": FYEARS,
+        "base": curve(LOW, "base"),
+        "low": curve(LOW, "with"),
+        "high": curve(HIGH, "with"),
         "tiles": [
             (
                 "Who must approve it",
@@ -333,21 +326,13 @@ fig = ov.a4_overview(
             "permits 2015-2018. The high case is an upper bound from a comparison across cities, not a "
             "prediction."
         ),
-        "years": YEARS,
+        "fyears": FYEARS,
         "allocation": band("A4_local_revenue"),
-        "compare_note": "City property tax in year 10. 'Low' adds no new homes; 'high' adds SPUR's gap.",
-        "compare_tax_note": "City property tax in year 10. Low: no extra homes. High: extra homes too.",
-        "compare_tax": [
-            base_item(pair("A4_city_property_tax_low")),
-            with_item(pair("A4_city_property_tax_low"), "With A4, low case (no extra homes)", BLUE),
-            with_item(pair("A4_city_property_tax_high"), "With A4, high case (extra homes too)", GREEN),
-        ],
-        "compare_homes_note": "Net new homes in year 10. Low: the incentive adds none. High: SPUR's gap.",
-        "compare_homes": [
-            base_item(pair("A4_new_homes_high")),
-            ("With A4, low case", float(pair("A4_new_homes_high")["base_p50"]), BLUE, "no extra homes"),
-            with_item(pair("A4_new_homes_high"), "With A4, high case (upper bound)", GREEN, homes=True),
-        ],
+        "tax_base": curve("A4_city_property_tax_low", "base"),
+        "tax_low": curve("A4_city_property_tax_low", "with"),
+        "tax_high": curve("A4_city_property_tax_high", "with"),
+        "homes_base": curve("A4_new_homes_high", "base"),
+        "homes_high": curve("A4_new_homes_high", "with"),
         "recipients": [
             {"name": "Schools", "ends": mid["A4_schools_new_tax"], "extra_or_lost": 0.0},
             {

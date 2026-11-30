@@ -25,13 +25,13 @@
   </p>
 </div>
 
-> **Status:** the model runs end to end on sourced data (`outputs/tables/impact_evidence_gaps.csv` appears only when an input
-> lacks a source: none today). The written findings are the group's; the model's results are in `outputs/`.
+> **Status:** the model runs end to end on sourced data. The written findings are the group's; the model's results are in `outputs/`.
+
+<br />
 
 <details>
   <summary>Table of Contents</summary>
   <ol>
-    <li><a href="#in-plain-words">In plain words</a></li>
     <li><a href="#what-this-model-does-and-doesnt">What this model does, and doesn't</a></li>
     <li><a href="#the-alternatives">The alternatives</a></li>
     <li><a href="#1-the-problem">The problem</a></li>
@@ -45,130 +45,125 @@
   </ol>
 </details>
 
-## In plain words
+<br />
 
-California cities are running short of money, and Prop 13 limits how they can raise it. We compared three ways to raise more local revenue with doing nothing, for Senator McNerney's committee. Each has a one-page chart that shows what it is, what it could add, who gains, who pays and who must approve it.
-
-| | What it is | What the model shows |
-|---|---|---|
-| **Doing nothing** | Cities keep closing gaps with layoffs and cuts | City taxes stay flat after inflation (about $47B a year); property tax is the steadiest source |
-| **A2** | Lower the vote for a city special tax from two-thirds to 55% | A small addition (about $110M a year by year 10, a floor) and no state cost |
-| **A3** | Reassess company-owned property when it changes hands | A what-if: from tens of millions to about $12B a year, depending on the estimate used |
-| **A4** | Give cities an extra share of the property tax from each new home | About $0.9B a year more for cities by year 10 (about +5%), no state cost; whether it adds homes is unknown |
-
-[![If nothing changes](outputs/charts/a1_status_quo/status_quo_overview.png)](outputs/charts/a1_status_quo/status_quo_overview.png)
-
-The overview for each alternative: [A2](outputs/charts/a2_special_tax_threshold/overview.png) · [A3](outputs/charts/a3_reassessment/overview.png) · [A4](outputs/charts/a4_housing_allocation/overview.png). Figures are from the last model run and are in 2026 dollars.
-
-**Words used on the charts**
-
-| Term | In plain words |
-|---|---|
-| **Prop 13** | The 1978 measure that caps property tax at 1% of the price a property was bought for, and limits yearly increases to 2% |
-| **Assessed value** | The value the county taxes. Under Prop 13 it can be far below today's market value for a property held a long time |
-| **Reassessment** | Resetting assessed value to today's market value, which raises the tax |
-| **Special tax** | A tax a city puts on the ballot for a stated purpose (a sales, parcel or hotel tax). Today it needs two-thirds of voters |
-| **Prop 98** | The rule that sets a minimum for school funding. It decides whether new school tax revenue lets the state spend less on schools |
-| **Middle estimate and likely range** | The model runs thousands of possible futures. The *middle estimate* is the middle result; the *likely range* covers 8 in 10 of them |
-| **What-if** | A result shown at figures published for similar policies, because the data needed to forecast it is not public. It is not a prediction |
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
-## What this model does, and doesn't
-
-Each alternative is a way to increase local revenue, assessed on how much it raises and how stable that revenue is, how feasible it is to pass, how equitable it is, and what it costs the state. The model **forecasts** what California can measure today *if nothing changes*. For the alternatives it uses the method
-the public data allows: **A2 and A4 are forecast** from observed data (city special-tax measures and their
-city-reported revenue; DOF net new housing units and Census new-home values), and **A3 is a what-if**, because the data it
-needs (company-owned property value, how often partial transfers happen) is not public. Every value comes from a
-document or data file; none is a team assumption.
+> **What this model does, and doesn't.**
+> It compares three ways to raise local revenue with *doing nothing*.
+> It **forecasts** what California can measure today if nothing changes.
+> For the alternatives it uses the method the public data allows: **A2 and A4 are forecast** from observed data, and **A3 is a what-if** because its data is not public.
+> Every number comes from a document or data file. None is a team assumption.
 
 | Part | What it gives | Is it a forecast? | Reported? |
 |---|---|---|---|
-| **1. Status-quo forecast** | California cities' property and sales tax revenue and statewide net new housing units *if nothing changes*, with a likely range; plus how stable each revenue source is | **Yes.** Fitted to 20+ years of State Controller and DOF data, tested on years the model hadn't seen | Yes |
-| **2. Break-even targets** | What each alternative must achieve, e.g. "$10B of added taxable value raises $100M a year" | **No.** Arithmetic from the 1% rate, the design and the memo's benchmarks | Yes |
-| **3. A3 what-if** | A3 at the revenue estimates documented for similar policies ($26M, $73M, $6.5B, $11.5B a year), as added taxable value, city revenue and state savings | **No.** Scenarios, not predictions: A3's data is not public | Yes |
-| **4. Impact simulation (A2, A4)** | Projected city revenue and the state General Fund cost, from values read from public data and the Part 1 housing forecast (Prop 98 shown as a named scenario) | **Yes**, from observed history | Yes |
+| **1. Status-quo forecast** | City property and sales tax and new homes if nothing changes, with a likely range; how steady each source is | **Yes.** Fitted to 20+ years of data, tested on years it hadn't seen | Yes |
+| **2. Break-even targets** | What each alternative must achieve | **No.** Arithmetic from the 1% rate and the design | Yes |
+| **3. A3 what-if** | A3 at estimates documented for similar policies | **No.** Scenarios, not predictions | Yes |
+| **4. Impact simulation (A2, A4)** | Projected city revenue and state cost, from public data | **Yes**, from observed history | Yes |
+
+<br />
 
 ## The alternatives
 
-The status quo is the baseline: every result is what an alternative **adds** to it.
+The status quo is the baseline. Every result is what an alternative **adds** to it.
 
-| Code | Alternative | Approval path |
-|---|---|---|
-| **A1** | Status quo: cities keep closing gaps through layoffs and service cuts | None |
-| **A2** | Constitutional amendment: 55% voter threshold for local special taxes (from two-thirds) | Constitutional amendment: two-thirds of each house + voters |
-| **A3** | Change state law to increase taxes: proportional reassessment of company-owned property (Rev. & Tax. Code § 64) | Statutory tax increase: two-thirds of each house + Governor |
-| **A4** | Housing growth allocation: an incentive for new housing, which adds property tax above the base. Cities get an extra 0.1% of each new home's assessed value for 10 years, funded out of the new home's 1% by counties and special districts in proportion to their shares; schools are untouched and the state pays nothing | Statutory change to state spending or revenue allocation: majority of each house + Governor |
+| Code | Alternative | In one sentence | Approval path |
+|---|---|---|---|
+| **A1** | Status quo | Cities keep closing gaps with layoffs and cuts. | None |
+| **A2** | 55% threshold | Lower the vote a city special tax needs, from two-thirds to 55%. | Two-thirds of each house, then voters |
+| **A3** | Proportional reassessment | Reassess company-owned property in proportion to the share that changes hands. | Two-thirds of each house, plus the Governor |
+| **A4** | Housing growth allocation | Cities get an extra 0.1% of each new home's assessed value for 10 years, paid out of counties' and special districts' shares of the new home's tax. | A majority of each house, plus the Governor |
 
 **Client:** Senator Jerry McNerney, Chair of the California Senate Revenue and Taxation Committee.
-**Recommendation (memo):** A4 as a near-term step; build support for A3 as the longer-term reform.
+
+**Recommendation (memo):** A4 as a near-term step. Build support for A3 as the longer-term reform.
+
+<br />
+
+[![If nothing changes](outputs/charts/a1_status_quo/status_quo_overview.png)](docs/03_conclusions.md)
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
+<br />
+
 ## 1. The problem
 
-California's largest cities are projecting budget deficits: revenue isn't keeping up with the cost of services.
-Proposition 13 and the measures that followed it limit how cities can raise revenue, and the state, facing deficits
-of more than $15 billion a year from 2028-29, has shown little ability to step in.
+California's largest cities are projecting budget deficits. Revenue isn't keeping up with the cost of services.
 
-Reform has repeatedly failed. Voters expanded Prop 13's protections (Propositions 58, 193 and 60) and rejected
-measures that would have widened local revenue capacity: Proposition 15 (2020) lost 48% to 52% and Proposition 5
-(2024) lost 45% to 55%. Bills to tighten reassessment of company-owned property (SB 17, AB 2372, SB 259 of 2016) died
-in the Legislature. This project asks which alternatives could still **increase local revenue**, how much, and at
-what cost, for a client who can move legislation but not rewrite the constitution alone.
+- Prop 13 and the measures after it limit how cities can raise revenue.
+- The state faces deficits of more than $15 billion a year from 2028-29 and has shown little ability to step in.
+- Reform keeps failing. Voters rejected Proposition 15 (2020, 48% to 52%) and Proposition 5 (2024, 45% to 55%). Bills on company-owned property died in the Legislature.
+
+**The question:** which alternatives could still **increase local revenue**, how much, and at what cost, for a client who can move legislation but cannot rewrite the constitution alone?
 
 **Learn more:** [Background](docs/00_background.md) covers the assignment, the client and each alternative.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
+<br />
+
 ## 2. How we approached it
 
-- **Two separate questions.** First, what happens to city revenue and housing *if nothing changes*, and how stable
-  is each revenue source? Then, what would each alternative have to achieve, and what follows if it does?
-- **California data only.** Every dataset is a California source or a federal one filtered to California.
+- **Two separate questions.** What happens if nothing changes? Then, what does each alternative add?
+- **California data only.** Every dataset is a California source, or a federal one filtered to California.
 - **Only what's known.** A result is reported only when every number behind it has a source.
-- **The Prop 98 test is a scenario, not a range.** It decides A3's state savings only, and it is close to
-  all-or-nothing, so A3's savings are shown under each test.
-- **Political feasibility stays qualitative.** The model reports each alternative's approval path; opposition is
-  assessed in the memo.
+- **Prop 98 is a scenario, not a range.** It decides A3's state savings, so A3 is shown under each test.
+- **Feasibility stays qualitative.** The model reports each approval path. Opposition is assessed in the memo.
 
-**Learn more:** [Decisions](docs/01_decisions.md) explains each choice. [Sources](docs/04_sources.md) lists every
-data source and where it lives in the repo.
+**Learn more:** [Decisions](docs/01_decisions.md) explains each choice. [Sources](docs/04_sources.md) lists every data source.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
+<br />
+
 ## 3. How the model works
 
-1. **Gather and check the data.** Reference figures load from `data/` and are checked for errors before use.
-2. **Forecast "if nothing changes," and measure stability.** Each status-quo series is backtested on years the model hadn't seen. A
-   model is kept only if it beats "same as last year" by 10%. The forecast gives a low, likely and high outcome.
-3. **Set a break-even target for each alternative.** These come from the 1% rate, the proposal's design and the
-   memo's benchmarks (e.g. the $15B deficit). They are targets, not forecasts.
-4. **Show the A3 what-if.** A3's data is not public, so it is shown at the revenue estimates documented for similar
-   policies. These are scenarios, not predictions.
-5. **Forecast A2 and A4**, run on the same draws as the status quo. Step 3 saves its simulated futures and the alternatives are run on them, so each comparison with doing nothing is made within the same futures and shows a likely range. A3 stays a what-if.
-6. **Build one overview page per part** in plain words (`analysis/07_overviews.py`).
+> **What is a "simulation" (Monte Carlo)?**
+> Nobody can predict next year's revenue exactly, so the model does not give one answer.
+> It replays the next ten years **20,000 times**. Each replay adds realistic good and bad years, based on how far the model's own past forecasts missed.
+> The **middle estimate** is the middle of those 20,000 replays. The **likely range** holds 8 in 10 of them.
+> "Doing nothing" and each alternative are run on the **same** replays, so the gap between them is what the alternative adds, in the same future.
 
-   *Step 5 detail:* Their inputs are read from public data: A2 from the 15 failed city special taxes (2018 on)
-   with a city-reported revenue; A4 from the Part 1 housing forecast (DOF net new units) and the Census median value of new homes. A result is
-   reported only when every input has a source.
+<br />
+
+1. **Gather and check the data.** Figures load from `data/` and are checked before use.
+2. **Forecast "if nothing changes".** Each series is tested on years the model hadn't seen. A model is kept only if it beats "same as last year" by 10%.
+3. **Set a break-even target** for each alternative, from the 1% rate, the design and the memo's benchmarks. These are targets, not forecasts.
+4. **Show the A3 what-if** at the revenue estimates documented for similar policies.
+5. **Forecast A2 and A4 on the same simulated futures as the status quo**, so each comparison shows what the alternative adds and a likely range.
+6. **Build one overview page per part** in plain words.
 
 **Learn more:** [Methods](docs/02_methods.md) has the formulas and the data-engineering detail.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
+<br />
+
 ## 4. What we found
 
-> The model's results are in `outputs/` and laid out in [Conclusions](docs/03_conclusions.md); the written findings
-> are the group's.
+> The model's results are in `outputs/` and laid out in [Conclusions](docs/03_conclusions.md). The written findings are the group's.
 
-[![If nothing changes](outputs/charts/a1_status_quo/status_quo_overview.png)](docs/03_conclusions.md)
+**Bottom line (the model's results, year 10, 2026 dollars):** A4 is the only alternative with a sized, state-cost-free result that needs only a majority vote. A3 has the largest possible payoff but a very wide range and the hardest approval path. A2 adds little.
 
-Each alternative has a one-page overview against doing nothing: [A2](outputs/charts/a2_special_tax_threshold/overview.png) · [A3](outputs/charts/a3_reassessment/overview.png) · [A4](outputs/charts/a4_housing_allocation/overview.png).
+| Alternative | What it adds | Cost to the state | Who must approve |
+|---|---|---|---|
+| **A2** | About $110M a year (a floor), +0.2% of city taxes | $0 | Two-thirds of each house, then voters |
+| **A3** (what-if) | $37M to $12.1B a year, depending on the estimate | Saves $20M to $6.5B under Prop 98 Tests 2 and 3 | Two-thirds of each house, plus the Governor |
+| **A4** | About $0.9B a year more for cities (+5%) | $0 | A majority of each house, plus the Governor |
 
-[![What each alternative must achieve](outputs/charts/all_alternatives/impact_break_even.png)](docs/03_conclusions.md)
+**Also worth knowing**
+
+- **A2 is a floor.** 15 of the 30 measures since 2018 have no city-reported amount.
+- **A3 is not forecast.** Company-owned property value and partial-transfer counts are not public.
+- **A4 and housing.** Whether it adds homes is unknown. It is shown as none (low) or up to about double (high, an upper bound).
+- **Equity.** The 10 biggest builders would get 36% of A4's extra. A2 and A3 equity is not measured yet.
+
+**One-page charts**, each against doing nothing: [Status quo](outputs/charts/a1_status_quo/status_quo_overview.png) · [A2](outputs/charts/a2_special_tax_threshold/overview.png) · [A3](outputs/charts/a3_reassessment/overview.png) · [A4](outputs/charts/a4_housing_allocation/overview.png)
+
+**Learn more:** [Conclusions](docs/03_conclusions.md) has every chart, number and a plain-language glossary.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+<br />
 
 ## Contact
 

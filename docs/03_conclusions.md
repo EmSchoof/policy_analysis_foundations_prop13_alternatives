@@ -33,6 +33,7 @@ Cities are short of money and Prop 13 limits how they can raise it. This page co
 | **Reassessment** | Resetting assessed value to today's market value, which raises the tax |
 | **Special tax** | A tax a city puts on the ballot for a stated purpose (a sales, parcel or hotel tax). Today it needs two-thirds of voters |
 | **Prop 98** | The rule that sets a minimum for school funding. It decides whether new school tax revenue lets the state spend less on schools |
+| **Simulation (Monte Carlo)** | Nobody can predict next year's revenue exactly. The model replays the next ten years 20,000 times, adding realistic good and bad years based on how far its own past forecasts missed. "Doing nothing" and each alternative are run on the same replays, so the gap between them is what the alternative adds in the same future |
 | **Middle estimate and likely range** | The model runs thousands of possible futures. The *middle estimate* is the middle result; the *likely range* covers 8 in 10 of them |
 | **What-if** | A result shown at figures published for similar policies, because the data needed to forecast it is not public. It is not a prediction |
 

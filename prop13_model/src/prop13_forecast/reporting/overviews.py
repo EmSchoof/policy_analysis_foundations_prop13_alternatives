@@ -19,8 +19,7 @@ from prop13_forecast.reporting.charts import GRID, INK, INK_2, SURFACE
 
 BLUE, AMBER, GRAY, GREEN, ORANGE, PURPLE = "#2a78d6", "#eda100", "#8a8985", "#1fa97a", "#ee6a35", "#7a5bd1"
 SOURCE_COLORS = {"property": BLUE, "sales": AMBER, "other": GRAY}
-TAX_COLORS = {"sales tax": AMBER, "parcel tax": BLUE, "hotel tax": GREEN, "cannabis business tax": PURPLE}
-RECIPIENT_COLORS = {"Schools": GRAY, "Counties": GREEN, "Cities": BLUE, "Special districts": AMBER}
+ALT = PURPLE  # "with the alternative", on every page; the other colors keep their status-quo meaning
 FIG_SIZE = (15, 10)
 
 
@@ -158,35 +157,40 @@ def _tiles(ax, items: list[tuple[str, str, str]], title: str | None = None) -> N
         top -= tile_h + gap
 
 
-def _compare(ax, items: list[tuple], fmt) -> None:
-    """Horizontal bars, status quo versus an alternative: (label, value, color, tag[, (low, high)]).
-    The optional range is a line through the end of the bar (the likely range, P10 to P90)."""
-    n = len(items)
-    y = np.arange(n)[::-1]
-    spans = [it[4] if len(it) > 4 and it[4] else (it[1], it[1]) for it in items]
-    top = max(hi for _, hi in spans)
-    for yi, it, (lo, hi) in zip(y, items, spans, strict=True):
-        lab, v, c, tag = it[:4]
-        ax.barh(yi, v, color=c, height=0.46)
-        if hi > lo:
-            ax.plot([lo, hi], [yi, yi], color=INK, lw=1.6, solid_capstyle="butt")
-            ax.plot([lo, lo], [yi - 0.12, yi + 0.12], color=INK, lw=1.6)
-            ax.plot([hi, hi], [yi - 0.12, yi + 0.12], color=INK, lw=1.6)
-        ax.text(0, yi + 0.3, lab, va="bottom", fontsize=10, color=INK_2)
-        label = f"{fmt(v)}  {tag}".strip()
-        ax.text(hi + top * 0.015, yi, label, va="center", fontsize=10.5, fontweight="bold", color=INK)
-    ax.set_yticks([])
-    ax.set_ylim(-0.5, n - 0.1)
-    ax.set_xlim(0, top * 2.0)
-    ax.set_xticks([])
-    ax.spines["bottom"].set_visible(False)
-    ax.spines["left"].set_visible(False)
-
-
 def _corner_label(ax, text: str, color: str) -> None:
     """A bold label in the top-left of a panel (keeps clear of the band on the right)."""
     ax.text(0.03, 0.96, text, transform=ax.transAxes, fontsize=11.5, fontweight="bold", color=color,
             va="top", linespacing=1.3)  # fmt: skip
+
+
+def _slope_b(b: float) -> str:
+    return f"{'+' if b >= 0 else '−'}\\${abs(b):.2f}B"
+
+
+def _slope_k(b: float) -> str:
+    return f"{'+' if b >= 0 else '−'}{abs(b):,.1f}K"
+
+
+def _slope_m(b: float) -> str:
+    return f"{'+' if b >= 0 else '−'}\\${abs(b):,.1f}M"
+
+
+def linear_fit(x, y) -> tuple[float, float, float]:
+    """Ordinary least squares y = a + b*x. Returns (slope b, intercept a, R squared)."""
+    x, y = np.asarray(x, float), np.asarray(y, float)
+    b, a = np.polyfit(x, y, 1)
+    ss_tot = float(np.sum((y - y.mean()) ** 2))
+    r2 = 1.0 - float(np.sum((y - (a + b * x)) ** 2)) / ss_tot if ss_tot > 0 else 1.0
+    return float(b), float(a), r2
+
+
+def _fit_line(ax, x, y, color, label: str, slope_fmt, xy: tuple[float, float]) -> None:
+    """Dashed line of best fit through (x, y), with its slope per year and R squared written in the panel."""
+    b, a, r2 = linear_fit(x, y)
+    xs = np.array([np.min(x), np.max(x)], float)
+    ax.plot(xs, a + b * xs, color=color, lw=1.4, ls=(0, (5, 3)), alpha=0.9, zorder=3)
+    ax.text(xy[0], xy[1], f"Best-fit line, {label}: {slope_fmt(b)} a year, R² = {r2:.2f}",
+            transform=ax.transAxes, fontsize=9.5, color=color, va="bottom", fontweight="bold")  # fmt: skip
 
 
 def _band(ax, x, p10, p50, p90, color, label: str | None = None) -> None:
@@ -212,6 +216,69 @@ def _year(v: float) -> str:
     return f"{int(v)}"
 
 
+def _spread_labels(ax, x, items: list[tuple[float, str, str]]) -> None:
+    """End-of-line labels at the right of the lines, moved apart so that none overlap: (y, text, color)."""
+    fig = ax.figure
+    px_per_pt = fig.dpi / 72
+    ys = [ax.transData.transform((x, y))[1] for y, _, _ in items]
+    order = sorted(range(len(items)), key=lambda i: -ys[i])
+    placed: list[float] = []
+    for i in order:
+        y = ys[i] if not placed else min(ys[i], placed[-1] - 15 * px_per_pt)
+        placed.append(y)
+        _, text, color = items[i]
+        arrow = None
+        if abs(y - ys[i]) > 4:
+            arrow = dict(arrowstyle="-", color=color, lw=0.6, alpha=0.5, shrinkA=0, shrinkB=0)
+        ax.annotate(
+            text, xy=(x, items[i][0]), xytext=(6, (y - ys[i]) / px_per_pt), textcoords="offset points",
+            fontsize=10.5, color=color, va="center", fontweight="bold", arrowprops=arrow,
+        )  # fmt: skip
+
+
+def _compare_lines(ax, years, base, base_label: str, base_color: str, alts: list[tuple], unit: str) -> None:
+    """The status quo and an alternative as lines with likely-range bands, in the status-quo chart's style.
+    base: (p10, p50, p90); alts: [(label, (p10, p50, p90), color, strong)]; unit: 'B' or 'K'."""
+    _band(ax, years, *base, base_color)
+    for _, q, color, strong in alts:
+        ax.fill_between(years, q[0], q[2], color=color, alpha=0.13 if strong else 0.07, lw=0)
+        ax.plot(years, q[1], color=color, lw=2.6 if strong else 2.0, alpha=1.0 if strong else 0.65)
+    top = max([np.max(base[2])] + [np.max(q[2]) for _, q, _, _ in alts])
+    ax.set_ylim(0, top * 1.18)
+    ax.set_xlim(years[0], years[-1] + 6.0)
+    ax.yaxis.set_major_formatter(lambda v, _: _axis_label(v, unit))
+    ax.xaxis.set_major_formatter(lambda v, _: _year(v))
+    items = [(base[1][-1], f"{base_label}  {_unit_label(base[1][-1], unit)}", base_color)]
+    items += [(q[1][-1], f"{label}  {_unit_label(q[1][-1], unit)}", color) for label, q, color, _ in alts]
+    _spread_labels(ax, years[-1], items)
+
+
+def _axis_label(v: float, unit: str) -> str:
+    return f"\\${v:,.0f}B" if unit == "B" else f"{v:,.0f}K"
+
+
+def _unit_label(v: float, unit: str) -> str:
+    return f"\\${v:,.1f}B" if unit == "B" else f"{v:,.0f}K"
+
+
+def _hbars(ax, rows: list[tuple[str, float, str]], fmt, color: str = ALT) -> None:
+    """Plain horizontal bars, label above each bar and value at its end: (label, value, optional note)."""
+    n = len(rows)
+    y = np.arange(n)[::-1]
+    top = max(abs(v) for _, v, _ in rows) or 1.0
+    for yi, (label, v, note) in zip(y, rows, strict=True):
+        ax.barh(yi, v, color=color, height=0.46)
+        ax.text(0, yi + 0.3, label, va="bottom", fontsize=10, color=INK_2)
+        ax.text(max(v, 0) + top * 0.015, yi, f"{fmt(v)}{note}", va="center", fontsize=10.5,
+                fontweight="bold", color=INK)  # fmt: skip
+    ax.set_yticks([])
+    ax.set_ylim(-0.5, n - 0.1)
+    ax.set_xlim(min(0, min(v for _, v, _ in rows)) * 1.6, top * 1.9)
+    ax.set_xticks([])
+    ax.spines["bottom"].set_visible(False)
+    ax.spines["left"].set_visible(False)
+
+
 # ---------------------------------------------------------------------------
 # Status quo
 # ---------------------------------------------------------------------------
@@ -226,8 +293,8 @@ def status_quo_overview(d: dict):
     fig, gs = _page(
         "If nothing changes: California's city tax revenue",
         "What cities collect in taxes, how much it bounces around, and how many homes are built. All dollars "
-        "are in 2026 prices. The shaded areas are the likely range from the model; the line inside is its "
-        "middle estimate.",
+        "are in 2026 prices. The model replays the next ten years 20,000 times with realistic good and bad "
+        "years. Each line is the middle result; each shaded area holds 8 in 10 of the replays.",
         d["source"],
     )
     ax = fig.add_subplot(gs[0, 0])
@@ -260,7 +327,19 @@ def status_quo_overview(d: dict):
         fontweight="bold",
     )  # fmt: skip
     ax.axvline(fy[-1], color=GRID, lw=1.2)
-    ax.text(fy[-1] + 0.3, top * 0.03, "forecast →", fontsize=9.5, color=INK_2, va="bottom")
+    ax.text(fy[-1] + 0.3, top * 0.30, "forecast →", fontsize=9.5, color=INK_2, va="bottom")
+    span = f"{int(fy[0])}-{int(fy[-1])}"
+    for i, key in enumerate(("other", "property", "sales")):
+        color = SOURCE_COLORS[key] if key != "other" else INK_2
+        _fit_line(
+            ax,
+            fy,
+            np.asarray(d[key]) / 1e9,
+            color,
+            f"{names[key].lower()} {span}",
+            _slope_b,
+            (0.03, 0.02 + 0.075 * i),
+        )
 
     ax = fig.add_subplot(gs[0, 1])
     _panel(
@@ -307,6 +386,8 @@ def status_quo_overview(d: dict):
     ax.annotate(f"low {h['values'][low] / 1e3:,.0f}K ({h['years'][low]})",
                 (h["years"][low], h["values"][low] / 1e3), xytext=(0, -16), textcoords="offset points",
                 ha="center", va="top", fontsize=10, color=INK_2)  # fmt: skip
+    span = f"{int(h['years'][0])}-{int(h['years'][-1])}"
+    _fit_line(ax, h["years"], np.asarray(h["values"]) / 1e3, INK_2, span, _slope_k, (0.40, 0.04))
     ax.axvline(h["years"][-1] + 0.5, color=GRID, lw=1.2)
     ax.set_xlim(h["years"][0], h["forecast_years"][-1] + 5)
     _end_label(ax, h["forecast_years"][-1], p50[-1], f"{p50[-1]:,.0f}K a year\nby {h['forecast_years'][-1]}",
@@ -321,52 +402,52 @@ def status_quo_overview(d: dict):
 # A2
 # ---------------------------------------------------------------------------
 def a2_overview(d: dict):
-    """A2 (55% threshold) on one page.
+    """A2 (55% threshold) on one page, in the same chart types and colors as the status-quo page.
 
-    d: measures [{label, amount, tax_type}], years, revenue (p10,p50,p90), compare [(label, value, color,
-    tag)], tiles [(heading, big, small)].
+    d: measures [{label, amount, tax_type}], fyears, revenue (p10,p50,p90 in dollars), base and with_a2
+    ((p10,p50,p90) of all city taxes, in dollars, from the same simulated futures), tiles, source.
     """
     fig, gs = _page(
         "A2: Lower the vote needed for a city tax from two-thirds to 55%",
         "A constitutional amendment: cities could pass special taxes (sales, parcel, hotel) with 55% of "
-        "voters. Dollars are in 2026 prices.",
+        "voters. Dollars are in 2026 prices. Assumes it starts in the first forecast year (FY"
+        f"{int(d['fyears'][0])}).",
         d["source"],
         height=12.0,
     )
     ax = fig.add_subplot(gs[0, 0])
-    _panel(
-        ax,
-        "What failed city taxes with 55-67% yes would have raised",
-        "One bar per measure since 2018 with a city-reported yearly amount (15 of 30).",
-    )
+    _panel(ax, "What failed city taxes with 55-67% yes would have raised",
+           "One bar per measure since 2018 with a city-reported yearly amount (15 of 30).")  # fmt: skip
     ms = sorted(d["measures"], key=lambda m: m["amount"])
     y = np.arange(len(ms))
-    ax.barh(y, [m["amount"] / 1e6 for m in ms], color=[TAX_COLORS.get(m["tax_type"], GRAY) for m in ms],
-            height=0.72)  # fmt: skip
+    ax.barh(y, [m["amount"] / 1e6 for m in ms], color=ALT, height=0.72)
     for yi, m in zip(y, ms, strict=True):
-        ax.text(m["amount"] / 1e6 + 0.3, yi, m["label"], va="center", fontsize=9, color=INK)
+        ax.text(m["amount"] / 1e6 + 0.3, yi, f"{m['label']} · {m['tax_type']}", va="center", fontsize=9,
+                color=INK)  # fmt: skip
     ax.set_yticks([])
     ax.xaxis.set_major_formatter(lambda v, _: f"${v:,.0f}M")
-    ax.set_xlim(0, max(m["amount"] for m in ms) / 1e6 * 1.5)
+    ax.set_xlim(0, max(m["amount"] for m in ms) / 1e6 * 1.9)
     ax.spines["left"].set_visible(False)
-    handles = [plt.Rectangle((0, 0), 1, 1, color=c) for c in TAX_COLORS.values()]
-    ax.legend(handles, list(TAX_COLORS), loc="lower right", frameon=False, fontsize=9.5, labelcolor=INK_2)
 
     ax = fig.add_subplot(gs[0, 1])
     _panel(ax, "If measures like these keep passing, how much builds up?",
            "New revenue per year, as each year's measures keep collecting.")  # fmt: skip
     p10, p50, p90 = (np.asarray(v) / 1e6 for v in d["revenue"])
-    _band(ax, d["years"], p10, p50, p90, BLUE)
+    fy = np.asarray(d["fyears"])
+    _band(ax, fy, p10, p50, p90, ALT)
     ax.yaxis.set_major_formatter(lambda v, _: f"${v:,.0f}M")
-    ax.set_xlabel("Years after the amendment", fontsize=10.5, color=INK_2)
-    ax.set_xticks(d["years"])
+    ax.xaxis.set_major_formatter(lambda v, _: _year(v))
     ax.set_ylim(0, None)
     _corner_label(ax, f"Year 10: {dollars(p50[-1] * 1e6)} a year\n(likely {dollars(p10[-1] * 1e6)} to "
-                  f"{dollars(p90[-1] * 1e6)})", BLUE)  # fmt: skip
+                  f"{dollars(p90[-1] * 1e6)})", ALT)  # fmt: skip
+    _fit_line(ax, fy, p50, INK_2, "middle estimate", _slope_m, (0.03, 0.74))
 
     ax = fig.add_subplot(gs[1, 0])
-    _panel(ax, "Compared with doing nothing", d["compare_note"])
-    _compare(ax, d["compare"], lambda v: short_dollars(v))
+    _panel(ax, "All city taxes: doing nothing and with A2",
+           "Both lines come from the same simulated futures, so the gap is what A2 adds.")  # fmt: skip
+    base = tuple(np.asarray(v) / 1e9 for v in d["base"])
+    alt = tuple(np.asarray(v) / 1e9 for v in d["with_a2"])
+    _compare_lines(ax, fy, base, "Doing nothing", INK, [("With A2", alt, ALT, True)], "B")
 
     ax = fig.add_subplot(gs[1, 1])
     _tiles(ax, d["tiles"], title="The scorecard")
@@ -377,10 +458,11 @@ def a2_overview(d: dict):
 # A3
 # ---------------------------------------------------------------------------
 def a3_overview(d: dict):
-    """A3 (proportional reassessment, a what-if) on one page.
+    """A3 (proportional reassessment, a what-if) on one page, in the status-quo page's chart types and colors.
 
-    d: scenarios [{label, total, schools, counties, cities, other, state_savings}], compare, compare_note,
-    tiles.
+    d: scenarios [{label, total, schools, counties, cities, other, state_savings}], shares_note, fyears,
+    base (p10,p50,p90 of city property tax, in dollars), low and high ((p10,p50,p90) with A3 at the
+    Legislative Analyst's low and high Prop 15 estimates), tiles, source.
     """
     fig, gs = _page(
         "A3: Reassess company-owned property when its ownership changes",
@@ -391,41 +473,31 @@ def a3_overview(d: dict):
         height=12.0,
     )
     ax = fig.add_subplot(gs[0, 0])
-    _panel(ax, "How much new property tax, and who would get it?",
-           "Everyone's share stays as it is today. Only the total changes.")  # fmt: skip
-    sc = list(reversed(d["scenarios"]))
-    y = np.arange(len(sc))
-    parts = (("Schools", "schools"), ("Counties", "counties"), ("Cities", "cities"),
-             ("Special districts", "other"))  # fmt: skip
-    biggest = max(s["total"] for s in sc)
-    for yi, sv in zip(y, sc, strict=True):
-        left = 0.0
-        for name, key in parts:
-            ax.barh(yi, sv[key] / 1e9, left=left, color=RECIPIENT_COLORS[name], height=0.5)
-            left += sv[key] / 1e9
+    _panel(ax, "How much new property tax would each estimate raise?", d["shares_note"])
+    sc = d["scenarios"]
+    biggest = max(sv["total"] for sv in sc)
+    rows = []
+    for sv in sc:
         tiny = " (too small to see)" if sv["total"] < 0.03 * biggest else ""
-        ax.text(left + 0.15, yi, f"{dollars(sv['total'])} a year{tiny}", va="center", fontsize=10.5,
-                fontweight="bold", color=INK)  # fmt: skip
-        ax.text(0.0, yi + 0.34, sv["label"], fontsize=9.5, color=INK_2, va="bottom")
-    ax.set_yticks([])
-    ax.xaxis.set_major_formatter(lambda v, _: f"${v:,.0f}B")
-    ax.set_xlim(0, biggest / 1e9 * 1.7)
-    ax.set_ylim(-0.5, len(sc) - 0.15)
-    ax.spines["left"].set_visible(False)
-    handles = [plt.Rectangle((0, 0), 1, 1, color=c) for c in RECIPIENT_COLORS.values()]
-    ax.legend(
-        handles, list(RECIPIENT_COLORS), loc="upper right", frameon=False, fontsize=10, labelcolor=INK_2
-    )
+        rows.append((sv["label"], sv["total"] / 1e9, " a year" + tiny))
+    _hbars(ax, rows, lambda v: dollars(v * 1e9))
 
     ax = fig.add_subplot(gs[0, 1])
-    _panel(ax, "Compared with doing nothing", d["compare_note"])
-    _compare(ax, d["compare"], lambda v: short_dollars(v))
+    _panel(ax, "City property tax: doing nothing and with A3",
+           "A what-if: cities' share of the Legislative Analyst's low and high estimates is added. "
+           "The two BOE estimates are too small to show.")  # fmt: skip
+    fy = np.asarray(d["fyears"])
+    base = tuple(np.asarray(v) / 1e9 for v in d["base"])
+    lo = tuple(np.asarray(v) / 1e9 for v in d["low"])
+    hi = tuple(np.asarray(v) / 1e9 for v in d["high"])
+    alts = [("High estimate", hi, ALT, True), ("Low estimate", lo, ALT, False)]
+    _compare_lines(ax, fy, base, "Doing nothing", BLUE, alts, "B")
 
     ax = fig.add_subplot(gs[1, 0])
-    _panel(ax, "What the state could save", "Schools get 53.5% of the new tax. How much the state saves "
-           "depends on the Prop 98 test in force.")  # fmt: skip
-    items = [(sv["label"], sv["state_savings"], GRAY, "") for sv in d["scenarios"]]
-    _compare(ax, items, lambda v: dollars(v) + " a year" if v else "$0")
+    _panel(ax, "What the state could save",
+           "Schools get 53.5% of the new tax. The saving depends on the Prop 98 test in force.")  # fmt: skip
+    rows = [(sv["label"], sv["state_savings"] / 1e9, " a year" if sv["state_savings"] else "") for sv in sc]
+    _hbars(ax, rows, lambda v: dollars(v * 1e9) if v else "\\$0")
 
     ax = fig.add_subplot(gs[1, 1])
     _tiles(ax, d["tiles"], title="The scorecard")
@@ -436,75 +508,79 @@ def a3_overview(d: dict):
 # A4
 # ---------------------------------------------------------------------------
 def a4_overview(d: dict):
-    """A4 (housing growth allocation) on one page.
+    """A4 (housing growth allocation) on one page, in the status-quo page's chart types and colors.
 
-    d: years, allocation (p10,p50,p90), recipients [{name, ends, extra_or_lost}], cities [(name, share)],
-    compare_tax and compare_homes [(label, value, color, tag)] with notes, tiles.
+    d: fyears, allocation (p10,p50,p90, dollars), tax_base / tax_low / tax_high (city property tax, dollars),
+    homes_base / homes_high (net new homes), recipients [{name, ends, extra_or_lost}], cities [(name, share)],
+    tiles, source.
     """
     fig, gs = _page(
         "A4: Give cities an extra share of the property tax from each new home",
         "For 10 years after a home is built, its city gets an extra 0.1% of the home's assessed value. New "
         "homes bring property tax that did not exist before; counties and special districts pay for the "
-        "extra from their shares of it. Schools and the state pay nothing. Dollars are in 2026 prices.",
+        "extra from their shares of it. Schools and the state pay nothing. Dollars are in 2026 prices. "
+        f"Assumes it starts in the first forecast year (FY{int(d['fyears'][0])}).",
         d["source"],
         rows=3,
         height=16.5,
     )
+    fy = np.asarray(d["fyears"])
     ax = fig.add_subplot(gs[0, 0])
-    _panel(ax, "Compared with doing nothing: city property tax", d["compare_tax_note"])
-    _compare(ax, d["compare_tax"], lambda v: short_dollars(v))
+    _panel(ax, "City property tax: doing nothing and with A4",
+           "Low case: no extra homes. High case: extra homes too. Same simulated futures.")  # fmt: skip
+    billions = lambda key: tuple(np.asarray(v) / 1e9 for v in d[key])  # noqa: E731
+    alts = [("High case", billions("tax_high"), ALT, False), ("Low case", billions("tax_low"), ALT, True)]
+    _compare_lines(ax, fy, billions("tax_base"), "Doing nothing", BLUE, alts, "B")
 
     ax = fig.add_subplot(gs[0, 1])
-    _panel(ax, "Compared with doing nothing: new homes a year", d["compare_homes_note"])
-    _compare(ax, d["compare_homes"], lambda v: f"{v / 1e3:,.0f}K")
+    _panel(ax, "New homes a year: doing nothing and with A4",
+           "Low case = no extra homes, same as doing nothing. High case = an upper bound.")  # fmt: skip
+    thousands = lambda key: tuple(np.asarray(v) / 1e3 for v in d[key])  # noqa: E731
+    alts = [("High case", thousands("homes_high"), ALT, True)]
+    _compare_lines(ax, fy, thousands("homes_base"), "Doing nothing", GREEN, alts, "K")
 
     ax = fig.add_subplot(gs[1, 0])
     _panel(ax, "How much extra do cities get as the homes add up?",
            "Yearly extra for cities, as each year's new homes join the earlier ones.")  # fmt: skip
     p10, p50, p90 = (np.asarray(v) / 1e6 for v in d["allocation"])
-    _band(ax, d["years"], p10, p50, p90, BLUE)
+    _band(ax, fy, p10, p50, p90, ALT)
     ax.yaxis.set_major_formatter(lambda v, _: f"${v:,.0f}M")
-    ax.set_xlabel("Years after A4 starts", fontsize=10.5, color=INK_2)
-    ax.set_xticks(d["years"])
+    ax.xaxis.set_major_formatter(lambda v, _: _year(v))
     ax.set_ylim(0, None)
     _corner_label(ax, f"Year 10: {dollars(p50[-1] * 1e6)} a year\n(likely {dollars(p10[-1] * 1e6)} to "
-                  f"{dollars(p90[-1] * 1e6)})", BLUE)  # fmt: skip
+                  f"{dollars(p90[-1] * 1e6)})", ALT)  # fmt: skip
+    _fit_line(ax, fy, p50, INK_2, "middle estimate", _slope_m, (0.03, 0.74))
 
     ax = fig.add_subplot(gs[1, 1])
-    _panel(ax, "Who ends up with the new homes' property tax? (year 10)",
-           "Everyone gets more than before the homes were built. A4 tilts it to cities.")  # fmt: skip
-    total = sum(r["ends"] for r in d["recipients"]) / 1e9
-    left = 0.0
-    for r in d["recipients"]:
-        v = r["ends"] / 1e9
-        ax.barh(0, v, left=left, color=RECIPIENT_COLORS[r["name"]], height=0.5)
-        if v > 0.18 * total:
-            ax.text(left + v / 2, 0, f"{r['name']}\n{short_dollars(r['ends'])}", ha="center", va="center",
-                    fontsize=10, fontweight="bold", color="white")  # fmt: skip
-        left += v
-    ax.set_xlim(0, left * 1.02)
-    ax.set_ylim(-2.6, 0.8)
-    ax.xaxis.set_major_formatter(lambda v, _: f"${v:,.0f}B")
+    _panel(ax, "Who gains and who pays? (year 10)",
+           "Change from doing nothing, per year. Counties and districts still end up with more than before "
+           "the homes were built.")  # fmt: skip
+    order = ["Cities", "Schools", "Counties", "Special districts"]
+    by_name = {r["name"]: r for r in d["recipients"]}
+    rows = [(n, by_name[n]["extra_or_lost"] / 1e6, "") for n in order]
+    n = len(rows)
+    yy = np.arange(n)[::-1]
+    top = max(abs(v) for _, v, _ in rows) or 1.0
+    for yi, (name, v, _) in zip(yy, rows, strict=True):
+        ax.barh(yi, v, color=ALT if v >= 0 else GRAY, height=0.46)
+        ax.text(0, yi + 0.3, name, va="bottom", fontsize=10, color=INK_2)
+        sign = "no change" if v == 0 else f"{'+' if v > 0 else '−'}\\${abs(v):,.0f}M a year"
+        ax.text(v + (top * 0.02 if v >= 0 else -top * 0.02), yi, sign, va="center", fontsize=10.5,
+                fontweight="bold", color=INK, ha="left" if v >= 0 else "right")  # fmt: skip
+    ax.axvline(0, color=GRID, lw=1.2)
     ax.set_yticks([])
+    ax.set_ylim(-0.5, n - 0.1)
+    ax.set_xlim(-top * 2.0, top * 2.0)
+    ax.set_xticks([])
+    ax.spines["bottom"].set_visible(False)
     ax.spines["left"].set_visible(False)
-    for i, r in enumerate(d["recipients"]):
-        change = r["extra_or_lost"]
-        txt = (
-            "no change"
-            if change == 0
-            else f"{'+' if change > 0 else '−'}{dollars(abs(change))} vs. without A4"
-        )
-        yy = -0.75 - 0.45 * i
-        ax.add_patch(plt.Rectangle((0.0, yy - 0.13), left * 0.02, 0.26, color=RECIPIENT_COLORS[r["name"]]))
-        ax.text(left * 0.035, yy, f"{r['name']}: {short_dollars(r['ends'])} ({txt})", va="center",
-                fontsize=10, color=INK)  # fmt: skip
 
     ax = fig.add_subplot(gs[2, 0])
     _panel(ax, "Which cities would benefit most?", "Share of the extra, by each city's new homes (2025).")
     cities = list(reversed(d["cities"]))
-    ax.barh(range(len(cities)), [c[1] * 100 for c in cities], color=BLUE, height=0.7)
-    for i, (n, sh) in enumerate(cities):
-        ax.text(sh * 100 + 0.3, i, f"{n.title()}  {sh * 100:.1f}%", va="center", fontsize=10, color=INK)
+    ax.barh(range(len(cities)), [c[1] * 100 for c in cities], color=ALT, height=0.7)
+    for i, (name, sh) in enumerate(cities):
+        ax.text(sh * 100 + 0.3, i, f"{name.title()}  {sh * 100:.1f}%", va="center", fontsize=10, color=INK)
     ax.set_yticks([])
     ax.set_xlim(0, max(c[1] for c in cities) * 100 * 1.5)
     ax.xaxis.set_major_formatter(lambda v, _: f"{v:.0f}%")
