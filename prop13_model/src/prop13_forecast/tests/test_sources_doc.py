@@ -32,7 +32,9 @@ def test_every_data_file_is_listed_and_exists():
 
 def test_every_csv_in_data_is_either_loaded_or_a_model_input():
     known = {*config.REFERENCE_FILES, *config.IMPACT_INPUT_FILES}
-    assert sorted(f.name for f in config.DATA_DIR.glob("*.csv") if f not in known) == []
+    # shared files sit directly in data/; the A4 and status-quo folders hold the loaded reference files
+    in_use = [*config.DATA_DIR.glob("*.csv"), *config.A4_DIR.glob("*.csv")]
+    assert sorted(f.name for f in in_use if f not in known) == []
 
 
 def test_every_model_input_is_in_the_register():

@@ -2,8 +2,8 @@
 
     python -m prop13_forecast.ingest.hcd_completions
 
-Writes data/hcd_housing_completions.csv (year, jurisdiction, completed_units, source). Built on the reusable
-`csv_tables` process: the 300 MB source file is streamed, never saved.
+Writes data/a4/hcd_housing_completions.csv (year, jurisdiction, completed_units, source). Built on the
+reusable `csv_tables` process: the 300 MB source file is streamed, never saved.
 
 What is counted: units with a certificate of occupancy (every CO_* income column of Table A2, which are
 separate bands, so nothing is counted twice). These are gross completions: the table's demolition fields are
@@ -33,7 +33,7 @@ CO_COLUMNS = (
     "CO_MOD_INCOME_NDR",
     "CO_ABOVE_MOD_INCOME",
 )
-OUT_CSV = config.DATA_DIR / "hcd_housing_completions.csv"
+OUT_CSV = config.A4_DIR / "hcd_housing_completions.csv"
 SOURCE_NAME = "HCD APR Table A2 (data.ca.gov), certificate-of-occupancy units"
 
 

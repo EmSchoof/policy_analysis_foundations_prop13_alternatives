@@ -38,7 +38,7 @@ REPORTS = tuple(
     ).split()
 )
 SOURCES = [pt.Source(r, f"{BASE_URL}{r}.pdf") for r in REPORTS]
-OUT_CSV = config.DATA_DIR / "a2" / "city_tax_measures.csv"
+OUT_CSV = config.A2_DIR / "city_tax_measures.csv"
 CITIES_CSV = config.DATA_DIR / "reference" / "california_cities_sco.csv"
 # Counties with no incorporated city do not appear in the State Controller city list.
 COUNTIES_WITHOUT_CITIES = ("Alpine", "Mariposa", "Trinity")

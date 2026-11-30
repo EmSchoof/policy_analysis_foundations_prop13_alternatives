@@ -29,7 +29,7 @@ This document records *why* the model is built the way it is.
 | **4. Impact simulation (A2, A4)** | Projected city revenue and state cost, from values read from public data | **Yes**, from observed history | Not yet; reported in the single model run |
 
 **Which method for which alternative:** the data decides. A2 and A4 have public data (observed measures and their
-city-reported revenue; HCD completions and Census new-home values), so they are forecast. A3's decisive inputs
+city-reported revenue; DOF net new housing units and Census new-home values), so they are forecast. A3's decisive inputs
 (company-owned property value, how often partial transfers happen) are not public, so A3 is a what-if.
 
 **The dividing line:** a series goes in Part 1 only if California has 20+ years of it and it would continue
@@ -46,7 +46,8 @@ path (`config.APPROVAL_PATHS`) but does not score opposition.
 |---|---|---|
 | City revenue by source | **State Controller** city revenues, all cities | Audited, comparable, 20+ years; includes VLF in-lieu, the precedent for A4 |
 | Assessed value and the 1% levy | **BOE** Annual Report | The official statewide record |
-| Housing completions by city | **HCD** Annual Progress Reports (Gov. Code § 65400) | What A4 would use to track eligible units; also gives the by-city distribution |
+| Statewide net new housing units | **DOF E-8 (2010–2020) and E-5 (2020–2026)** | 15 years (2011–2025), net of demolitions; E-8 is the official revised history that replaces the pre-census E-5 reports. HCD starts in 2018, too short to backtest |
+| Housing completions by city | **HCD** Annual Progress Reports (Gov. Code § 65400) | By-city distribution of A4's allocation |
 | City tax measures and their results | **CaliforniaCityFinance.com** election reports (2009–2026) | One report per election; city rows checked against each report's own summary |
 | A2 revenue per measure | **County voter information guides and city documents** | The city's own pre-election estimate, used as stated; official documents only |
 | City and school share of the 1% | **BOE Publication 306** (FY 2024-25) | Official statewide split |

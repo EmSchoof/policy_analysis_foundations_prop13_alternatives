@@ -22,7 +22,7 @@ Code paths are relative to `prop13_model/`.
 ```mermaid
 flowchart LR
   subgraph sources [California sources]
-    sco[State Controller] & boe[BOE] & hcd[HCD APR] & bls[BLS CPI] & manual[data/ reference CSVs]
+    sco[State Controller] & boe[BOE] & hcd[HCD APR] & dof[DOF E-8/E-5] & bls[BLS CPI] & manual[data/ reference CSVs]
   end
   sources -->|dlt| raw[(DuckDB raw)]
   raw -->|SQL| staging[(staging)] -->|SQL| marts[(marts)]
@@ -36,11 +36,12 @@ flowchart LR
 
 | Resource | Source | Status |
 |---|---|---|
-| `manual_sco_city_revenue_statewide` | `data/sco_city_revenue_statewide.csv` | Written by `ingest/status_quo.py` from the State Controller pull in `data/status_quo/` |
-| `manual_boe_assessed_value` | `data/boe_assessed_value.csv` | Loader works; file empty |
-| `manual_hcd_housing_completions` | `data/hcd_housing_completions.csv` | Loader works; filled by `ingest/hcd_completions.py` (HCD APR Table A2, 2018–2025) |
-| `manual_acs_new_home_value` | `data/acs_new_home_value.csv` | Filled by `ingest/acs_new_home_value.py` (Census ACS B25107) |
-| `manual_city_budget_gaps` | `data/city_budget_gaps.csv` | Loader works; one row |
+| `manual_sco_city_revenue_statewide` | `data/status_quo/sco_city_revenue_statewide.csv` | Written by `ingest/status_quo.py` from the State Controller pull in `data/status_quo/` |
+| `manual_boe_assessed_value` | `data/status_quo/boe_assessed_value.csv` | Loader works; file empty |
+| `manual_hcd_housing_completions` | `data/a4/hcd_housing_completions.csv` | Filled by `ingest/hcd_completions.py` (HCD APR Table A2, 2018–2025); by-city shares for A4 |
+| `manual_dof_net_new_housing_units` | `data/status_quo/dof_net_new_housing_units.csv` | Filled by `ingest/dof_housing.py` from the DOF E-8 and E-5 workbooks (2011–2025); the statewide housing series |
+| `manual_acs_new_home_value` | `data/a4/acs_new_home_value.csv` | Filled by `ingest/acs_new_home_value.py` (Census ACS B25107) |
+| `manual_city_budget_gaps` | `data/status_quo/city_budget_gaps.csv` | Loader works; one row |
 | `sco_city_revenue_lines` | State Controller Socrata API | TODO |
 | `hcd_apr_completions` | HCD APR data on data.ca.gov | TODO |
 | `bls_observations` | BLS CPI-U, U.S. city average, from `data/status_quo/` | Loaded from the saved BLS pull |
@@ -64,11 +65,22 @@ Warnings: no data yet, no deflator, the 1% levy far from 1% of assessed value, o
 
 ### A5. Input data (`data/`)
 
+Shared files sit directly in `data/`; each part of the analysis has its own folder (paths are in `config.py`).
+
+| Folder | Holds |
+|---|---|
+| `data/` (shared) | `impact_assumptions.csv` (every alternatives-model input) and `reference/` (the State Controller city list) |
+| `data/status_quo/` | Part 1: city revenue and the warehouse revenue file, BLS CPI-U, assessed value, city budget gaps, DOF housing estimates (E-8, E-5 and the net new units file) |
+| `data/a2/` | A2: city tax measures from the election reports, and the city-reported revenue of each failed special tax |
+| `data/a4/` | A4: HCD housing completions by city and year, Census new-home value |
+| `data/warehouse/` | The DuckDB warehouse (not tracked) |
+
 | File | Holds | Loaded by |
 |---|---|---|
 | `sco_city_revenue_statewide.csv` | All cities' tax revenue by source and fiscal year | dlt → `raw` |
 | `boe_assessed_value.csv` | Statewide net taxable assessed value and 1% levy | dlt → `raw` |
-| `hcd_housing_completions.csv` | Units completed by jurisdiction and year | dlt → `raw`; also read by `04_impact.py` |
+| `hcd_housing_completions.csv` | Units completed by jurisdiction and year (gross, 2018 on) | dlt → `raw`; also read by `04_impact.py` |
+| `dof_net_new_housing_units.csv` | Statewide net new housing units by year, 2011–2025 (DOF) | dlt → `raw`; Part 1 housing series; A4 units input |
 | `city_budget_gaps.csv` | City budget gaps (comparison only) | dlt → `raw` |
 | `acs_new_home_value.csv` | California median value of homes built 2020 or later, ACS 2021–2024 | read by `ingest/` and documented in the input row |
 | `status_quo/` | Statewide city revenue by source, BLS CPI-U and the real-dollar series that feed Part 1 | `ingest/status_quo.py` |
@@ -133,7 +145,7 @@ A3 is not simulated; see B4.
   measures that reached the ballot; a lower threshold may also bring more measures forward. City estimates are used
   as stated and converted to 2026 dollars. Each measure is tagged by tax type (sales, parcel, hotel, cannabis).
 - **A3** is a what-if at estimates documented for similar policies (2014–2020); it is not a forecast of A3.
-- **A4** counts only homes completed; extra homes the incentive causes are not modeled. HCD completions are gross
+- **A4** counts only homes completed; extra homes the incentive causes are not modeled. HCD completions (used only for by-city shares) are gross
   (demolitions not subtracted) and omit jurisdictions that did not file. New-home value is owner-reported for
   owner-occupied homes (Census ACS), not an assessor value.
 - `school_share` and `city_share` are statewide averages; ERAF shares vary widely by county.

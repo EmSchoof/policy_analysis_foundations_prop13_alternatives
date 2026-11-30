@@ -25,7 +25,7 @@ from prop13_forecast.modeling import impact, prices  # noqa: E402
 from prop13_forecast.reporting.charts import BASELINE, lines_chart, pathway_chart, usd  # noqa: E402
 from prop13_forecast.reporting.export import export_figures, write_csv  # noqa: E402
 
-PATH = config.DATA_DIR / "status_quo" / "city_tax_revenue_fy.csv"
+PATH = config.STATUS_QUO_DIR / "city_tax_revenue_fy.csv"
 if not PATH.exists():
     print(
         f"{PATH.name} not found: pull the status-quo data first (python -m prop13_forecast.ingest.status_quo)"

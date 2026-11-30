@@ -25,7 +25,7 @@ from collections import defaultdict
 from prop13_forecast import config
 from prop13_forecast.modeling import prices
 
-SQ_DIR = config.DATA_DIR / "status_quo"
+SQ_DIR = config.STATUS_QUO_DIR
 RAW_SCO = SQ_DIR / "sco_city_revenues_statewide_by_line.csv"
 RAW_CPI = SQ_DIR / "bls_cpi_u_us_city_average_all_items.csv"
 OUT = SQ_DIR / "city_tax_revenue_fy.csv"
@@ -108,7 +108,7 @@ def build(first_fy: int = config.FIRST_DATA_FY) -> list[dict]:
     return rows
 
 
-WAREHOUSE_FILE = config.DATA_DIR / "sco_city_revenue_statewide.csv"
+WAREHOUSE_FILE = config.STATUS_QUO_DIR / "sco_city_revenue_statewide.csv"
 WAREHOUSE_SOURCE = (
     "California State Controller's Office, City - Revenues (data/status_quo/README.md): Taxes lines, "
     "property tax includes VLF in-lieu"
@@ -116,7 +116,7 @@ WAREHOUSE_SOURCE = (
 
 
 def warehouse_rows(rows: list[dict]) -> list[dict]:
-    """The nominal series in the layout the warehouse loads (data/sco_city_revenue_statewide.csv)."""
+    """The nominal series in the layout the warehouse loads (sco_city_revenue_statewide.csv)."""
     return [
         {
             "fy": r["fy"],

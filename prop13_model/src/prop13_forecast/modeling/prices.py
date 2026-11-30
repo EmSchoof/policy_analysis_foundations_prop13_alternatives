@@ -16,7 +16,7 @@ from pathlib import Path
 
 from prop13_forecast import config
 
-CPI_FILE = config.DATA_DIR / "status_quo" / "bls_cpi_u_us_city_average_all_items.csv"
+CPI_FILE = config.STATUS_QUO_DIR / "bls_cpi_u_us_city_average_all_items.csv"
 BASE_YEAR, BASE_MONTH = 2026, 10  # "2026 dollars" are October 2026 dollars
 
 

@@ -41,7 +41,8 @@ pass; it is not the bill cited anywhere in this repo.
 | ✓ HCD (2007), Jobs-Housing Balance program report | **$25M** to **104** jurisdictions for **60,806** units, **$500–$1,300 per unit**; LA received the largest award (**$3.35M**); $110M (2000) cut to $60M (2001), then eliminated | A4 precedent (`config.PRECEDENTS`): per-unit size, who benefits, durability |
 | LAO (2012b), *Understanding California's property taxes* | 1% levy: $43.2B (2010-11); sample tax rate areas (cities 7–9%); the statewide split is in Figure 9, an image | `city_share` (TODO: read Figure 9) |
 | Cal. Rev. & Tax. Code § 97.70; SCO city revenues | Each city's VLF in-lieu property tax | Part 1 city revenue; A4 mechanism |
-| Cal. Gov. Code § 65400 | HCD APR completions by city and year | `a4_net_new_units`; Part 1; A4 government equity |
+| Cal. Gov. Code § 65400 | HCD APR completions by city and year | A4 government equity (by-city shares) |
+| California Department of Finance, [E-8 (2010-2020)](https://dof.ca.gov/forecasting/demographics/estimates/estimates-e8-2010-2020/) and [E-5 (2020-2026)](https://dof.ca.gov/forecasting/demographics/estimates/e-5-population-and-housing-estimates-for-cities-counties-and-the-state-2020-2026/) | Housing units by county, city and state; E-8 is the official revised history that replaces the pre-census E-5 reports. Both give the same 4/1/2020 count (14,392,521) | Statewide net new housing units 2011-2025: Part 1 housing forecast and `a4_net_new_units` |
 | LAO (2016), *Common claims about Prop 13* | $2.69 vs $0.87 per sq ft (new vs 20+ year owners, LA County) | Taxpayer equity; not the average gap |
 | LAO (2026), fiscal outlook | Deficits of more than $15B a year from 2028-29 | Cost yardstick |
 | City of Los Angeles CAO (2026) revenue outlook | LA's property and sales tax projections and gap | `city_budget_gaps.csv`; a check on Part 1. **The link no longer works:** the City Clerk moved council files to lms.lacity.gov on Oct 26, 2026 |
@@ -73,7 +74,8 @@ Each row carries its own `source`; the data checks fail on a row without one.
 |---|---|---|
 | `sco_city_revenue_statewide.csv` | All California cities' property tax (including VLF in-lieu), sales tax and other taxes, by fiscal year; written by `ingest/status_quo.py` | SCO City - Revenues |
 | `boe_assessed_value.csv` | Statewide net taxable assessed value and 1% general levy, by fiscal year | BOE Annual Report statistical tables |
-| `hcd_housing_completions.csv` | Units completed by jurisdiction and calendar year (until the HCD API is wired) | HCD APR data, data.ca.gov |
+| `hcd_housing_completions.csv` | Units completed by jurisdiction and calendar year (gross), for A4's by-city shares | HCD APR Table A2, data.ca.gov |
+| `dof_net_new_housing_units.csv` | Statewide net new housing units by calendar year, 2011-2025 (change between January 1 totals) | DOF E-8 and E-5 workbooks in `data/status_quo/` (dof.ca.gov blocks automated access); `ingest/dof_housing.py` |
 | `city_budget_gaps.csv` | City budget gaps, for comparison with what-if results | City budgets; the memo's news sources. One row entered (Los Angeles, approximate) |
 | `acs_new_home_value.csv` | California median value of owner-occupied homes built 2020 or later, by ACS survey year (2021–2024); the source of A4's value per new home | Census ACS 1-year, table B25107 (data.census.gov). Pulled by `ingest/acs_new_home_value.py` |
 | `a2/ballot_stated_revenue.csv` | The city's own estimate of annual revenue for each failed city special tax from 2018 on, with the document and link for each | County election offices' voter information guides and sample ballots; city clerks and councils. Official documents only |
@@ -90,7 +92,7 @@ Every input has a source. A2 and A4 are forecast from public data; A3's data is 
 | `city_share` | **official** | 12.2% of general county property tax revenue, FY 2024-25 (BOE Publication 306, p. 17) | — |
 | `a2_measures_per_year` | **published** | 0.5 / 1.5 / 2.5 city special taxes a year at 55% to under two-thirds yes with a city-reported revenue (15 measures, June 2018 to Nov 2026, per two-year cycle ÷ 2) | `a2/ballot_stated_revenue.csv` |
 | `a2_revenue_per_measure` | **published** | $98,000 / $2.2M / $22.1M (lowest, median, highest of the 15 city-reported amounts) | `a2/ballot_stated_revenue.csv` |
-| `a4_net_new_units` | **official** | 76,030 / 119,186 / 119,186 (lowest, latest, highest gross completions, 2018–2025) | HCD APR Table A2; `hcd_housing_completions.csv` |
+| `a4_net_new_units` | **official** | 39,637 / 115,165 / 125,213 (lowest, latest, highest net new units, 2011–2025) | DOF E-8 and E-5; `dof_net_new_housing_units.csv` |
 | `a4_new_unit_av` | **official** | $647,000 to $725,000 (latest $722,200): Census ACS B25107, California, homes built 2020 or later, survey years 2021–2024. Owner-reported market value of owner-occupied homes, not assessor value | — |
 
 **Not an input, a scenario:** the Prop 98 offset (`config.PROP98_SCENARIOS`: Test 1 = 0, Tests 2/3 = 1), per LAO
@@ -112,6 +114,5 @@ Jobs-Housing Balance program (HCD, 2007).
 ## Open items
 
 1. Enter `boe_assessed_value.csv` (optional for the forecast).
-2. Statewide net new housing units for 2011 onward: Department of Finance E-5 (see below); HCD starts in 2018.
 3. A2: 15 of the 30 measures from 2018 on have no city-reported figure (documents not found or not stated); finding them raises the A2 floor.
 5. Find the LA CAO revenue outlook on lms.lacity.gov.

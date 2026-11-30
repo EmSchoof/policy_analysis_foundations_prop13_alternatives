@@ -69,7 +69,7 @@ def manual_resource(path: Path):
 def sco_city_revenue_lines() -> Iterator[dict]:
     """TODO: CA State Controller city revenues (Socrata `config.SCO_CITY_REVENUES`), every California
     city's property tax, VLF in-lieu, sales tax and other tax lines. Until then, enter statewide
-    totals in data/sco_city_revenue_statewide.csv."""
+    totals in data/status_quo/sco_city_revenue_statewide.csv."""
     yield from ()
 
 
@@ -78,7 +78,7 @@ def bls_observations() -> Iterator[dict]:
     """BLS CPI-U monthly values for `config.BLS_SERIES` (the deflator), read from the BLS pull in
     data/status_quo/.
     Rows: series_id, year, period ('M01'..'M12'), value. Months without a value are skipped."""
-    cpi_file = config.DATA_DIR / "status_quo" / "bls_cpi_u_us_city_average_all_items.csv"
+    cpi_file = config.STATUS_QUO_DIR / "bls_cpi_u_us_city_average_all_items.csv"
     with open(cpi_file, newline="") as f:
         for r in csv.DictReader(f):
             value = _num(r["value"])
@@ -94,7 +94,7 @@ def bls_observations() -> Iterator[dict]:
 @dlt.resource(name="hcd_apr_completions", write_disposition="replace")
 def hcd_apr_completions() -> Iterator[dict]:
     """TODO: HCD Housing Element Annual Progress Report data (`config.HCD_APR_URL`), units completed by
-    jurisdiction and year (Cal. Gov. Code § 65400). Until then, use data/hcd_housing_completions.csv."""
+    jurisdiction and year (Cal. Gov. Code § 65400). Until then, use data/a4/hcd_housing_completions.csv."""
     yield from ()
 
 

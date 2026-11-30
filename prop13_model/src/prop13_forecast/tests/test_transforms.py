@@ -54,15 +54,21 @@ def test_duplicate_fiscal_year_is_an_error(con):
     assert any(chk.severity == "error" for chk, _ in run_checks(con))
 
 
-def test_hcd_completions_sum_statewide_and_rank_by_city(con):
+def test_hcd_completions_rank_cities_and_dof_gives_the_statewide_series(con):
     con.execute("create schema raw")
     con.execute(
         "create table raw.manual_hcd_housing_completions as select * from (values "
         "(2023, 'Los Angeles', 9000.0, 'HCD'), (2023, 'San Diego', 4000.0, 'HCD')) "
         "t(year, jurisdiction, completed_units, source)"
     )
+    con.execute(
+        "create table raw.manual_dof_net_new_housing_units as select * from (values "
+        "(2023, 116644.0, 14707109.0, 14823753.0, 'DOF')) "
+        "t(year, net_new_units, total_units_jan1_start, total_units_jan1_end, source)"
+    )
     run.build(con)
-    assert con.execute("select fy, completed_units from marts.ca_fy_panel").fetchall() == [(2024, 13000.0)]
+    # the statewide series is DOF's net change (labeled fiscal year 2024), not the sum of HCD completions
+    assert con.execute("select fy, completed_units from marts.ca_fy_panel").fetchall() == [(2024, 116644.0)]
     top = con.execute("select jurisdiction from marts.hcd_completions_by_city limit 1").fetchone()
     assert top == ("Los Angeles",)
 

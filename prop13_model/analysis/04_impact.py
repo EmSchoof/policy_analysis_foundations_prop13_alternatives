@@ -139,7 +139,7 @@ pages.append(("impact_what_if", pathway_chart(
 # Each city's share of the allocation equals its share of completed homes, so this needs only HCD data.
 
 # %%
-hcd = read_reference(config.DATA_DIR / "hcd_housing_completions.csv")
+hcd = read_reference(config.A4_DIR / "hcd_housing_completions.csv")
 if hcd:
     latest = max(r["year"] for r in hcd)
     units = defaultdict(float)

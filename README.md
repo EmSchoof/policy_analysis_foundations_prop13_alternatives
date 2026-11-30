@@ -49,13 +49,13 @@
 
 It **forecasts** what California can measure today *if nothing changes*. For the alternatives it uses the method
 the public data allows: **A2 and A4 are forecast** from observed data (city special-tax measures and their
-city-reported revenue; HCD completions and Census new-home values), and **A3 is a what-if**, because the data it
+city-reported revenue; DOF net new housing units and Census new-home values), and **A3 is a what-if**, because the data it
 needs (company-owned property value, how often partial transfers happen) is not public. Every value comes from a
 document or data file; none is a team assumption.
 
 | Part | What it gives | Is it a forecast? | Reported? |
 |---|---|---|---|
-| **1. Status-quo forecast** | California cities' property and sales tax revenue and statewide housing completions *if nothing changes*, with a likely range; plus how stable each revenue source is | **Yes.** Fitted to 20+ years of State Controller and HCD data, tested on years the model hadn't seen | **Not yet:** waiting on the reference files in `data/` |
+| **1. Status-quo forecast** | California cities' property and sales tax revenue and statewide net new housing units *if nothing changes*, with a likely range; plus how stable each revenue source is | **Yes.** Fitted to 20+ years of State Controller and DOF data, tested on years the model hadn't seen | **Not yet:** waiting on the reference files in `data/` |
 | **2. Break-even targets** | What each alternative must achieve, e.g. "$10B of added taxable value raises $100M a year" | **No.** Arithmetic from the 1% rate, the design and the memo's benchmarks | Yes |
 | **3. A3 what-if** | A3 at the revenue estimates documented for similar policies ($26M, $73M, $6.5B, $11.5B a year), as added taxable value, city revenue and state savings | **No.** Scenarios, not predictions: A3's data is not public | Yes |
 | **4. Impact simulation (A2, A4)** | Projected city revenue and state cost under each Prop 98 test, from low / likely / high values read from public data | **Yes**, from observed history | **Not yet.** Reported in the single model run |
@@ -112,7 +112,7 @@ data source and where it lives in the repo.
 4. **Show the A3 what-if.** A3's data is not public, so it is shown at the revenue estimates documented for similar
    policies. These are scenarios, not predictions.
 5. **Forecast A2 and A4.** Their inputs are read from public data: A2 from the 15 failed city special taxes (2018 on)
-   with a city-reported revenue; A4 from HCD completions and the Census median value of new homes. A result is
+   with a city-reported revenue; A4 from DOF net new housing units and the Census median value of new homes. A result is
    reported only when every input has a source.
 
 **Learn more:** [Methods](docs/02_methods.md) has the formulas and the data-engineering detail.
@@ -194,7 +194,7 @@ policy_analysis_foundations_prop13_alternatives/
 - [x] Four-part architecture: status-quo forecast, break-even targets, A3 what-if, gated A2/A4 impact simulation
 - [x] Alternatives matched to the final memo (A2 55% threshold, A3 proportional reassessment, A4 housing allocation)
 - [x] Prop 98 test as a named scenario; approval paths as a feasibility table
-- [x] Filled `hcd_housing_completions.csv` (HCD APR Table A2, 2018–2025) and `acs_new_home_value.csv` (Census ACS)
+- [x] Filled `hcd_housing_completions.csv` (HCD APR Table A2, 2018–2025), `acs_new_home_value.csv` (Census ACS) and `dof_net_new_housing_units.csv` (DOF E-8 and E-5, 2011–2025)
 - [x] City and school property tax shares from BOE Publication 306 (FY 2024-25)
 - [x] A2 data: failed city special taxes since 2009 and city-reported revenue for the 30 measures since 2018
 - [x] A3 reworked to a what-if at documented estimates; A2 and A4 reworked to forecasts; no team assumptions remain

@@ -12,6 +12,9 @@ create table if not exists raw.manual_boe_assessed_value
     (fy bigint, net_taxable_av double, general_levy_1pct double, source varchar);
 create table if not exists raw.manual_hcd_housing_completions
     (year bigint, jurisdiction varchar, completed_units double, source varchar);
+create table if not exists raw.manual_dof_net_new_housing_units
+    (year bigint, net_new_units double, total_units_jan1_start double, total_units_jan1_end double,
+     source varchar);
 create table if not exists raw.manual_city_budget_gaps
     (city varchar, fy bigint, budget_gap double, source varchar);
 create table if not exists raw.bls_observations
@@ -40,6 +43,12 @@ create or replace table staging.hcd_completions as
 select cast(year as integer) + 1 as fy, cast(year as integer) as calendar_year, jurisdiction,
        completed_units, source
 from raw.manual_hcd_housing_completions where year is not null;
+
+-- DOF statewide net new housing units: calendar year t is the change from January 1 of t to January 1 of
+-- t + 1, so it is labeled fiscal year t + 1 (the fiscal year it ends in), as for the HCD completions.
+create or replace table staging.dof_net_new_units as
+select cast(year as integer) + 1 as fy, cast(year as integer) as calendar_year, net_new_units, source
+from raw.manual_dof_net_new_housing_units where year is not null;
 
 create or replace table staging.city_budget_gaps as
 select city, cast(fy as integer) as fy, budget_gap, source

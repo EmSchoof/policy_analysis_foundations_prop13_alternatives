@@ -2,7 +2,8 @@
 
     python -m prop13_forecast.ingest.acs_new_home_value
 
-Writes data/acs_new_home_value.csv (survey year, median value, margin of error, source). Built on the reusable
+Writes data/a4/acs_new_home_value.csv (survey year, median value, margin of error, source). Built on the
+reusable
 `api_tables` process.
 
 Survey years 2021-2024 only: the 2020 1-year file is not a standard release, and the 2019 file's newest
@@ -18,7 +19,7 @@ from prop13_forecast.ingest import api_tables as at
 
 URL = "https://data.census.gov/api/access/data/table"
 SURVEY_YEARS = (2021, 2022, 2023, 2024)
-OUT_CSV = config.DATA_DIR / "acs_new_home_value.csv"
+OUT_CSV = config.A4_DIR / "acs_new_home_value.csv"
 VALUE, MOE = "B25107_002E", "B25107_002M"  # median value, built 2020 or later; its margin of error
 
 

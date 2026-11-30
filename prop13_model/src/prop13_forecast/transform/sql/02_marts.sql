@@ -17,7 +17,7 @@ with cpi as (
     select fy, value as cpi from marts.bls_fy join staging.bls_series using (series_id)
     where column_name = 'cpi_us' and n_months = 12
 ),
-units as (select fy, sum(completed_units) as completed_units from staging.hcd_completions group by fy),
+units as (select fy, net_new_units as completed_units from staging.dof_net_new_units),
 years as (
     select fy from staging.sco_city_revenue
     union select fy from staging.boe_assessed_value

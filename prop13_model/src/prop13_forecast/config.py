@@ -14,14 +14,20 @@ PROJECT_DIR = Path(__file__).resolve().parents[2]  # prop13_model/ (pyproject, a
 ROOT = PROJECT_DIR.parent  # repository root
 
 # Inputs
-DATA_DIR = ROOT / "data"  # every input CSV lives here (see "Input data" in docs/02_methods.md)
+# Input data (docs/02_methods.md, "Input data"): shared files (the model's assumptions, reference
+# lists) sit in data/; each part of the analysis has its own folder.
+DATA_DIR = ROOT / "data"
+STATUS_QUO_DIR = DATA_DIR / "status_quo"  # Part 1: city revenue, CPI, housing units, budget gaps
+A2_DIR = DATA_DIR / "a2"  # A2: city special-tax measures and their city-reported revenue
+A4_DIR = DATA_DIR / "a4"  # A4: housing completions by city, new-home values
 # Hand-entered official figures: loaded by dlt as raw.manual_<file stem>.
 REFERENCE_FILES = (
-    DATA_DIR / "sco_city_revenue_statewide.csv",
-    DATA_DIR / "boe_assessed_value.csv",
-    DATA_DIR / "hcd_housing_completions.csv",
-    DATA_DIR / "city_budget_gaps.csv",
-    DATA_DIR / "acs_new_home_value.csv",
+    STATUS_QUO_DIR / "sco_city_revenue_statewide.csv",
+    STATUS_QUO_DIR / "boe_assessed_value.csv",
+    A4_DIR / "hcd_housing_completions.csv",
+    STATUS_QUO_DIR / "city_budget_gaps.csv",
+    STATUS_QUO_DIR / "dof_net_new_housing_units.csv",
+    A4_DIR / "acs_new_home_value.csv",
 )
 WAREHOUSE = DATA_DIR / "warehouse" / "prop13.duckdb"  # dlt loads raw.*; SQL builds staging.*, marts.*
 PIPELINES_DIR = ROOT / ".dlt_pipelines"  # dlt state (git-ignored)
@@ -61,21 +67,21 @@ FORECAST_TARGETS = {
         "level_real": "city_property_tax_real",
         "level": "city_property_tax",
         "label": "California cities' property tax revenue (incl. VLF in-lieu)",
-        "source": "CA State Controller city revenues, all cities (data/sco_city_revenue_statewide.csv)",
+        "source": "CA State Controller city revenues (data/status_quo/sco_city_revenue_statewide.csv)",
     },
     "city_sales_tax": {
         "growth": "dlog_city_sales_tax_real",
         "level_real": "city_sales_tax_real",
         "level": "city_sales_tax",
         "label": "California cities' sales tax revenue",
-        "source": "CA State Controller city revenues, all cities (data/sco_city_revenue_statewide.csv)",
+        "source": "CA State Controller city revenues (data/status_quo/sco_city_revenue_statewide.csv)",
     },
     "completed_units": {
         "growth": "dlog_completed_units",
         "level_real": "completed_units",
         "level": "completed_units",
-        "label": "housing units completed in California",
-        "source": "HCD Annual Progress Reports, Cal. Gov. Code § 65400 (data/hcd_housing_completions.csv)",
+        "label": "net new housing units in California",
+        "source": "California Department of Finance, E-8 and E-5 (status_quo/dof_net_new_housing_units.csv)",
     },
 }
 # Effectiveness criterion, stability: how much each city revenue source swings from year to year.

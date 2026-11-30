@@ -12,6 +12,7 @@ dependencies = [
     "dlt[duckdb]>=1.4",
     "duckdb>=1.1",
     "numpy>=1.26",
+    "openpyxl>=3.1.5",
     "pypdf[crypto]>=5",
 ]
 
