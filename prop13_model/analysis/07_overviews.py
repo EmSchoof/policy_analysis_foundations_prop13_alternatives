@@ -136,6 +136,12 @@ def pct(v):
     return v / BASE_TOTAL * 100
 
 
+def pct_s(v):
+    """A share of city taxes as text; two decimals under 1%, so a small share is not rounded away."""
+    x = pct(v)
+    return f"{x:.2f}%" if x < 1 else f"{x:.1f}%"
+
+
 summary = [
     {
         "key": "SQ",
@@ -148,7 +154,7 @@ summary = [
         "key": "A2",
         "heading": "A2: 55% threshold",
         "big": f"+{money(a2_mid[-1])} a year",
-        "small": f"{pct(a2_mid[-1]):.1f}% of city taxes (a floor). State cost $0. "
+        "small": f"{pct_s(a2_mid[-1])} of city taxes (a floor). State cost $0. "
         "Two-thirds of each house, then voters.",
         "color": ALT_COLORS["A2"],
     },
@@ -156,7 +162,7 @@ summary = [
         "key": "A3",
         "heading": "A3: proportional reassessment (what-if)",
         "big": f"+{money(a3_lo)} to {money(a3_hi)} a year",
-        "small": f"{pct(a3_lo):.1f}% to {pct(a3_hi):.1f}% of city taxes, at the LAO's estimates "
+        "small": f"{pct_s(a3_lo)} to {pct_s(a3_hi)} of city taxes, at the LAO's estimates "
         f"(BOE's are far smaller). State saves up to {money(max(save))}. "
         "Two-thirds of each house, plus the Governor.",
         "color": ALT_COLORS["A3"],
@@ -165,8 +171,8 @@ summary = [
         "key": "A4",
         "heading": "A4: housing growth allocation",
         "big": f"+{money(a4_low[1][-1])} a year, up to {money(a4_high[1][-1])}",
-        "small": f"{pct(a4_low[1][-1]):.1f}% of city taxes with no extra homes, up to "
-        f"{pct(a4_high[1][-1]):.1f}% if it adds homes (an upper bound). State cost $0. "
+        "small": f"{pct_s(a4_low[1][-1])} of city taxes with no extra homes, up to "
+        f"{pct_s(a4_high[1][-1])} if it adds homes (an upper bound). State cost $0. "
         "A majority of each house, plus the Governor.",
         "color": ALT_COLORS["A4"],
     },
@@ -447,7 +453,7 @@ fig = ov.a4_overview(
             (
                 "How steady the money is",
                 "Follows new construction",
-                f"Net new homes fell from {peak_units / 1e3:,.0f}K ({peak_fy}) to {low_units / 1e3:,.0f}K "
+                f"Net new homes fell from {peak_units / 1e3:,.0f} K ({peak_fy}) to {low_units / 1e3:,.0f} K "
                 f"({low_fy}).",
             ),
             (
@@ -481,78 +487,52 @@ def thousands(curve_):
     return tuple(np.asarray(v) / 1e3 for v in curve_)
 
 
+mid_a4 = mid  # year-10 values from impact_by_year.csv
 common = {"revenue": revenue, "source": SRC_COMPARE}
+gain_pay_rows = [  # change from doing nothing in year 10, $M a year
+    ("Cities", float(mid_a4["A4_local_revenue"]) / 1e6),
+    ("Schools", 0.0),
+    ("Counties", -float(mid_a4["A4_counties_forgo"]) / 1e6),
+    ("Special districts", -float(mid_a4["A4_other_districts_forgo"]) / 1e6),
+]
+save_rows = [("Doing nothing", 0.0, "")] + [
+    (sc["label"], sc["state_savings"] / 1e9, " a year") for sc in scenarios_a3
+]
 charts = {
     "A2": {
         "title": "A2 (55% threshold) compared with doing nothing",
-        "subtitle": "What it adds for cities (left), and all city taxes with and without it (right).",
+        "subtitle": "What it adds for cities (left), and what the failed measures would have raised (right).",
         "key": "A2",
         "panels": [
             {
-                "title": "All city taxes: doing nothing and with A2",
-                "note": "Same simulated futures. Line = middle estimate; band = likely range.",
-                "years": FYEARS,
-                "base": billions(curve("A2_city_taxes", "base")),
-                "base_label": "Doing nothing",
-                "base_color": ov.INK,
-                "alts": [("With A2", billions(curve("A2_city_taxes", "with")), ALT_COLORS["A2"], True)],
-                "unit": "B",
+                "kind": "measures",
+                "title": "What the failed measures would have raised",
+                "note": "Doing nothing raises $0 from them: they failed at two-thirds.",
+                "measures": measures,
+                "color": ALT_COLORS["A2"],
             }
         ],
     },
     "A3": {
         "title": "A3 (proportional reassessment, a what-if) compared with doing nothing",
-        "subtitle": "What it could add for cities (left), and city property tax with and without it (right).",
+        "subtitle": "What it could add for cities (left), and what the state could save (right).",
         "key": "A3",
         "panels": [
             {
-                "title": "City property tax: doing nothing and with A3",
-                "note": "A what-if: cities' share of the LAO's low and high estimates (BOE's are too small).",
-                "years": FYEARS,
-                "base": billions(curve(f"A3_city_property_tax:{LOW}", "base")),
-                "base_label": "Doing nothing",
-                "base_color": ov.BLUE,
-                "alts": [
-                    (
-                        "High estimate",
-                        billions(curve(f"A3_city_property_tax:{HIGH}", "with")),
-                        ALT_COLORS["A3"],
-                        True,
-                    ),
-                    (
-                        "Low estimate",
-                        billions(curve(f"A3_city_property_tax:{LOW}", "with")),
-                        ALT_COLORS["A3"],
-                        False,
-                    ),
-                ],
-                "unit": "B",
+                "kind": "bars",
+                "title": "What the state could save",
+                "note": "Doing nothing saves $0. Prop 98 Tests 2 and 3 shown; under Test 1 it saves nothing.",
+                "rows": save_rows,
+                "fmt": lambda v: money(v * 1e9) if v else "$0",
+                "color": ALT_COLORS["A3"],
             }
         ],
     },
     "A4": {
         "title": "A4 (housing growth allocation) compared with doing nothing",
-        "subtitle": "What it adds for cities (left); city property tax and new homes, with and without it.",
+        "subtitle": "What it adds for cities (left); new homes, and who gains and who pays (right).",
         "key": "A4",
         "panels": [
-            {
-                "title": "City property tax: doing nothing and with A4",
-                "note": "Low case: no extra homes. High case: extra homes too.",
-                "years": FYEARS,
-                "base": billions(curve("A4_city_property_tax_low", "base")),
-                "base_label": "Doing nothing",
-                "base_color": ov.BLUE,
-                "alts": [
-                    (
-                        "High case",
-                        billions(curve("A4_city_property_tax_high", "with")),
-                        ALT_COLORS["A4"],
-                        False,
-                    ),
-                    ("Low case", billions(curve("A4_city_property_tax_low", "with")), ALT_COLORS["A4"], True),
-                ],
-                "unit": "B",
-            },
             {
                 "title": "New homes a year: doing nothing and with A4",
                 "note": "Low case = no extra homes, same as doing nothing. High case = an upper bound.",
@@ -564,6 +544,13 @@ charts = {
                     ("High case", thousands(curve("A4_new_homes_high", "with")), ALT_COLORS["A4"], True)
                 ],
                 "unit": "K",
+            },
+            {
+                "kind": "gain_pay",
+                "title": "Who gains and who pays?",
+                "note": "Change from doing nothing in year 10. Doing nothing changes nothing for anyone.",
+                "rows": gain_pay_rows,
+                "color": ALT_COLORS["A4"],
             },
         ],
     },

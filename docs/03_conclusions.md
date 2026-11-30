@@ -18,10 +18,10 @@ Cities are short of money and Prop 13 limits how they can raise it. This page co
 
 | | What it is | What it could add (middle estimate, year 10) | Cost to the state | Who must approve it |
 |---|---|---|---|---|
-| **Doing nothing** | Cities keep closing gaps with cuts | Nothing: city taxes stay flat after inflation (about $47B a year) | n/a | n/a |
-| **A2** | 55% instead of two-thirds for a city special tax | About $110M a year (a floor; about 0.2% of city taxes) | $0 | Two-thirds of each house, then voters |
-| **A3** (what-if) | Reassess company-owned property when it changes hands | From tens of millions to about $12B a year, depending on the estimate | Savings under Prop 98 Tests 2 and 3 | Two-thirds of each house, plus the Governor |
-| **A4** | Cities get an extra share of the property tax from each new home | About $0.9B a year more for cities (about +5% of city property tax); more if it adds homes | $0 (counties and special districts give up part of the new tax) | A majority of each house, plus the Governor |
+| **Doing nothing** | Cities keep closing gaps with cuts | Nothing: city taxes stay flat after inflation (about $47.40B a year) | n/a | n/a |
+| **A2** | 55% instead of two-thirds for a city special tax | About $110M a year (a floor; about 0.23% of city taxes) | $0 | Two-thirds of each house, then voters |
+| **A3** (what-if) | Reassess company-owned property when it changes hands | From tens of millions to about $12.06B a year, depending on the estimate | Savings under Prop 98 Tests 2 and 3 | Two-thirds of each house, plus the Governor |
+| **A4** | Cities get an extra share of the property tax from each new home | About $0.92B a year more for cities (about +5% of city property tax); more if it adds homes | $0 (counties and special districts give up part of the new tax) | A majority of each house, plus the Governor |
 
 **How to read the charts.** Every page opens with the same two things: one revenue chart showing the extra revenue each alternative gives cities each year compared with doing nothing (with Los Angeles's gap of nearly $1B for scale), and a card for each option in year 10. That is how all three alternatives are compared with the problem: raising local revenue. The charts after that are page-specific context. Lines show the middle estimate and shaded bands show the likely range. "Doing nothing" and each alternative come from the same simulated futures, so the difference is what the alternative adds. A3 is a what-if at published estimates, not a prediction. A4's housing what-if has two cases, none or up to double the homes, because no California study measures it.
 
@@ -65,7 +65,7 @@ property tax swings less than sales tax, especially in recessions.
 
 **A3 what-if (documented estimates).** A3's data (company-owned property value, how often partial transfers happen)
 is not public, so A3 is not forecast. It is shown at the revenue estimates documented for similar policies: BOE's
-$26M a year (SB 259 (2016, failed)), BOE's $73M (AB 2372), and LAO's $6.5B–$11.5B (Prop 15, full commercial
+$26M a year (SB 259 (2016, failed)), BOE's $73M (AB 2372), and LAO's $6.50B–$11.50B (Prop 15, full commercial
 reassessment). Each is converted to added taxable value at the 1% rate; cities receive 12.2% and schools 53.5%
 (BOE, FY 2024-25). TODO: weigh this against the memo's "new, stable revenue" claim.
 

@@ -28,11 +28,11 @@ FIG_SIZE = (15, 10)
 
 
 def dollars(v: float) -> str:
-    """'$913 million', '$1.1 billion', '$37 million' in plain words ($ escaped for matplotlib)."""
+    """'$913 million', '$1.10 billion', '$37 million' in plain words (billions: two decimals; $ escaped)."""
     a = abs(v)
     sign = "−" if v < 0 else ""
     if a >= 1e9:
-        body = f"{a / 1e9:,.1f} billion"
+        body = f"{a / 1e9:,.2f} billion"
     elif a >= 1e6:
         body = f"{a / 1e6:,.0f} million" if a >= 1e7 else f"{a / 1e6:,.1f} million"
     elif a >= 1e3:
@@ -43,13 +43,13 @@ def dollars(v: float) -> str:
 
 
 def short_dollars(v: float) -> str:
-    """'$17.8B', '$913M' for tight spaces."""
+    """'$17.81B', '$913M' for tight spaces (billions carry two decimals)."""
     a = abs(v)
     if a >= 1e9:
-        return f"\\${v / 1e9:,.1f}B"
+        return f"\\${v / 1e9:,.2f} B"
     if a >= 1e6:
-        return f"\\${v / 1e6:,.0f}M"
-    return f"\\${v / 1e3:,.0f}K"
+        return f"\\${v / 1e6:,.0f} M"
+    return f"\\${v / 1e3:,.0f} K"
 
 
 def _wrap(text: str, width: int) -> str:
@@ -174,15 +174,15 @@ def _corner_label(ax, text: str, color: str) -> None:
 
 
 def _slope_b(b: float) -> str:
-    return f"{'+' if b >= 0 else '−'}\\${abs(b):.2f}B"
+    return f"{'+' if b >= 0 else '−'}\\${abs(b):.2f} B"
 
 
 def _slope_k(b: float) -> str:
-    return f"{'+' if b >= 0 else '−'}{abs(b):,.1f}K"
+    return f"{'+' if b >= 0 else '−'}{abs(b):,.1f} K"
 
 
 def _slope_m(b: float) -> str:
-    return f"{'+' if b >= 0 else '−'}\\${abs(b):,.1f}M"
+    return f"{'+' if b >= 0 else '−'}\\${abs(b):,.1f} M"
 
 
 def linear_fit(x, y) -> tuple[float, float, float]:
@@ -263,7 +263,7 @@ def _revenue_chart(ax, rev: dict, highlight: str | None) -> None:
     ax.set_ylim(-0.04 * top, top * 1.6)
     ax.set_xlim(fy[0], fy[-1] + 6.0)
     _trim_x(ax, fy[0], fy[-1], 2)
-    ax.yaxis.set_major_formatter(lambda v, _: f"\\${v / 1000:.1f}B" if v >= 1000 else f"\\${v:,.0f}M")
+    ax.yaxis.set_major_formatter(lambda v, _: f"\\${v / 1000:.1f} B" if v >= 1000 else f"\\${v:,.0f} M")
     ax.xaxis.set_major_formatter(lambda v, _: _year(v))
     items = [
         (0.0, "Doing nothing  \\$0", INK_2),
@@ -347,17 +347,23 @@ def _compare_lines(ax, years, base, base_label: str, base_color: str, alts: list
     _trim_x(ax, years[0], years[-1], 2)
     ax.yaxis.set_major_formatter(lambda v, _: _axis_label(v, unit))
     ax.xaxis.set_major_formatter(lambda v, _: _year(v))
-    items = [(base[1][-1], f"{base_label}  {_unit_label(base[1][-1], unit)}", base_color)]
-    items += [(q[1][-1], f"{label}  {_unit_label(q[1][-1], unit)}", color) for label, q, color, _ in alts]
+    ends = [base[1][-1]] + [q[1][-1] for _, q, _, _ in alts]
+    start = 2 if unit == "B" else 1  # dollar labels always carry two decimals
+    dec = next((d for d in (start, 3) if len({round(float(v), d) for v in ends}) == len(ends)), 3)
+    # and more only if needed for the labels to differ (a small gap must not read as no gap)
+    items = [(base[1][-1], f"{base_label}  {_unit_label(base[1][-1], unit, dec)}", base_color)]
+    items += [
+        (q[1][-1], f"{label}  {_unit_label(q[1][-1], unit, dec)}", color) for label, q, color, _ in alts
+    ]
     _spread_labels(ax, years[-1], items)
 
 
 def _axis_label(v: float, unit: str) -> str:
-    return f"\\${v:,.0f}B" if unit == "B" else f"{v:,.0f}K"
+    return f"\\${v:,.0f} B" if unit == "B" else f"{v:,.0f} K"
 
 
-def _unit_label(v: float, unit: str) -> str:
-    return f"\\${v:,.1f}B" if unit == "B" else f"{v:,.0f}K"
+def _unit_label(v: float, unit: str, dec: int = 1) -> str:
+    return f"\\${v:,.{dec}f} B" if unit == "B" else f"{v:,.{max(dec - 1, 0)}f} K"
 
 
 def _hbars(ax, rows: list[tuple[str, float, str]], fmt, color: str = ALT) -> None:
@@ -416,7 +422,7 @@ def status_quo_overview(d: dict):
     ax.set_ylim(0, top * 1.18)
     ax.set_xlim(fy[0], fc["years"][-1] + 7)
     _trim_x(ax, fy[0], fc["years"][-1], 5)
-    ax.yaxis.set_major_formatter(lambda v, _: f"${v:,.0f}B")
+    ax.yaxis.set_major_formatter(lambda v, _: f"${v:,.0f} B")
     ax.xaxis.set_major_formatter(lambda v, _: _year(v))
     names = {"property": "Property tax", "sales": "Sales tax", "other": "Other taxes"}
     for k in ("property", "sales"):
@@ -481,12 +487,12 @@ def status_quo_overview(d: dict):
     p10, p50, p90 = (np.asarray(v) / 1e3 for v in h["forecast"])
     _band(ax, h["forecast_years"], p10, p50, p90, GREEN)
     ax.set_ylim(0, max(h["values"]) / 1e3 * 1.12)
-    ax.yaxis.set_major_formatter(lambda v, _: f"{v:,.0f}K")
+    ax.yaxis.set_major_formatter(lambda v, _: f"{v:,.0f} K")
     peak, low = int(np.argmax(h["values"])), int(np.argmin(h["values"]))
-    ax.annotate(f"peak {h['values'][peak] / 1e3:,.0f}K ({h['years'][peak]})",
+    ax.annotate(f"peak {h['values'][peak] / 1e3:,.0f} K ({h['years'][peak]})",
                 (h["years"][peak], h["values"][peak] / 1e3), xytext=(10, 0), textcoords="offset points",
                 va="center", fontsize=10, color=INK_2)  # fmt: skip
-    ax.annotate(f"low {h['values'][low] / 1e3:,.0f}K ({h['years'][low]})",
+    ax.annotate(f"low {h['values'][low] / 1e3:,.0f} K ({h['years'][low]})",
                 (h["years"][low], h["values"][low] / 1e3), xytext=(0, -16), textcoords="offset points",
                 ha="center", va="top", fontsize=10, color=INK_2)  # fmt: skip
     span = f"{int(h['years'][0])}-{int(h['years'][-1])}"
@@ -494,7 +500,7 @@ def status_quo_overview(d: dict):
     ax.axvline(h["years"][-1] + 0.5, color=GRID, lw=1.2)
     ax.set_xlim(h["years"][0], h["forecast_years"][-1] + 5)
     _trim_x(ax, h["years"][0], h["forecast_years"][-1], 5)
-    _end_label(ax, h["forecast_years"][-1], p50[-1], f"{p50[-1]:,.0f}K a year\nby {h['forecast_years'][-1]}",
+    _end_label(ax, h["forecast_years"][-1], p50[-1], f"{p50[-1]:,.0f} K a year\nby {h['forecast_years'][-1]}",
                color=GREEN)  # fmt: skip
 
     ax = fig.add_subplot(gs[2, 1])
@@ -533,7 +539,7 @@ def a2_overview(d: dict):
     _panel(ax, "How much does it add each year?", ADDS_NOTE)
     p10, p50, p90 = (np.asarray(v) / 1e6 for v in d["adds"])
     _band(ax, fy, p10, p50, p90, alt)
-    ax.yaxis.set_major_formatter(lambda v, _: f"${v:,.0f}M")
+    ax.yaxis.set_major_formatter(lambda v, _: f"${v:,.0f} M")
     ax.xaxis.set_major_formatter(lambda v, _: _year(v))
     ax.set_ylim(0, None)
     _corner_label(ax, f"Year 10: {dollars(p50[-1] * 1e6)} a year\n(likely {dollars(p10[-1] * 1e6)} to "
@@ -543,16 +549,7 @@ def a2_overview(d: dict):
     ax = fig.add_subplot(gs[1, 1])
     _panel(ax, "What the failed measures would have raised",
            "City special taxes since 2018 with 55-67% yes and a city-reported amount.")  # fmt: skip
-    ms = sorted(d["measures"], key=lambda m: m["amount"])
-    y = np.arange(len(ms))
-    ax.barh(y, [m["amount"] / 1e6 for m in ms], color=alt, height=0.72)
-    for yi, m in zip(y, ms, strict=True):
-        ax.text(m["amount"] / 1e6 + 0.3, yi, f"{m['label']} · {m['tax_type']}", va="center", fontsize=9,
-                color=INK)  # fmt: skip
-    ax.set_yticks([])
-    ax.xaxis.set_major_formatter(lambda v, _: f"${v:,.0f}M")
-    ax.set_xlim(0, max(m["amount"] for m in ms) / 1e6 * 1.9)
-    ax.spines["left"].set_visible(False)
+    _measure_bars(ax, d["measures"], alt)
 
     ax = fig.add_subplot(gs[2, 0])
     _panel(ax, "Compared with doing nothing: all city taxes", COMPARE_NOTE)
@@ -640,7 +637,7 @@ def a4_overview(d: dict):
     _panel(ax, "How much does it add each year?", ADDS_NOTE)
     p10, p50, p90 = (np.asarray(v) / 1e6 for v in d["adds"])
     _band(ax, fy, p10, p50, p90, alt)
-    ax.yaxis.set_major_formatter(lambda v, _: f"${v:,.0f}M")
+    ax.yaxis.set_major_formatter(lambda v, _: f"${v:,.0f} M")
     ax.xaxis.set_major_formatter(lambda v, _: _year(v))
     ax.set_ylim(0, None)
     _corner_label(ax, f"Year 10: {dollars(p50[-1] * 1e6)} a year\n(likely {dollars(p10[-1] * 1e6)} to "
@@ -667,23 +664,7 @@ def a4_overview(d: dict):
            "than before the homes were built.")  # fmt: skip
     order = ["Cities", "Schools", "Counties", "Special districts"]
     by_name = {r["name"]: r for r in d["recipients"]}
-    rows = [(n, by_name[n]["extra_or_lost"] / 1e6) for n in order]
-    n = len(rows)
-    yy = np.arange(n)[::-1]
-    top = max(abs(v) for _, v in rows) or 1.0
-    for yi, (name, v) in zip(yy, rows, strict=True):
-        ax.barh(yi, v, color=alt if v >= 0 else GRAY, height=0.46)
-        ax.text(0, yi + 0.3, name, va="bottom", fontsize=10, color=INK_2)
-        sign = "no change" if v == 0 else f"{'+' if v > 0 else '−'}\\${abs(v):,.0f}M a year"
-        ax.text(v + (top * 0.02 if v >= 0 else -top * 0.02), yi, sign, va="center", fontsize=10.5,
-                fontweight="bold", color=INK, ha="left" if v >= 0 else "right")  # fmt: skip
-    ax.axvline(0, color=GRID, lw=1.2)
-    ax.set_yticks([])
-    ax.set_ylim(-0.5, n - 0.1)
-    ax.set_xlim(-top * 2.0, top * 2.0)
-    ax.set_xticks([])
-    ax.spines["bottom"].set_visible(False)
-    ax.spines["left"].set_visible(False)
+    _gain_pay_bars(ax, [(n, by_name[n]["extra_or_lost"] / 1e6) for n in order], alt)
 
     ax = fig.add_subplot(gs[3, 0])
     _panel(ax, "Which cities gain most?", "Share of the extra, by each city's new homes (2025).")
@@ -699,6 +680,40 @@ def a4_overview(d: dict):
     ax = fig.add_subplot(gs[3, 1])
     _tiles(ax, d["tiles"], title="The scorecard", colors=[alt] * len(d["tiles"]))
     return fig
+
+
+def _measure_bars(ax, measures: list[dict], color: str) -> None:
+    """One bar per failed city special tax with a city-reported yearly amount. Doing nothing raised $0."""
+    ms = sorted(measures, key=lambda m: m["amount"])
+    y = np.arange(len(ms))
+    ax.barh(y, [m["amount"] / 1e6 for m in ms], color=color, height=0.72)
+    for yi, m in zip(y, ms, strict=True):
+        ax.text(m["amount"] / 1e6 + 0.3, yi, f"{m['label']} · {m['tax_type']}", va="center", fontsize=9,
+                color=INK)  # fmt: skip
+    ax.set_yticks([])
+    ax.xaxis.set_major_formatter(lambda v, _: f"${v:,.0f} M")
+    ax.set_xlim(0, max(m["amount"] for m in ms) / 1e6 * 1.9)
+    ax.spines["left"].set_visible(False)
+
+
+def _gain_pay_bars(ax, rows: list[tuple[str, float]], color: str) -> None:
+    """Change from doing nothing for each recipient, in $M a year: gains in its color, losses gray."""
+    n = len(rows)
+    yy = np.arange(n)[::-1]
+    top = max(abs(v) for _, v in rows) or 1.0
+    for yi, (name, v) in zip(yy, rows, strict=True):
+        ax.barh(yi, v, color=color if v >= 0 else GRAY, height=0.46)
+        ax.text(0, yi + 0.3, name, va="bottom", fontsize=10, color=INK_2)
+        sign = "no change" if v == 0 else f"{'+' if v > 0 else '−'}\\${abs(v):,.0f} M a year"
+        ax.text(v + (top * 0.02 if v >= 0 else -top * 0.02), yi, sign, va="center", fontsize=10.5,
+                fontweight="bold", color=INK, ha="left" if v >= 0 else "right")  # fmt: skip
+    ax.axvline(0, color=GRID, lw=1.2)
+    ax.set_yticks([])
+    ax.set_ylim(-0.5, n - 0.1)
+    ax.set_xlim(-top * 2.0, top * 2.0)
+    ax.set_xticks([])
+    ax.spines["bottom"].set_visible(False)
+    ax.spines["left"].set_visible(False)
 
 
 # ---------------------------------------------------------------------------
@@ -738,7 +753,15 @@ def comparison_chart(d: dict):
     for slot, pn in zip(slots, d["panels"], strict=True):
         ax = fig.add_subplot(slot)
         _panel(ax, pn["title"], pn["note"])
-        _compare_lines(
-            ax, pn["years"], pn["base"], pn["base_label"], pn["base_color"], pn["alts"], pn["unit"]
-        )
+        kind = pn.get("kind", "lines")
+        if kind == "lines":
+            _compare_lines(
+                ax, pn["years"], pn["base"], pn["base_label"], pn["base_color"], pn["alts"], pn["unit"]
+            )
+        elif kind == "measures":
+            _measure_bars(ax, pn["measures"], pn["color"])
+        elif kind == "gain_pay":
+            _gain_pay_bars(ax, pn["rows"], pn["color"])
+        else:  # "bars": plain bars, with doing nothing as the first row (zero)
+            _hbars(ax, pn["rows"], pn["fmt"], color=pn["color"])
     return fig
