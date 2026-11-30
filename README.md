@@ -48,9 +48,16 @@
 <br />
 
 > **What this model does, and doesn't.**
+>
 > It compares three ways to raise local revenue with *doing nothing*.
+>
 > It **forecasts** what California can measure today if nothing changes.
-> For the alternatives it uses the method the public data allows: **A2 and A4 are forecast** from observed data, and **A3 is a what-if** because its data is not public.
+>
+> For the alternatives it uses the method the public data allows:
+>
+> - **A2 and A4 are forecast** from observed data.
+> - **A3 is a what-if**, because its data is not public.
+>
 > Every number comes from a document or data file. None is a team assumption.
 
 | Part | What it gives | Is it a forecast? | Reported? |
@@ -167,21 +174,29 @@ California's largest cities are projecting budget deficits. Revenue isn't keepin
 
 ## Contact
 
-**[University of Southern California, Sol Price School of Public Policy](https://priceschool.usc.edu/)**\
-**Course:** PPD 554 Foundations of Policy Analysis, Group 3: Economic Opportunity, Taxes, and Social Welfare\
-**Group Members:** Ivy Camunas, Mirna Ezquivel, Benjamin O'Connor, Emily Schoof\
-**Client:** Chair, California Senate Revenue and Taxation Committee\
+**[University of Southern California, Sol Price School of Public Policy](https://priceschool.usc.edu/)**
+
+**Course:** PPD 554 Foundations of Policy Analysis, Group 3: Economic Opportunity, Taxes, and Social Welfare
+
+**Group Members:** Ivy Camunas, Mirna Ezquivel, Benjamin O'Connor, Emily Schoof
+
+**Client:** Chair, California Senate Revenue and Taxation Committee
+
 **License:** [MIT](LICENSE), copyright Emily Schoof
 
 ---
 
 *The sections below are for people running or changing the code.*
 
+<br />
+
 ## Quick start
 
-Everything that runs lives in `prop13_model/`; run commands from there.
+Everything that runs lives in `prop13_model/`. Run commands from there.
 
-**Prerequisites:** `brew install uv node pnpm`.
+**Prerequisites:** `brew install uv node pnpm`
+
+**Set up once:**
 
 ```bash
 cd prop13_model && uv sync --all-extras && pnpm install && uv run pre-commit install
@@ -197,9 +212,11 @@ cd prop13_model && uv sync --all-extras && pnpm install && uv run pre-commit ins
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
+<br />
+
 ## Repository layout
 
-The top level is for readers; everything that runs is in one folder.
+The top level is for readers. Everything that runs is in one folder.
 
 ```
 policy_analysis_foundations_prop13_alternatives/
@@ -233,16 +250,24 @@ policy_analysis_foundations_prop13_alternatives/
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
+<br />
+
 ## Roadmap
 
-- [x] Four-part architecture: status-quo forecast, break-even targets, A3 what-if, gated A2/A4 impact simulation
+**Done**
+
+- [x] Four-part model: status-quo forecast, break-even targets, A3 what-if, A2 and A4 impact simulation
 - [x] Alternatives matched to the final memo (A2 55% threshold, A3 proportional reassessment, A4 housing allocation)
-- [x] Prop 98 test as a named scenario; approval paths as a feasibility table
-- [x] Filled `hcd_housing_completions.csv` (HCD APR Table A2, 2018–2025), `acs_new_home_value.csv` (Census ACS) and `dof_net_new_housing_units.csv` (DOF E-8 and E-5, 2004–2025)
+- [x] Prop 98 as a named scenario; approval paths as a feasibility table
+- [x] Data filled in: HCD completions, Census new-home values, DOF net new housing units
 - [x] City and school property tax shares from BOE Publication 306 (FY 2024-25)
-- [x] A2 data: failed city special taxes since 2009 and city-reported revenue for the 30 measures since 2018
+- [x] A2 data: failed city special taxes since 2009, and city-reported revenue for the 30 measures since 2018
 - [x] A3 reworked to a what-if at documented estimates; A2 and A4 reworked to forecasts; no team assumptions remain
-- [ ] Enter `sco_city_revenue_statewide.csv` and `boe_assessed_value.csv`, or wire the API sources in `ingest/sources.py`
+- [x] One-page overview charts for the status quo and each alternative, on shared simulated futures
+- [x] A4 housing what-if (low and high cases)
+
+**To do**
+
+- [ ] Enter `boe_assessed_value.csv`, or wire the API sources in `ingest/sources.py`
 - [ ] Find city-reported revenue for the 15 measures since 2018 with no figure (raises the A2 floor)
-- [ ] One model run to regenerate the outputs
-- [ ] Write the conclusions (the model results are ready)
+- [ ] Write the conclusions (the model results are ready; the written findings are the group's)
