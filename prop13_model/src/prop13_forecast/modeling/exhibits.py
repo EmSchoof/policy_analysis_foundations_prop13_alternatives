@@ -26,7 +26,7 @@ NOT_MEASURED = "Not yet measured"
 COST_BASIS = {
     "A2": "Revenue goes to the city that places the measure; no state money is involved",
     "A3": "State saves the school share of the new property tax under Tests 2/3 (BOE, FY 2024-25)",
-    "A4": "The state pays the allocation to cities in every case; nothing is taken from schools",
+    "A4": "Counties and special districts fund it out of the new home's 1% in proportion to their shares",
 }
 # Equity cells that are blank today, and what would fill them.
 EQUITY_NEEDS = {"A4": " (needs HCD completions by city)"}
@@ -76,17 +76,15 @@ def cost_effectiveness(prop98: dict[str, float], school_share: float) -> list[di
     """State General Fund cost per $1 of new annual local revenue, per alternative and Prop 98 case.
 
     The values follow from each alternative's state-cost equation (impact.STATE_COST_SIGN): A2 has no
-    state cost; A4's allocation costs the state $1 per dollar in every case;
-    A3 only saves money, at `school_share` x `offset` dollars per dollar of new property tax.
+    state cost; A4 is funded by counties and special districts, so it costs the state nothing; A3 only saves
+    money, at `school_share` x `offset` dollars per dollar of new property tax.
     """
     rows = []
     for alt in impact.ALTS:
         sign = impact.STATE_COST_SIGN[alt]
         for case, offset in prop98.items():
             per, effect = 0.0, "no state cost"
-            if sign == "cost":
-                per, effect = 1.0, "state pays the allocation"
-            elif sign == "savings" and offset:
+            if sign == "savings" and offset:
                 per, effect = -school_share * offset, "state saves"
             rows.append(
                 {
@@ -105,8 +103,10 @@ def per_dollar_text(row: dict) -> str:
 
 
 def _cost_cell(rows: list[dict]) -> str:
-    if len({r["effect"] for r in rows}) == 1:
-        return f"{rows[0]['effect'].capitalize()} in both Prop 98 cases"
+    if len({(r["effect"], r["state_cost_per_dollar"]) for r in rows}) == 1:
+        first = rows[0]
+        text = per_dollar_text(first) if first["state_cost_per_dollar"] else first["effect"].capitalize()
+        return f"{text} in both Prop 98 cases"
     return "; ".join(f"{r['prop98_case']}: {per_dollar_text(r)}" for r in rows)
 
 

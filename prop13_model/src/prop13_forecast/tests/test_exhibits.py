@@ -44,12 +44,12 @@ def test_cost_effectiveness_follows_the_model_equations():
         == 0
         == rows[("A2", "Test 2 or 3")]["state_cost_per_dollar"]
     )
-    for case in PROP98:  # the state pays $1 per $1 in every case
-        assert rows[("A4", case)]["state_cost_per_dollar"] == 1.0
+    for case in PROP98:  # A4 is funded by counties and special districts: no state cost in any case
+        assert rows[("A4", case)]["state_cost_per_dollar"] == 0
     assert rows[("A3", "Test 1")]["state_cost_per_dollar"] == 0
     assert rows[("A3", "Test 2 or 3")]["state_cost_per_dollar"] == pytest.approx(-0.535)  # state saves
     assert ex.per_dollar_text(rows[("A3", "Test 2 or 3")]) == "-$0.54 per $1 (state saves)"
-    assert ex.per_dollar_text(rows[("A4", "Test 2 or 3")]) == "$1.00 per $1 (state pays the allocation)"
+    assert ex.per_dollar_text(rows[("A4", "Test 2 or 3")]) == "$0.00 per $1"
 
 
 def test_cam_table_has_every_alternative_and_marks_unmeasured_cells():
@@ -83,6 +83,6 @@ def test_cam_table_has_every_alternative_and_marks_unmeasured_cells():
     assert "$10.0B of added taxable value = $100M a year (1% rate)" in by["A3"]["effectiveness"]
     assert "$10.0B of new homes a year = $100M a year to cities" in by["A4"]["effectiveness"]
     assert by["A2"]["cost"] == "No state cost in both Prop 98 cases"
-    assert by["A4"]["cost"] == "State pays the allocation in both Prop 98 cases"
+    assert by["A4"]["cost"] == "No state cost in both Prop 98 cases"
     assert by["A2"]["feasibility"].startswith(config.APPROVAL_PATHS["A2"][0])
     assert set(impact.ALTS) <= set(by)

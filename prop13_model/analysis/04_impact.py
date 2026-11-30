@@ -90,29 +90,13 @@ def blocked_rows(blocked: list[dict]) -> list[dict]:
 # ## 3. Part 2: break-even targets (reported)
 
 # %%
-targets, blocked_t = impact.break_even_targets(A, BENCH, config.ALLOCATION_YEARS)
+targets, blocked_t = impact.break_even_targets(A, config.ALLOCATION_YEARS)
 write_csv(targets, config.TABLES_DIR / "impact_break_even_targets.csv")
 rows = [{"rec": t["alternative"][:2], "name": t["alternative"], "chain": t["item"],
          "kpi": fmt_value(t["value"], t["unit"]), "short": t["compared_with"], "long": t["inputs"]}
         for t in targets] + blocked_rows(blocked_t)  # fmt: skip
 
 
-def one_a4_row(rows: list[dict]) -> list[dict]:
-    """A4 has two targets (cities' $100M; state cost at 1% of the deficit): show them as one row."""
-    a4 = [r for r in rows if r["rec"] == "A4"]
-    if len(a4) != 2:
-        return rows
-    cities = next(r for r in a4 if "gives cities" in r["chain"])
-    cost = next(r for r in a4 if "state cost" in r["chain"])
-    merged = {**cities,
-              "chain": "Home value completed per year that gives cities $100M a year at full scale, and "
-                       "that makes the state cost 1% of the deficit",
-              "kpi": f"{cities['kpi']} for cities; {cost['kpi']} for 1% of the deficit",
-              "short": f"{cities['short']}; LAO deficit $15B a year; paid in every Prop 98 case"}  # fmt: skip
-    return [merged if r is cities else r for r in rows if r["rec"] != "A4" or r is cities]
-
-
-rows = one_a4_row(rows)
 rows.sort(key=lambda r: r["rec"])
 pages.append(("impact_break_even", pathway_chart(
     rows, ("Alternative", "Target", "Value", "Compared with", "Inputs"),

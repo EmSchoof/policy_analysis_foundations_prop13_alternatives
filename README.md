@@ -68,7 +68,7 @@ The status quo is the baseline: every result is what an alternative **adds** to 
 | **A1** | Status quo: cities keep closing gaps through layoffs and service cuts | None |
 | **A2** | Constitutional amendment: 55% voter threshold for local special taxes (from two-thirds) | Two-thirds of each house + voters |
 | **A3** | Proportional reassessment of company-owned property (Rev. & Tax. Code § 64) | Two-thirds of each house + Governor |
-| **A4** | Housing growth allocation: cities get an extra 0.1% of each new home's value for 10 years, paid by the state through the VLF-swap channel; nothing is taken from schools or local agencies | Majority of each house + Governor |
+| **A4** | Housing growth allocation: cities get an extra 0.1% of each new home's assessed value for 10 years, funded entirely by counties and special districts out of the new home's 1% (in proportion to their shares); schools are untouched and the state pays nothing | Majority of each house + Governor |
 
 **Client:** Senator Jerry McNerney, Chair of the California Senate Revenue and Taxation Committee.
 **Recommendation (memo):** A4 as a near-term step; build support for A3 as the longer-term reform.

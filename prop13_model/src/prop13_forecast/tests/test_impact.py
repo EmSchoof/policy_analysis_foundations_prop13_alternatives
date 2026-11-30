@@ -69,7 +69,7 @@ def test_an_unsourced_input_blocks_its_alternative(A):
 
 
 def test_break_even_uses_sourced_inputs(A):
-    rows, blocked = impact.break_even_targets(A, BENCH, 10)
+    rows, blocked = impact.break_even_targets(A, 10)
     by = {r["item"]: r["value"] for r in rows}
     assert not blocked
     assert by["added taxable value per $100M a year of new local property tax"] == pytest.approx(10e9)
@@ -77,9 +77,7 @@ def test_break_even_uses_sourced_inputs(A):
     assert by["home value completed per year that gives cities $100M a year at full scale"] == pytest.approx(
         10e9
     )
-    # the state pays A4's allocation in every Prop 98 case: one target
-    a4_cost = [v for k, v in by.items() if "1% of the deficit" in k]
-    assert a4_cost == [pytest.approx(15e9)]
+    assert not [k for k in by if "state cost" in k]  # A4 costs the state nothing: no state-cost target
     assert by[
         "measures that must newly pass each year to add $100M a year of local revenue"
     ] == pytest.approx(100e6 / A["a2_revenue_per_measure"].mode)
@@ -118,17 +116,23 @@ def test_revenue_nonnegative_and_shapes(res):
             assert (x >= 0).all(), key
 
 
-def test_a4_costs_the_state_the_full_allocation_in_every_prop98_case(A, sim):
+def test_a4_is_funded_by_counties_and_districts_in_proportion_to_their_shares(A, sim):
     for offset in (0.0, 1.0):
         r = impact.simulate(
             A, YEARS, 200, np.random.default_rng(0), prop98_offset=offset, **sim, a4_units=units(200)
         ).series
-        assert (r["A2_state_cost"] == 0).all()
+        assert (r["A2_state_cost"] == 0).all() and (
+            r["A4_state_cost"] == 0
+        ).all()  # whatever the Prop 98 test
+        # what cities gain, counties and special districts give up: statewide local revenue is unchanged
         np.testing.assert_allclose(
-            r["A4_state_cost"], r["A4_local_revenue"]
-        )  # the state pays the full allocation
-        # context: the savings already coming from new homes' school property tax exist only under Tests 2/3
-        assert (r["A4_existing_state_savings"] > 0).all() == (offset == 1.0)
+            r["A4_counties_forgo"] + r["A4_other_districts_forgo"], r["A4_local_revenue"]
+        )
+        # in proportion to their shares of the 1% (BOE: counties 14.1%, other 20.2%); schools are untouched
+        np.testing.assert_allclose(
+            r["A4_counties_forgo"] / r["A4_other_districts_forgo"],
+            A["county_share"].mode / A["other_share"].mode,
+        )
     assert not any(k.startswith("A3") for k in r)  # A3 is a what-if, never simulated
 
 
@@ -170,7 +174,7 @@ def test_self_funding_matches_the_simulated_state_cost(A, sim):
         ).series
         for alt in impact.SIMULATED:
             assert rows[(alt, case)] == bool((s[f"{alt}_state_cost"] <= 1e-9).all()), (alt, case)
-    assert not rows[("A4", "Test 1")] and not rows[("A4", "Test 2 or 3")]  # A4 is never self-funded
+    assert all(rows.values())  # no alternative raises state General Fund spending, in either Prop 98 case
 
 
 def test_cities_only_drops_unincorporated_county_rows():

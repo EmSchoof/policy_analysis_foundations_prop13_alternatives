@@ -112,9 +112,8 @@ ALLOCATION_YEARS = 10
 #           in school property tax changes school funding, not the state's cost.
 #   Tests 2/3: the guarantee grows from last year's total, so school property tax offsets the
 #           state's General Fund share about dollar for dollar.
-# Applied to A3 (new school property tax -> state savings) and to the savings the state already gets
-# from new homes' school property tax (context for A4). A4 itself does not depend on it: schools are held
-# harmless, so the state pays the allocation in every case. Both cases are always shown.
+# Applied to A3 only (new school property tax -> state savings). A4 does not depend on it: counties and
+# special districts fund the allocation, so the state pays nothing in either case. Both cases always shown.
 PROP98_SCENARIOS = {"Test 1": 0.0, "Test 2 or 3": 1.0}
 
 # Approval path per alternative (political feasibility; reported as a table, never modeled).
@@ -122,7 +121,10 @@ APPROVAL_PATHS = {
     "A1": ("None", "No action"),
     "A2": ("Constitutional amendment", "Two-thirds of each house, then a majority of voters (art. XVIII)"),
     "A3": ("Statutory tax increase", "Two-thirds of each house and the Governor (art. XIII A, § 3)"),
-    "A4": ("Statutory spending change", "Majority of each house and the Governor (art. IV, § 8)"),
+    "A4": (
+        "Statutory change to revenue allocation",
+        "Majority of each house and the Governor (art. IV, § 8)",
+    ),
 }
 
 # Figures quoted in the memo's sources, used for comparison only (never as model inputs).

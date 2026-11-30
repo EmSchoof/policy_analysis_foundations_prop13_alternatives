@@ -116,10 +116,11 @@ property value, how often partial transfers happen) is not public. Everything us
 |---|---|---|
 | **A2** | Measures that must newly pass each year to add $100M a year | Forecast (B5) from the 15 city special taxes since 2018 that got 55% to under two-thirds yes and have a city-reported revenue |
 | **A3** | $10B of added taxable value per $100M a year; value that gives cities $100M a year | What-if at the documented revenue estimates: $26M (BOE, SB 259 (2016, failed)), $73M (BOE, AB 2372), $6.5B and $11.5B (LAO, Prop 15) → added taxable value at the 1% rate, city revenue (12.2%) and state savings under Tests 2/3 (school share 53.5%) |
-| **A4** | Home value completed per year that gives cities $100M a year at full scale; value whose state cost reaches 1% of the deficit, per Prop 98 test | Forecast (B5): units per year are the Part 1 housing forecast; value is the Census median value of homes built 2020 or later |
+| **A4** | Home value completed per year that gives cities $100M a year at full scale | Forecast (B5): units per year are the Part 1 housing forecast; value is the Census median value of homes built 2020 or later; no state cost |
 
 **Government equity (A4):** the 0.1% is the same everywhere, so each city's share of the allocation equals its
-share of completed homes. `04_impact.py` reports the top 10 cities and their combined share from HCD data.
+share of completed homes. `04_impact.py` reports the top 10 cities and their combined share from HCD data (unincorporated
+county areas left out). The cost side of government equity is what counties and special districts give up (B5).
 
 ### B5. Impact simulation (A2 and A4)
 
@@ -133,11 +134,11 @@ A2  new revenue_t   = sum over past years of (measures a year x city-reported re
 A4  city revenue_t  = 0.1% x sum over the last 10 years of (net new units x median new-home value)
                        net new units = the Part 1 status-quo housing forecast (analysis/02-03), year k after
                        implementation = the forecast k years after the last data year
-    state cost_t    = city revenue_t                           (the state pays the allocation, whatever the
-                                                               Prop 98 test; nothing is taken from schools)
-    context         = school share x 1% x all new homes' value x Prop 98 offset
-                                                               (the savings the state already gets from new
-                                                               homes' school property tax; zero under Test 1)
+    counties give up_t  = city revenue_t x county share / (county share + other share)
+    districts give up_t = city revenue_t x other share  / (county share + other share)
+                       (carved from the new home's 1% in proportion; schools and ERAF are untouched)
+    state cost_t    = 0                                        (whatever the Prop 98 test)
+                       statewide local revenue is unchanged: cities gain what counties and districts give up
 ```
 
 A3 is not simulated; see B4.

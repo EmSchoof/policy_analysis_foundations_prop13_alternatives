@@ -48,7 +48,7 @@ pass; it is not the bill cited anywhere in this repo.
 | City of Los Angeles CAO (2026) revenue outlook | LA's property and sales tax projections and gap | `city_budget_gaps.csv`; a check on Part 1. **The link no longer works:** the City Clerk moved council files to lms.lacity.gov on Oct 26, 2026 |
 | ABC10 (2026); Insurance Journal (2025); City of Long Beach (2026); CalMatters (2026) | City budget gaps (Sacramento $66.2M; LA nearly $1B) | `city_budget_gaps.csv` (ABC10 blocks automated reading; fiscal year to confirm) |
 | California Secretary of State (2024) | Statement of vote (Prop 5: 45%) | Feasibility evidence in the memo |
-| SB 1179 (2020) bill text | A design precedent for A4 (LA County infill allocation) | Memo only |
+| SB 1179 (2020) bill text | A design precedent for A4 (LA County infill allocation); it died in 2020 without being heard in committee | Memo only |
 
 Context only (no data the model loads): Brown (2003), whose figures date from 1999–2002 and are too old to use; Danforth (2021), LAO (1996) on Prop 218, LAO (2012a) on redevelopment, LAO
 (2014) on tax increment financing, Lincoln Institute, Haveman & Sexton, League of California Cities,
@@ -88,6 +88,8 @@ Every input has a source. A2 and A4 are forecast from public data; A3's data is 
 | `a4_extra_share` | design | Proposed design (0.1% of assessed value) | — |
 | `school_share` | **official** | 53.5% of general county property tax revenue, FY 2024-25 (BOE Publication 306, p. 17) | — |
 | `city_share` | **official** | 12.2% of general county property tax revenue, FY 2024-25 (BOE Publication 306, p. 17) | — |
+| `county_share` | **official** | 14.1% (same table); counties' proportion of A4's funding | — |
+| `other_share` | **official** | 20.2% (same table): special districts and other local agencies | — |
 | `a2_measures_per_year` | **published** | 0.5 / 1.5 / 2.5 city special taxes a year at 55% to under two-thirds yes with a city-reported revenue (15 measures, June 2018 to Nov 2026, per two-year cycle ÷ 2) | `a2/ballot_stated_revenue.csv` |
 | `a2_revenue_per_measure` | **published** | $98,000 / $2.2M / $22.1M (lowest, median, highest of the 15 city-reported amounts) | `a2/ballot_stated_revenue.csv` |
 | `a4_new_unit_av` | **official** | $647,000 to $725,000 (latest $722,200): Census ACS B25107, California, homes built 2020 or later, survey years 2021–2024. Owner-reported market value of owner-occupied homes, not assessor value | — |

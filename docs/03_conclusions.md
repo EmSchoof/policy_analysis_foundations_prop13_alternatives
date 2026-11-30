@@ -49,7 +49,7 @@ funded the awards (HCD, 2007). A4 pays about $780 a year per $777K home
 | A1 Status quo | None | None | — |
 | A2 55% threshold | Constitutional amendment: two-thirds of each house + voters | None | TODO: which cities place special-tax measures (CEDA) |
 | A3 Proportional reassessment | Statutory tax increase: two-thirds + Governor | Savings under Prop 98 Tests 2/3 | TODO: where entity-held property sits |
-| A4 Housing growth allocation | Statutory spending change: majority + Governor | A cost in every case: the state pays the allocation | TODO: `a4_allocation_by_city.csv` |
+| A4 Housing growth allocation | Statutory change to revenue allocation: majority + Governor | None: counties and special districts give up what cities gain | TODO: `a4_allocation_by_city.csv` |
 
 ## 5. What the model can't estimate yet
 
