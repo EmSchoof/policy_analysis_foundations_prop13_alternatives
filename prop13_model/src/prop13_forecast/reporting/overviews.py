@@ -109,32 +109,35 @@ def _panel(ax, title: str, note: str | None = None) -> None:
 
 
 def _tiles(ax, items: list[tuple[str, str, str]], title: str | None = None) -> None:
-    """Stacked 'scorecard' boxes: (heading, big text, small text), each with a colored edge. Text flows
-    from the top of each box in points and shrinks until it fits."""
+    """Stacked 'scorecard' boxes: (heading, big text, small text), each with a colored edge. One text size for
+    all tiles (the largest at which they fit); each box is as tall as its own text needs, and any spare
+    height is shared out equally."""
     ax.axis("off")
     if title:
         _heading(ax, title)
-    n = len(items)
     total_pt = ax.get_position().height * ax.figure.get_figheight() * 72
     gap = 6.0
-    tile_h = (total_pt - gap * (n - 1)) / n
-    scale = 0.7  # one text size for all tiles: the largest at which every tile fits
-    for cand in (1.0, 0.92, 0.85, 0.78, 0.7):
-        fits = True
+
+    def layout(scale: float):
+        out = []
         for _, big, small in items:
-            nb = _wrap(big, int(50 / cand)).count("\n") + 1
-            ns = _wrap(small, int(80 / cand)).count("\n") + 1
-            if 22 * cand + 17 * cand * nb + 4 + 14.5 * cand * ns + 8 > tile_h:
-                fits = False
-        if fits:
+            big_t, small_t = _wrap(big, int(50 / scale)), _wrap(small, int(66 / scale))
+            off_big = 22 * scale
+            off_small = off_big + 17 * scale * (big_t.count("\n") + 1) + 4
+            need = off_small + 14.0 * scale * (small_t.count("\n") + 1) + 8
+            out.append((big_t, small_t, off_big, off_small, need))
+        return out
+
+    scale = 0.6  # the smallest size tried
+    for cand in (1.0, 0.92, 0.85, 0.78, 0.7, 0.65, 0.6):
+        if sum(r[4] for r in layout(cand)) + gap * (len(items) - 1) <= total_pt:
             scale = cand
             break
-    for i, (head, big, small) in enumerate(items):
-        top = total_pt - i * (tile_h + gap)
-        big_t, small_t = _wrap(big, int(50 / scale)), _wrap(small, int(80 / scale))
-        nb = big_t.count("\n") + 1
-        off_big = 22 * scale
-        off_small = off_big + 17 * scale * nb + 4
+    rows = layout(scale)
+    spare = max(0.0, total_pt - gap * (len(items) - 1) - sum(r[4] for r in rows)) / len(items)
+    top = total_pt
+    for (head, _, _), (big_t, small_t, off_big, off_small, need) in zip(items, rows, strict=True):
+        tile_h = need + spare
 
         def frac(pt: float, top=top) -> float:
             return (top - pt) / total_pt
@@ -152,6 +155,7 @@ def _tiles(ax, items: list[tuple[str, str, str]], title: str | None = None) -> N
         ax.text(0.04, frac(off_big), big_t, fontsize=13 * scale, color=INK, fontweight="bold",
                 linespacing=1.15, **kw)  # fmt: skip
         ax.text(0.04, frac(off_small), small_t, fontsize=10.5 * scale, color=INK_2, linespacing=1.3, **kw)
+        top -= tile_h + gap
 
 
 def _compare(ax, items: list[tuple], fmt) -> None:
@@ -327,6 +331,7 @@ def a2_overview(d: dict):
         "A constitutional amendment: cities could pass special taxes (sales, parcel, hotel) with 55% of "
         "voters. Dollars are in 2026 prices.",
         d["source"],
+        height=12.0,
     )
     ax = fig.add_subplot(gs[0, 0])
     _panel(
@@ -443,7 +448,7 @@ def a4_overview(d: dict):
         "extra from their shares of it. Schools and the state pay nothing. Dollars are in 2026 prices.",
         d["source"],
         rows=3,
-        height=15.0,
+        height=16.5,
     )
     ax = fig.add_subplot(gs[0, 0])
     _panel(ax, "Compared with doing nothing: city property tax", d["compare_tax_note"])

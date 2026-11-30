@@ -10,7 +10,7 @@
 #
 # The allocation is year 10 of A4 (median of the simulation), in 2026 dollars.
 #
-#   python analysis/06_cost_splits.py      (after analysis/02 and 03, which fit the housing model)
+#   python analysis/06_cost_splits.py      (after analysis/03, which saves the simulated housing paths)
 
 # %%
 import sys
@@ -22,22 +22,21 @@ matplotlib.use("Agg")
 
 from prop13_forecast import config
 from prop13_forecast.modeling import cost_splits as cs
-from prop13_forecast.modeling import impact, prices, status_quo_units
+from prop13_forecast.modeling import impact, prices, worlds
 from prop13_forecast.reporting.charts import BASELINE, lines_chart, usd
 from prop13_forecast.reporting.export import chart_key, export_figures, write_csv
 
 A = impact.load_assumptions(config.IMPACT_ASSUMPTIONS)
-units_model = config.MODELS_DIR / "completed_units_model.json"
-if not units_model.exists():
-    print("no housing model; run analysis/02_variable_selection.py first")
+if not config.STATUS_QUO_PATHS.exists():
+    print("no status-quo draws; run analysis/03_scenarios.py first")
     sys.exit(1)
 years = np.arange(1, config.IMPACT_YEARS + 1)
-units_file = config.STATUS_QUO_DIR / "dof_net_new_housing_units.csv"
-a4_units = status_quo_units.paths(units_file, units_model, len(years), config.IMPACT_SIMS,
-                                  np.random.default_rng(config.IMPACT_SEED))  # fmt: skip
-res = impact.simulate(A, years, config.IMPACT_SIMS, np.random.default_rng(config.IMPACT_SEED),
-                      allocation_years=config.ALLOCATION_YEARS,
-                      a4_units=a4_units)  # fmt: skip
+draws = worlds.load_paths(
+    config.STATUS_QUO_PATHS
+)  # the same draws as step 04: A4's homes are the Part 1 forecast
+a4_units = draws["completed_units"][:, : len(years)]
+res = impact.simulate(A, years, a4_units.shape[0], np.random.default_rng(config.IMPACT_SEED),
+                      allocation_years=config.ALLOCATION_YEARS, a4_units=a4_units)  # fmt: skip
 allocation = float(np.median(res.series["A4_local_revenue"][:, -1]))
 
 # %%

@@ -356,7 +356,7 @@ def simulate(
     """Simulate A2 and A4 for `n` draws.
 
     a4_units: (n, len(years)) net new housing units per year, the Part 1 status-quo forecast
-    (`modeling/status_quo_units.paths`)."""
+    (the shared draws saved by analysis/03, `modeling/worlds`)."""
     d = {k: a.draw(n, rng) for k, a in A.items()}
     res = Result(years=years)
     zero = np.zeros(n)

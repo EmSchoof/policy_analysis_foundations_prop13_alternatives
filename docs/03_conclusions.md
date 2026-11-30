@@ -11,6 +11,33 @@
 > single run. Regenerate with `pnpm nx run prop13-forecast:report`
 > (from `prop13_model/`).
 
+## At a glance (in plain words)
+
+Cities are short of money and Prop 13 limits how they can raise it. This page compares three ways to raise more local revenue with doing nothing. Each alternative has a one-page chart: what it is, what it could add, who gains, who pays and who must approve it. The numbers below are the model's results from the last run, in 2026 dollars; the written recommendation is the group's.
+
+| | What it is | What it could add (middle estimate, year 10) | Cost to the state | Who must approve it |
+|---|---|---|---|---|
+| **Doing nothing** | Cities keep closing gaps with cuts | Nothing: city taxes stay flat after inflation (about $47B a year) | n/a | n/a |
+| **A2** | 55% instead of two-thirds for a city special tax | About $110M a year (a floor; about 0.2% of city taxes) | $0 | Two-thirds of each house, then voters |
+| **A3** (what-if) | Reassess company-owned property when it changes hands | From tens of millions to about $12B a year, depending on the estimate | Savings under Prop 98 Tests 2 and 3 | Two-thirds of each house, plus the Governor |
+| **A4** | Cities get an extra share of the property tax from each new home | About $0.9B a year more for cities (about +5% of city property tax); more if it adds homes | $0 (counties and special districts give up part of the new tax) | A majority of each house, plus the Governor |
+
+**How to read the charts.** Bars and lines show the middle estimate; shaded bands and lines through bars show the likely range. "Doing nothing" and each alternative come from the same simulated futures, so the difference is what the alternative adds. A3 is a what-if at published estimates, not a prediction. A4's housing what-if has two cases, none or up to double the homes, because no California study measures it.
+
+**Words used on the charts**
+
+| Term | In plain words |
+|---|---|
+| **Prop 13** | The 1978 measure that caps property tax at 1% of the price a property was bought for, and limits yearly increases to 2% |
+| **Assessed value** | The value the county taxes. Under Prop 13 it can be far below today's market value for a property held a long time |
+| **Reassessment** | Resetting assessed value to today's market value, which raises the tax |
+| **Special tax** | A tax a city puts on the ballot for a stated purpose (a sales, parcel or hotel tax). Today it needs two-thirds of voters |
+| **Prop 98** | The rule that sets a minimum for school funding. It decides whether new school tax revenue lets the state spend less on schools |
+| **Middle estimate and likely range** | The model runs thousands of possible futures. The *middle estimate* is the middle result; the *likely range* covers 8 in 10 of them |
+| **What-if** | A result shown at figures published for similar policies, because the data needed to forecast it is not public. It is not a prediction |
+
+The sections below give the detail behind each chart.
+
 ## 1. If nothing changes (status quo, A1)
 
 ![If nothing changes](../outputs/charts/a1_status_quo/status_quo_overview.png)
