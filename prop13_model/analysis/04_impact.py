@@ -110,7 +110,8 @@ pages.append(("impact_break_even", pathway_chart(
     source="1% rate: Cal. Const. art. XIII A, § 1. Deficit: LAO (2026). "
     "SB 259 (2016, failed): Senate Appropriations (2016). "
     "Targets waiting on an unsourced input are listed, never computed.",
-    height=1.8 + 0.75 * len(rows))))  # fmt: skip
+    height=1.8 + 0.75 * len(rows), xs=(0.0, 0.19, 0.55, 0.68, 0.82),
+    widths=(24, 46, 14, 16, 26))))  # fmt: skip
 
 # %% [markdown]
 # ## 4. Part 3: what-if (A3 only; not a prediction)

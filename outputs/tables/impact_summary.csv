@@ -1,9 +1,5 @@
-prop98,metric,series,summary,p10,p50,p90
-Test 1,"A2 new local revenue, final year ($/yr)",A2_local_revenue,last,35121148.662996076,109699774.3528425,250172913.2416852
-Test 1,"A4 city revenue, final year ($/yr)",A4_local_revenue,last,773663297.0762808,912631200.4606047,1104427409.7752664
-Test 1,"A4 new-home revenue counties give up, final year ($/yr)",A4_counties_forgo,last,318036515.7077423,375163263.1631057,454006602.8522232
-Test 1,"A4 new-home revenue special districts give up, final year ($/yr)",A4_other_districts_forgo,last,455626781.36853856,537467937.2974991,650420806.9230433
-Test 2 or 3,"A2 new local revenue, final year ($/yr)",A2_local_revenue,last,35121148.662996076,109699774.3528425,250172913.2416852
-Test 2 or 3,"A4 city revenue, final year ($/yr)",A4_local_revenue,last,773663297.0762808,912631200.4606047,1104427409.7752664
-Test 2 or 3,"A4 new-home revenue counties give up, final year ($/yr)",A4_counties_forgo,last,318036515.7077423,375163263.1631057,454006602.8522232
-Test 2 or 3,"A4 new-home revenue special districts give up, final year ($/yr)",A4_other_districts_forgo,last,455626781.36853856,537467937.2974991,650420806.9230433
+metric,series,summary,p10,p50,p90
+"A2 new local revenue, final year ($/yr)",A2_local_revenue,last,35121148.662996076,109699774.3528425,250172913.2416852
+"A4 city revenue, final year ($/yr)",A4_local_revenue,last,773663297.0762808,912631200.4606047,1104427409.7752664
+"A4 new-home revenue counties give up, final year ($/yr)",A4_counties_forgo,last,318036515.7077423,375163263.1631057,454006602.8522232
+"A4 new-home revenue special districts give up, final year ($/yr)",A4_other_districts_forgo,last,455626781.36853856,537467937.2974991,650420806.9230433

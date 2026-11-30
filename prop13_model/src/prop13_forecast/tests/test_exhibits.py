@@ -82,7 +82,7 @@ def test_cam_table_has_every_alternative_and_marks_unmeasured_cells():
     assert all(r["equity"].startswith(ex.NOT_MEASURED) for r in rows)
     assert "$10.0B of added taxable value = $100M a year (1% rate)" in by["A3"]["effectiveness"]
     assert "$10.0B of new homes a year = $100M a year to cities" in by["A4"]["effectiveness"]
-    assert by["A2"]["cost"] == "No state cost in both Prop 98 cases"
-    assert by["A4"]["cost"] == "No state cost in both Prop 98 cases"
+    assert by["A2"]["cost"] == "No state cost"
+    assert by["A4"]["cost"] == "No state cost"
     assert by["A2"]["feasibility"].startswith(config.APPROVAL_PATHS["A2"][0])
     assert set(impact.ALTS) <= set(by)

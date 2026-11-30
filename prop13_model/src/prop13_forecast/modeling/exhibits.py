@@ -106,7 +106,7 @@ def _cost_cell(rows: list[dict]) -> str:
     if len({(r["effect"], r["state_cost_per_dollar"]) for r in rows}) == 1:
         first = rows[0]
         text = per_dollar_text(first) if first["state_cost_per_dollar"] else first["effect"].capitalize()
-        return f"{text} in both Prop 98 cases"
+        return text  # the same under both Prop 98 cases, so the cell does not mention them
     return "; ".join(f"{r['prop98_case']}: {per_dollar_text(r)}" for r in rows)
 
 

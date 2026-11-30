@@ -77,14 +77,15 @@ fig = lines_chart(
     x,
     {
         "State (% of deficit)": (np.array([r["state_pct_of_deficit"] for r in sweep]), "#2a78d6"),
-        "Counties, districts (% of own revenue)": (
+        "Counties, districts": (
             np.array([r["counties_pct_of_revenue"] for r in sweep]),
             BASELINE,
         ),
     },  # fmt: skip
     title="A4: who bears the cost depends on the split",
     subtitle=f"Year-10 allocation of {usd(allocation)} a year. Across: the state's share of the cost. "
-    "Up: what each payer bears against its own base. The lines cross where the burdens are equal. "
+    "Up: the state's burden as a share of the deficit; counties' and districts' as a share of their own "
+    "revenue. The lines cross where the burdens are equal. "
     "Burdens only; this does not score political feasibility.",
     source="State: LAO (2026) deficit. Counties and districts: BOE Publication 306 (FY 2024-25) property tax "
     "revenue, in 2026 dollars.",
