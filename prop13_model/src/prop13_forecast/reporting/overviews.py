@@ -19,7 +19,10 @@ from prop13_forecast.reporting.charts import GRID, INK, INK_2, SURFACE
 
 BLUE, AMBER, GRAY, GREEN, ORANGE, PURPLE = "#2a78d6", "#eda100", "#8a8985", "#1fa97a", "#ee6a35", "#7a5bd1"
 SOURCE_COLORS = {"property": BLUE, "sales": AMBER, "other": GRAY}
-ALT = PURPLE  # "with the alternative", on every page; the other colors keep their status-quo meaning
+# One color per alternative, the same on every page and in the shared revenue chart. The other colors keep
+# their status-quo meaning (property tax blue, sales tax amber, other taxes gray, new homes green).
+ALT_COLORS = {"A2": PURPLE, "A3": ORANGE, "A4": "#c0398b"}
+ALT = PURPLE
 FIG_SIZE = (15, 10)
 
 
@@ -71,7 +74,7 @@ def _page(
         linespacing=1.35,
     )  # fmt: skip
     fig.text(0.04, 0.2 / height, _wrap(source, 175), fontsize=8, color=INK_2, ha="left", va="bottom")
-    top_in, bottom_in, gap_in = 2.45, 0.95, 1.25  # gap between panel rows holds the next panel's title
+    top_in, bottom_in, gap_in = 2.6, 0.95, 1.25  # gap between panel rows holds the next panel's title
     axes_h = (height - top_in - bottom_in - (rows - 1) * gap_in) / rows
     gs = GridSpec(
         rows, cols, figure=fig, left=0.06, right=0.97, top=1 - top_in / height, bottom=bottom_in / height,
@@ -107,7 +110,9 @@ def _panel(ax, title: str, note: str | None = None) -> None:
     ax.set_facecolor(SURFACE)
 
 
-def _tiles(ax, items: list[tuple[str, str, str]], title: str | None = None) -> None:
+def _tiles(
+    ax, items: list[tuple[str, str, str]], title: str | None = None, colors=None, highlight=None
+) -> None:
     """Stacked 'scorecard' boxes: (heading, big text, small text), each with a colored edge. One text size for
     all tiles (the largest at which they fit); each box is as tall as its own text needs, and any spare
     height is shared out equally."""
@@ -135,18 +140,22 @@ def _tiles(ax, items: list[tuple[str, str, str]], title: str | None = None) -> N
     rows = layout(scale)
     spare = max(0.0, total_pt - gap * (len(items) - 1) - sum(r[4] for r in rows)) / len(items)
     top = total_pt
-    for (head, _, _), (big_t, small_t, off_big, off_small, need) in zip(items, rows, strict=True):
+    for i, ((head, _, _), (big_t, small_t, off_big, off_small, need)) in enumerate(
+        zip(items, rows, strict=True)
+    ):
         tile_h = need + spare
+        edge = colors[i] if colors else BLUE
 
         def frac(pt: float, top=top) -> float:
             return (top - pt) / total_pt
 
         ax.add_patch(FancyBboxPatch(
             (0, frac(tile_h)), 1, tile_h / total_pt, boxstyle="round,pad=0,rounding_size=0.02",
-            fc="white", ec=GRID, lw=1.2, transform=ax.transAxes,
+            fc="white", ec=(edge if i == highlight else GRID), lw=(2.4 if i == highlight else 1.2),
+            transform=ax.transAxes,
         ))  # fmt: skip
         ax.add_patch(FancyBboxPatch(
-            (0, frac(tile_h)), 0.012, tile_h / total_pt, boxstyle="square,pad=0", fc=BLUE, ec="none",
+            (0, frac(tile_h)), 0.012, tile_h / total_pt, boxstyle="square,pad=0", fc=edge, ec="none",
             transform=ax.transAxes,
         ))  # fmt: skip
         kw = dict(va="top", transform=ax.transAxes)
@@ -210,6 +219,66 @@ def _end_label(ax, x, y, text, color=INK, dy=0, ha="left") -> None:
         ha=ha,
         fontweight="bold",
     )
+
+
+def _revenue_chart(ax, rev: dict, highlight: str | None) -> None:
+    """THE chart of the project: the extra revenue each alternative gives cities, compared with doing nothing.
+    Identical on every page; the page's own alternative is drawn stronger.
+
+    rev: fyears, a2 (p10, p50, p90 in dollars), a3 (low, high; fixed what-if amounts), a4_low and a4_high
+    ((p10, p50, p90)), gap (dollars, label). Doing nothing is the zero line."""
+    fy = np.asarray(rev["fyears"])
+    m = 1e6
+
+    def strength(key: str) -> float:
+        return 1.0 if highlight in (None, key) else 0.4
+
+    ax.hlines(0, fy[0], fy[-1], color=INK_2, lw=1.8, zorder=2)
+    c2, c3, c4 = ALT_COLORS["A2"], ALT_COLORS["A3"], ALT_COLORS["A4"]
+    s2, s3, s4 = strength("A2"), strength("A3"), strength("A4")
+    p10, p50, p90 = (np.asarray(v) / m for v in rev["a2"])
+    ax.fill_between(fy, p10, p90, color=c2, alpha=0.16 * s2, lw=0)
+    ax.plot(fy, p50, color=c2, lw=2.6, alpha=s2)
+    lo, hi = rev["a3"][0] / m, rev["a3"][1] / m
+    ax.fill_between(fy, lo, hi, color=c3, alpha=0.2 * s3, lw=0)
+    for v in (lo, hi):
+        ax.plot(fy, np.full(len(fy), v), color=c3, lw=2.2, alpha=s3)
+    for key, light in (("a4_high", True), ("a4_low", False)):
+        q10, q50, q90 = (np.asarray(v) / m for v in rev[key])
+        ax.fill_between(fy, q10, q90, color=c4, alpha=(0.07 if light else 0.14) * s4, lw=0)
+        ax.plot(fy, q50, color=c4, lw=2.6, alpha=s4 * (0.6 if light else 1.0))
+    gap, gap_label = rev["gap"]
+    ax.hlines(gap / m, fy[0], fy[-1], color=INK_2, lw=1.2, ls=(0, (2, 3)))
+    top = max(gap / m, hi, np.max(np.asarray(rev["a4_high"][2])) / m)
+    ax.set_ylim(-0.04 * top, top * 1.18)
+    ax.set_xlim(fy[0], fy[-1] + 6.0)
+    ax.yaxis.set_major_formatter(lambda v, _: f"\\${v / 1000:.1f}B" if v >= 1000 else f"\\${v:,.0f}M")
+    ax.xaxis.set_major_formatter(lambda v, _: _year(v))
+    items = [
+        (0.0, "Doing nothing  \\$0", INK_2),
+        (gap / m, gap_label, INK_2),
+        (np.asarray(rev["a2"][1])[-1] / m, f"A2  {short_dollars(rev['a2'][1][-1])}", c2),
+        ((lo + hi) / 2, f"A3 what-if  {short_dollars(lo * m)} to {short_dollars(hi * m)}", c3),
+        (np.asarray(rev["a4_low"][1])[-1] / m, f"A4 low  {short_dollars(rev['a4_low'][1][-1])}", c4),
+        (np.asarray(rev["a4_high"][1])[-1] / m, f"A4 high  {short_dollars(rev['a4_high'][1][-1])}", c4),
+    ]
+    _spread_labels(ax, fy[-1], items)
+
+
+def _shared_top(fig, gs, rev: dict, summary: list[dict], highlight: str | None) -> None:
+    """The first row of every page: the shared revenue chart, and how the options compare in year 10."""
+    ax = fig.add_subplot(gs[0, 0])
+    _panel(
+        ax,
+        "Extra revenue for cities, compared with doing nothing",
+        "Line = middle estimate, band = likely range. A3 is a what-if.",
+    )
+    _revenue_chart(ax, rev, highlight)
+    ax = fig.add_subplot(gs[0, 1])
+    keys = [r["key"] for r in summary]
+    _tiles(ax, [(r["heading"], r["big"], r["small"]) for r in summary],
+           title="Does it raise local revenue? (year 10)", colors=[r["color"] for r in summary],
+           highlight=keys.index(highlight) if highlight in keys else None)  # fmt: skip
 
 
 def _year(v: float) -> str:
@@ -296,8 +365,11 @@ def status_quo_overview(d: dict):
         "are in 2026 prices. The model replays the next ten years 20,000 times with realistic good and bad "
         "years. Each line is the middle result; each shaded area holds 8 in 10 of the replays.",
         d["source"],
+        rows=3,
+        height=16.0,
     )
-    ax = fig.add_subplot(gs[0, 0])
+    _shared_top(fig, gs, d["revenue"], d["summary"], None)
+    ax = fig.add_subplot(gs[1, 0])
     _panel(
         ax,
         "How much do cities collect each year?",
@@ -341,7 +413,7 @@ def status_quo_overview(d: dict):
             (0.03, 0.02 + 0.075 * i),
         )
 
-    ax = fig.add_subplot(gs[0, 1])
+    ax = fig.add_subplot(gs[1, 1])
     _panel(
         ax,
         "How much does each source bounce around?",
@@ -367,7 +439,7 @@ def status_quo_overview(d: dict):
     ax.spines["bottom"].set_visible(False)
     ax.spines["left"].set_visible(False)
 
-    ax = fig.add_subplot(gs[1, 0])
+    ax = fig.add_subplot(gs[2, 0])
     h = d["housing"]
     _panel(
         ax,
@@ -393,34 +465,55 @@ def status_quo_overview(d: dict):
     _end_label(ax, h["forecast_years"][-1], p50[-1], f"{p50[-1]:,.0f}K a year\nby {h['forecast_years'][-1]}",
                color=GREEN)  # fmt: skip
 
-    ax = fig.add_subplot(gs[1, 1])
+    ax = fig.add_subplot(gs[2, 1])
     _tiles(ax, list(d["facts"]), title="Why it matters")
     return fig
 
 
 # ---------------------------------------------------------------------------
-# A2
+# The three alternatives share one layout: the shared revenue chart and summary first, then the same
+# panels in the same order with the same titles, then the scorecard (the same five headings on every page).
 # ---------------------------------------------------------------------------
-def a2_overview(d: dict):
-    """A2 (55% threshold) on one page, in the same chart types and colors as the status-quo page.
+ADDS_NOTE = "Extra revenue for cities per year, building up over the 10 years."
+COMPARE_NOTE = "Same simulated futures. Line = middle estimate; band = likely range."
 
-    d: measures [{label, amount, tax_type}], fyears, revenue (p10,p50,p90 in dollars), base and with_a2
-    ((p10,p50,p90) of all city taxes, in dollars, from the same simulated futures), tiles, source.
+
+def a2_overview(d: dict):
+    """A2 (55% threshold).
+
+    d: source, revenue and summary (shared top row), fyears, measures [{label, amount, tax_type}], adds
+    (p10, p50, p90 of A2's new revenue), base and with_a2 ((p10, p50, p90) of all city taxes), tiles.
     """
+    alt = ALT_COLORS["A2"]
     fig, gs = _page(
         "A2: Lower the vote needed for a city tax from two-thirds to 55%",
         "A constitutional amendment: cities could pass special taxes (sales, parcel, hotel) with 55% of "
         "voters. Dollars are in 2026 prices. Assumes it starts in the first forecast year (FY"
         f"{int(d['fyears'][0])}).",
         d["source"],
-        height=12.0,
+        rows=3,
+        height=20.0,
     )
-    ax = fig.add_subplot(gs[0, 0])
-    _panel(ax, "What failed city taxes with 55-67% yes would have raised",
-           "One bar per measure since 2018 with a city-reported yearly amount (15 of 30).")  # fmt: skip
+    _shared_top(fig, gs, d["revenue"], d["summary"], "A2")
+    fy = np.asarray(d["fyears"])
+
+    ax = fig.add_subplot(gs[1, 0])
+    _panel(ax, "How much does it add each year?", ADDS_NOTE)
+    p10, p50, p90 = (np.asarray(v) / 1e6 for v in d["adds"])
+    _band(ax, fy, p10, p50, p90, alt)
+    ax.yaxis.set_major_formatter(lambda v, _: f"${v:,.0f}M")
+    ax.xaxis.set_major_formatter(lambda v, _: _year(v))
+    ax.set_ylim(0, None)
+    _corner_label(ax, f"Year 10: {dollars(p50[-1] * 1e6)} a year\n(likely {dollars(p10[-1] * 1e6)} to "
+                  f"{dollars(p90[-1] * 1e6)})", alt)  # fmt: skip
+    _fit_line(ax, fy, p50, INK_2, "middle estimate", _slope_m, (0.03, 0.74))
+
+    ax = fig.add_subplot(gs[1, 1])
+    _panel(ax, "What the failed measures would have raised",
+           "City special taxes since 2018 with 55-67% yes and a city-reported amount.")  # fmt: skip
     ms = sorted(d["measures"], key=lambda m: m["amount"])
     y = np.arange(len(ms))
-    ax.barh(y, [m["amount"] / 1e6 for m in ms], color=ALT, height=0.72)
+    ax.barh(y, [m["amount"] / 1e6 for m in ms], color=alt, height=0.72)
     for yi, m in zip(y, ms, strict=True):
         ax.text(m["amount"] / 1e6 + 0.3, yi, f"{m['label']} · {m['tax_type']}", va="center", fontsize=9,
                 color=INK)  # fmt: skip
@@ -429,91 +522,75 @@ def a2_overview(d: dict):
     ax.set_xlim(0, max(m["amount"] for m in ms) / 1e6 * 1.9)
     ax.spines["left"].set_visible(False)
 
-    ax = fig.add_subplot(gs[0, 1])
-    _panel(ax, "If measures like these keep passing, how much builds up?",
-           "New revenue per year, as each year's measures keep collecting.")  # fmt: skip
-    p10, p50, p90 = (np.asarray(v) / 1e6 for v in d["revenue"])
-    fy = np.asarray(d["fyears"])
-    _band(ax, fy, p10, p50, p90, ALT)
-    ax.yaxis.set_major_formatter(lambda v, _: f"${v:,.0f}M")
-    ax.xaxis.set_major_formatter(lambda v, _: _year(v))
-    ax.set_ylim(0, None)
-    _corner_label(ax, f"Year 10: {dollars(p50[-1] * 1e6)} a year\n(likely {dollars(p10[-1] * 1e6)} to "
-                  f"{dollars(p90[-1] * 1e6)})", ALT)  # fmt: skip
-    _fit_line(ax, fy, p50, INK_2, "middle estimate", _slope_m, (0.03, 0.74))
-
-    ax = fig.add_subplot(gs[1, 0])
-    _panel(ax, "All city taxes: doing nothing and with A2",
-           "Both lines come from the same simulated futures, so the gap is what A2 adds.")  # fmt: skip
+    ax = fig.add_subplot(gs[2, 0])
+    _panel(ax, "Compared with doing nothing: all city taxes", COMPARE_NOTE)
     base = tuple(np.asarray(v) / 1e9 for v in d["base"])
-    alt = tuple(np.asarray(v) / 1e9 for v in d["with_a2"])
-    _compare_lines(ax, fy, base, "Doing nothing", INK, [("With A2", alt, ALT, True)], "B")
+    with_ = tuple(np.asarray(v) / 1e9 for v in d["with_a2"])
+    _compare_lines(ax, fy, base, "Doing nothing", INK, [("With A2", with_, alt, True)], "B")
 
-    ax = fig.add_subplot(gs[1, 1])
-    _tiles(ax, d["tiles"], title="The scorecard")
+    ax = fig.add_subplot(gs[2, 1])
+    _tiles(ax, d["tiles"], title="The scorecard", colors=[alt] * len(d["tiles"]))
     return fig
 
 
-# ---------------------------------------------------------------------------
-# A3
-# ---------------------------------------------------------------------------
 def a3_overview(d: dict):
-    """A3 (proportional reassessment, a what-if) on one page, in the status-quo page's chart types and colors.
+    """A3 (proportional reassessment, a what-if).
 
-    d: scenarios [{label, total, schools, counties, cities, other, state_savings}], shares_note, fyears,
-    base (p10,p50,p90 of city property tax, in dollars), low and high ((p10,p50,p90) with A3 at the
-    Legislative Analyst's low and high Prop 15 estimates), tiles, source.
+    d: source, revenue and summary (shared top row), fyears, scenarios [{label, total, state_savings}],
+    shares_note, base / low / high ((p10, p50, p90) of city property tax without A3 and with the LAO's low
+    and high Prop 15 estimates, dollars), tiles.
     """
+    alt = ALT_COLORS["A3"]
     fig, gs = _page(
         "A3: Reassess company-owned property when its ownership changes",
         "When part of a company changes hands, the same part of its property is reassessed at today's value. "
         "This is a what-if, not a prediction: how much it raises depends on data that is not public, so it "
         "is shown at estimates published for similar policies (2026 dollars).",
         d["source"],
-        height=12.0,
+        rows=3,
+        height=20.0,
     )
-    ax = fig.add_subplot(gs[0, 0])
-    _panel(ax, "How much new property tax would each estimate raise?", d["shares_note"])
+    _shared_top(fig, gs, d["revenue"], d["summary"], "A3")
+    fy = np.asarray(d["fyears"])
+
+    ax = fig.add_subplot(gs[1, 0])
+    _panel(ax, "How much would it add each year?", d["shares_note"])
     sc = d["scenarios"]
     biggest = max(sv["total"] for sv in sc)
     rows = []
     for sv in sc:
-        tiny = " (too small to see)" if sv["total"] < 0.03 * biggest else ""
-        rows.append((sv["label"], sv["total"] / 1e9, " a year" + tiny))
-    _hbars(ax, rows, lambda v: dollars(v * 1e9))
+        tiny = "; too small to see" if sv["total"] < 0.03 * biggest else ""
+        rows.append((sv["label"], sv["total"] / 1e9, f" a year (all local governments{tiny})"))
+    _hbars(ax, rows, lambda v: dollars(v * 1e9), color=alt)
 
-    ax = fig.add_subplot(gs[0, 1])
-    _panel(ax, "City property tax: doing nothing and with A3",
-           "A what-if: cities' share of the Legislative Analyst's low and high estimates is added. "
-           "The two BOE estimates are too small to show.")  # fmt: skip
-    fy = np.asarray(d["fyears"])
+    ax = fig.add_subplot(gs[1, 1])
+    _panel(ax, "Compared with doing nothing: city property tax",
+           "A what-if: cities' share of the LAO's low and high estimates (BOE's are too small).")  # fmt: skip
     base = tuple(np.asarray(v) / 1e9 for v in d["base"])
     lo = tuple(np.asarray(v) / 1e9 for v in d["low"])
     hi = tuple(np.asarray(v) / 1e9 for v in d["high"])
-    alts = [("High estimate", hi, ALT, True), ("Low estimate", lo, ALT, False)]
+    alts = [("High estimate", hi, alt, True), ("Low estimate", lo, alt, False)]
     _compare_lines(ax, fy, base, "Doing nothing", BLUE, alts, "B")
 
-    ax = fig.add_subplot(gs[1, 0])
+    ax = fig.add_subplot(gs[2, 0])
     _panel(ax, "What the state could save",
            "Schools get 53.5% of the new tax. The saving depends on the Prop 98 test in force.")  # fmt: skip
     rows = [(sv["label"], sv["state_savings"] / 1e9, " a year" if sv["state_savings"] else "") for sv in sc]
-    _hbars(ax, rows, lambda v: dollars(v * 1e9) if v else "\\$0")
+    _hbars(ax, rows, lambda v: dollars(v * 1e9) if v else "\\$0", color=alt)
 
-    ax = fig.add_subplot(gs[1, 1])
-    _tiles(ax, d["tiles"], title="The scorecard")
+    ax = fig.add_subplot(gs[2, 1])
+    _tiles(ax, d["tiles"], title="The scorecard", colors=[alt] * len(d["tiles"]))
     return fig
 
 
-# ---------------------------------------------------------------------------
-# A4
-# ---------------------------------------------------------------------------
 def a4_overview(d: dict):
-    """A4 (housing growth allocation) on one page, in the status-quo page's chart types and colors.
+    """A4 (housing growth allocation).
 
-    d: fyears, allocation (p10,p50,p90, dollars), tax_base / tax_low / tax_high (city property tax, dollars),
-    homes_base / homes_high (net new homes), recipients [{name, ends, extra_or_lost}], cities [(name, share)],
-    tiles, source.
+    d: source, revenue and summary (shared top row), fyears, adds (p10, p50, p90 of the extra for cities,
+    dollars), tax_base / tax_low / tax_high (city property tax), homes_base / homes_high (net new homes),
+    recipients [{name, extra_or_lost}], cities [(name, share)], tiles.
     """
+    alt = ALT_COLORS["A4"]
     fig, gs = _page(
         "A4: Give cities an extra share of the property tax from each new home",
         "For 10 years after a home is built, its city gets an extra 0.1% of the home's assessed value. New "
@@ -521,48 +598,49 @@ def a4_overview(d: dict):
         "extra from their shares of it. Schools and the state pay nothing. Dollars are in 2026 prices. "
         f"Assumes it starts in the first forecast year (FY{int(d['fyears'][0])}).",
         d["source"],
-        rows=3,
-        height=16.5,
+        rows=4,
+        height=24.0,
     )
+    _shared_top(fig, gs, d["revenue"], d["summary"], "A4")
     fy = np.asarray(d["fyears"])
-    ax = fig.add_subplot(gs[0, 0])
-    _panel(ax, "City property tax: doing nothing and with A4",
-           "Low case: no extra homes. High case: extra homes too. Same simulated futures.")  # fmt: skip
-    billions = lambda key: tuple(np.asarray(v) / 1e9 for v in d[key])  # noqa: E731
-    alts = [("High case", billions("tax_high"), ALT, False), ("Low case", billions("tax_low"), ALT, True)]
-    _compare_lines(ax, fy, billions("tax_base"), "Doing nothing", BLUE, alts, "B")
-
-    ax = fig.add_subplot(gs[0, 1])
-    _panel(ax, "New homes a year: doing nothing and with A4",
-           "Low case = no extra homes, same as doing nothing. High case = an upper bound.")  # fmt: skip
-    thousands = lambda key: tuple(np.asarray(v) / 1e3 for v in d[key])  # noqa: E731
-    alts = [("High case", thousands("homes_high"), ALT, True)]
-    _compare_lines(ax, fy, thousands("homes_base"), "Doing nothing", GREEN, alts, "K")
 
     ax = fig.add_subplot(gs[1, 0])
-    _panel(ax, "How much extra do cities get as the homes add up?",
-           "Yearly extra for cities, as each year's new homes join the earlier ones.")  # fmt: skip
-    p10, p50, p90 = (np.asarray(v) / 1e6 for v in d["allocation"])
-    _band(ax, fy, p10, p50, p90, ALT)
+    _panel(ax, "How much does it add each year?", ADDS_NOTE)
+    p10, p50, p90 = (np.asarray(v) / 1e6 for v in d["adds"])
+    _band(ax, fy, p10, p50, p90, alt)
     ax.yaxis.set_major_formatter(lambda v, _: f"${v:,.0f}M")
     ax.xaxis.set_major_formatter(lambda v, _: _year(v))
     ax.set_ylim(0, None)
     _corner_label(ax, f"Year 10: {dollars(p50[-1] * 1e6)} a year\n(likely {dollars(p10[-1] * 1e6)} to "
-                  f"{dollars(p90[-1] * 1e6)})", ALT)  # fmt: skip
+                  f"{dollars(p90[-1] * 1e6)})", alt)  # fmt: skip
     _fit_line(ax, fy, p50, INK_2, "middle estimate", _slope_m, (0.03, 0.74))
 
     ax = fig.add_subplot(gs[1, 1])
-    _panel(ax, "Who gains and who pays? (year 10)",
-           "Change from doing nothing, per year. Counties and districts still end up with more than before "
-           "the homes were built.")  # fmt: skip
+    _panel(ax, "Compared with doing nothing: city property tax",
+           "Low case: no extra homes. High case: extra homes too. " + COMPARE_NOTE)  # fmt: skip
+    billions = lambda key: tuple(np.asarray(v) / 1e9 for v in d[key])  # noqa: E731
+    alts = [("High case", billions("tax_high"), alt, False), ("Low case", billions("tax_low"), alt, True)]
+    _compare_lines(ax, fy, billions("tax_base"), "Doing nothing", BLUE, alts, "B")
+
+    ax = fig.add_subplot(gs[2, 0])
+    _panel(ax, "Compared with doing nothing: new homes a year",
+           "Low case = no extra homes, same as doing nothing. High case = an upper bound.")  # fmt: skip
+    thousands = lambda key: tuple(np.asarray(v) / 1e3 for v in d[key])  # noqa: E731
+    _compare_lines(ax, fy, thousands("homes_base"), "Doing nothing", GREEN,
+                   [("High case", thousands("homes_high"), alt, True)], "K")  # fmt: skip
+
+    ax = fig.add_subplot(gs[2, 1])
+    _panel(ax, "Who gains and who pays?",
+           "Change from doing nothing in year 10, per year. Counties and districts still end up with more "
+           "than before the homes were built.")  # fmt: skip
     order = ["Cities", "Schools", "Counties", "Special districts"]
     by_name = {r["name"]: r for r in d["recipients"]}
-    rows = [(n, by_name[n]["extra_or_lost"] / 1e6, "") for n in order]
+    rows = [(n, by_name[n]["extra_or_lost"] / 1e6) for n in order]
     n = len(rows)
     yy = np.arange(n)[::-1]
-    top = max(abs(v) for _, v, _ in rows) or 1.0
-    for yi, (name, v, _) in zip(yy, rows, strict=True):
-        ax.barh(yi, v, color=ALT if v >= 0 else GRAY, height=0.46)
+    top = max(abs(v) for _, v in rows) or 1.0
+    for yi, (name, v) in zip(yy, rows, strict=True):
+        ax.barh(yi, v, color=alt if v >= 0 else GRAY, height=0.46)
         ax.text(0, yi + 0.3, name, va="bottom", fontsize=10, color=INK_2)
         sign = "no change" if v == 0 else f"{'+' if v > 0 else '−'}\\${abs(v):,.0f}M a year"
         ax.text(v + (top * 0.02 if v >= 0 else -top * 0.02), yi, sign, va="center", fontsize=10.5,
@@ -575,10 +653,10 @@ def a4_overview(d: dict):
     ax.spines["bottom"].set_visible(False)
     ax.spines["left"].set_visible(False)
 
-    ax = fig.add_subplot(gs[2, 0])
-    _panel(ax, "Which cities would benefit most?", "Share of the extra, by each city's new homes (2025).")
+    ax = fig.add_subplot(gs[3, 0])
+    _panel(ax, "Which cities gain most?", "Share of the extra, by each city's new homes (2025).")
     cities = list(reversed(d["cities"]))
-    ax.barh(range(len(cities)), [c[1] * 100 for c in cities], color=ALT, height=0.7)
+    ax.barh(range(len(cities)), [c[1] * 100 for c in cities], color=alt, height=0.7)
     for i, (name, sh) in enumerate(cities):
         ax.text(sh * 100 + 0.3, i, f"{name.title()}  {sh * 100:.1f}%", va="center", fontsize=10, color=INK)
     ax.set_yticks([])
@@ -586,6 +664,6 @@ def a4_overview(d: dict):
     ax.xaxis.set_major_formatter(lambda v, _: f"{v:.0f}%")
     ax.spines["left"].set_visible(False)
 
-    ax = fig.add_subplot(gs[2, 1])
-    _tiles(ax, d["tiles"], title="The scorecard")
+    ax = fig.add_subplot(gs[3, 1])
+    _tiles(ax, d["tiles"], title="The scorecard", colors=[alt] * len(d["tiles"]))
     return fig

@@ -86,7 +86,7 @@ The status quo is the baseline. Every result is what an alternative **adds** to 
 
 <br />
 
-[![If nothing changes](outputs/charts/a1_status_quo/status_quo_overview.png)](docs/03_conclusions.md)
+[![If nothing changes](outputs/charts/a1_status_quo/overview.png)](docs/03_conclusions.md)
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -164,7 +164,7 @@ California's largest cities are projecting budget deficits. Revenue isn't keepin
 - **A4 and housing.** Whether it adds homes is unknown. It is shown as none (low) or up to about double (high, an upper bound).
 - **Equity.** The 10 biggest builders would get 36% of A4's extra. A2 and A3 equity is not measured yet.
 
-**One-page charts**, each against doing nothing: [Status quo](outputs/charts/a1_status_quo/status_quo_overview.png) · [A2](outputs/charts/a2_special_tax_threshold/overview.png) · [A3](outputs/charts/a3_reassessment/overview.png) · [A4](outputs/charts/a4_housing_allocation/overview.png)
+**One-page charts.** Each opens with the same revenue chart, so every alternative is compared with the problem (raising local revenue) the same way. Then page-specific context: [Status quo](outputs/charts/a1_status_quo/overview.png) · [A2](outputs/charts/a2_special_tax_threshold/overview.png) · [A3](outputs/charts/a3_reassessment/overview.png) · [A4](outputs/charts/a4_housing_allocation/overview.png)
 
 **Learn more:** [Conclusions](docs/03_conclusions.md) has every chart, number and a plain-language glossary.
 

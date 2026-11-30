@@ -15,7 +15,12 @@ Each part has one **overview** page written for non-technical readers. It shows:
 - who gains and who pays
 - how it compares with doing nothing
 
-All pages use the same chart types and colors. Purple means "with the alternative".
+Every page opens the same way:
+
+1. **The shared revenue chart:** the extra revenue each alternative gives cities each year, compared with doing nothing. It is identical on all four pages (the page's own alternative is drawn stronger), with the size of the problem for scale.
+2. **How the options compare in year 10:** one summary card each for doing nothing, A2, A3 and A4.
+
+The page-specific charts come second, with the same titles and order on every alternative's page. Each alternative has its own color on every page.
 
 Built by `analysis/07_overviews.py`:
 
@@ -31,19 +36,19 @@ It is also part of `report`.
 
 **`a1_status_quo/`**
 
-- `status_quo_overview.png`: city taxes and their forecast, how much each source swings, new homes, why it matters
+- `overview.png`: the shared revenue chart, then city taxes and their forecast, how much each source swings, new homes, why it matters
 
 **`a2_special_tax_threshold/`**
 
-- `overview.png`: the failed measures, the 10-year build-up, A2 against doing nothing, the scorecard
+- `overview.png`: after the shared top row: how much it adds each year, the failed measures, A2 against doing nothing, the scorecard
 
 **`a3_reassessment/`**
 
-- `overview.png`: the four documented estimates, A3 against doing nothing, state savings
+- `overview.png`: after the shared top row: the four documented estimates, A3 against doing nothing, state savings
 
 **`a4_housing_allocation/`**
 
-- `overview.png`: A4 against doing nothing (tax and new homes, low and high case), who gains and pays, which cities gain
+- `overview.png`: after the shared top row: how much it adds each year, A4 against doing nothing (tax and new homes, low and high case), who gains and pays, which cities gain, the scorecard
 - `cost_splits.png`: side analysis of who could bear the cost
 
 **`all_alternatives/`**

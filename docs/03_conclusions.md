@@ -22,7 +22,7 @@ Cities are short of money and Prop 13 limits how they can raise it. This page co
 | **A3** (what-if) | Reassess company-owned property when it changes hands | From tens of millions to about $12B a year, depending on the estimate | Savings under Prop 98 Tests 2 and 3 | Two-thirds of each house, plus the Governor |
 | **A4** | Cities get an extra share of the property tax from each new home | About $0.9B a year more for cities (about +5% of city property tax); more if it adds homes | $0 (counties and special districts give up part of the new tax) | A majority of each house, plus the Governor |
 
-**How to read the charts.** Bars and lines show the middle estimate; shaded bands and lines through bars show the likely range. "Doing nothing" and each alternative come from the same simulated futures, so the difference is what the alternative adds. A3 is a what-if at published estimates, not a prediction. A4's housing what-if has two cases, none or up to double the homes, because no California study measures it.
+**How to read the charts.** Every page opens with the same two things: one revenue chart showing the extra revenue each alternative gives cities each year compared with doing nothing (with Los Angeles's gap of nearly $1B for scale), and a card for each option in year 10. That is how all three alternatives are compared with the problem: raising local revenue. The charts after that are page-specific context. Lines show the middle estimate and shaded bands show the likely range. "Doing nothing" and each alternative come from the same simulated futures, so the difference is what the alternative adds. A3 is a what-if at published estimates, not a prediction. A4's housing what-if has two cases, none or up to double the homes, because no California study measures it.
 
 **Words used on the charts**
 
@@ -41,7 +41,7 @@ The sections below give the detail behind each chart.
 
 ## 1. If nothing changes (status quo, A1)
 
-![If nothing changes](../outputs/charts/a1_status_quo/status_quo_overview.png)
+![If nothing changes](../outputs/charts/a1_status_quo/overview.png)
 
 | Target | Selected model | Out-of-sample result |
 |---|---|---|
