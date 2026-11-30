@@ -13,6 +13,7 @@ import textwrap
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.gridspec import GridSpec
+from matplotlib.lines import Line2D
 from matplotlib.patches import FancyBboxPatch
 
 from prop13_forecast.reporting.charts import GRID, INK, INK_2, SURFACE
@@ -249,20 +250,42 @@ def _revenue_chart(ax, rev: dict, highlight: str | None) -> None:
         ax.plot(fy, q50, color=c4, lw=2.6, alpha=s4 * (0.6 if light else 1.0))
     gap, gap_label = rev["gap"]
     ax.hlines(gap / m, fy[0], fy[-1], color=INK_2, lw=1.2, ls=(0, (2, 3)))
+    fits = []  # the least-squares line through each line's middle estimate
+    for name, color, y in (
+        ("A2", c2, p50),
+        ("A4 low", c4, np.asarray(rev["a4_low"][1]) / m),
+        ("A4 high", c4, np.asarray(rev["a4_high"][1]) / m),
+    ):
+        b, a, r2 = linear_fit(fy, y)
+        ax.plot(fy, a + b * fy, color=INK, lw=1.3, ls=(0, (5, 3)), zorder=4)
+        fits.append((name, color, b, r2))
     top = max(gap / m, hi, np.max(np.asarray(rev["a4_high"][2])) / m)
-    ax.set_ylim(-0.04 * top, top * 1.18)
+    ax.set_ylim(-0.04 * top, top * 1.6)
     ax.set_xlim(fy[0], fy[-1] + 6.0)
+    _trim_x(ax, fy[0], fy[-1], 2)
     ax.yaxis.set_major_formatter(lambda v, _: f"\\${v / 1000:.1f}B" if v >= 1000 else f"\\${v:,.0f}M")
     ax.xaxis.set_major_formatter(lambda v, _: _year(v))
     items = [
         (0.0, "Doing nothing  \\$0", INK_2),
-        (gap / m, gap_label, INK_2),
         (np.asarray(rev["a2"][1])[-1] / m, f"A2  {short_dollars(rev['a2'][1][-1])}", c2),
         ((lo + hi) / 2, f"A3 what-if  {short_dollars(lo * m)} to {short_dollars(hi * m)}", c3),
         (np.asarray(rev["a4_low"][1])[-1] / m, f"A4 low  {short_dollars(rev['a4_low'][1][-1])}", c4),
         (np.asarray(rev["a4_high"][1])[-1] / m, f"A4 high  {short_dollars(rev['a4_high'][1][-1])}", c4),
     ]
     _spread_labels(ax, fy[-1], items)
+    handles = [
+        Line2D([0], [0], color=INK_2, lw=1.2, ls=(0, (2, 3)), label=f"{gap_label} (one city)"),
+    ]
+    for name, color, b, r2 in fits:
+        handles.append(
+            Line2D([0], [0], color=color, lw=2.6, label=f"{name}: {_slope_m(b)} a year, R² = {r2:.2f}")
+        )
+    handles.append(Line2D([0], [0], color=c3, lw=2.2, label="A3 what-if: fixed estimates, so no trend"))
+    key_title = "Key (dashed = least-squares line: slope, R²)"
+    ax.legend(
+        handles=handles, loc="upper left", fontsize=9.5, frameon=True, facecolor=SURFACE, edgecolor=GRID,
+        framealpha=0.95, handlelength=2.4, title=key_title, title_fontsize=9.5, alignment="left",
+    )  # fmt: skip
 
 
 def _shared_top(fig, gs, rev: dict, summary: list[dict], highlight: str | None) -> None:
@@ -279,6 +302,12 @@ def _shared_top(fig, gs, rev: dict, summary: list[dict], highlight: str | None) 
     _tiles(ax, [(r["heading"], r["big"], r["small"]) for r in summary],
            title="Does it raise local revenue? (year 10)", colors=[r["color"] for r in summary],
            highlight=keys.index(highlight) if highlight in keys else None)  # fmt: skip
+
+
+def _trim_x(ax, first: float, last: float, step: int) -> None:
+    """End the x-axis at the last year of data. The blank space to its right only holds the end labels."""
+    ax.spines["bottom"].set_bounds(first, last)
+    ax.set_xticks(list(range(int(first), int(last) + 1, step)))
 
 
 def _year(v: float) -> str:
@@ -315,6 +344,7 @@ def _compare_lines(ax, years, base, base_label: str, base_color: str, alts: list
     top = max([np.max(base[2])] + [np.max(q[2]) for _, q, _, _ in alts])
     ax.set_ylim(0, top * 1.18)
     ax.set_xlim(years[0], years[-1] + 6.0)
+    _trim_x(ax, years[0], years[-1], 2)
     ax.yaxis.set_major_formatter(lambda v, _: _axis_label(v, unit))
     ax.xaxis.set_major_formatter(lambda v, _: _year(v))
     items = [(base[1][-1], f"{base_label}  {_unit_label(base[1][-1], unit)}", base_color)]
@@ -385,6 +415,7 @@ def status_quo_overview(d: dict):
     top = max(np.max(d[k]) for k in ("property", "sales", "other")) / 1e9
     ax.set_ylim(0, top * 1.18)
     ax.set_xlim(fy[0], fc["years"][-1] + 7)
+    _trim_x(ax, fy[0], fc["years"][-1], 5)
     ax.yaxis.set_major_formatter(lambda v, _: f"${v:,.0f}B")
     ax.xaxis.set_major_formatter(lambda v, _: _year(v))
     names = {"property": "Property tax", "sales": "Sales tax", "other": "Other taxes"}
@@ -462,6 +493,7 @@ def status_quo_overview(d: dict):
     _fit_line(ax, h["years"], np.asarray(h["values"]) / 1e3, INK_2, span, _slope_k, (0.40, 0.04))
     ax.axvline(h["years"][-1] + 0.5, color=GRID, lw=1.2)
     ax.set_xlim(h["years"][0], h["forecast_years"][-1] + 5)
+    _trim_x(ax, h["years"][0], h["forecast_years"][-1], 5)
     _end_label(ax, h["forecast_years"][-1], p50[-1], f"{p50[-1]:,.0f}K a year\nby {h['forecast_years'][-1]}",
                color=GREEN)  # fmt: skip
 
@@ -666,4 +698,47 @@ def a4_overview(d: dict):
 
     ax = fig.add_subplot(gs[3, 1])
     _tiles(ax, d["tiles"], title="The scorecard", colors=[alt] * len(d["tiles"]))
+    return fig
+
+
+# ---------------------------------------------------------------------------
+# The conclusions' charts: only what compares an alternative with the status quo
+# ---------------------------------------------------------------------------
+def comparison_chart(d: dict):
+    """One alternative against doing nothing, for the conclusions: the shared revenue chart (this
+    alternative drawn stronger), then this alternative's own side-by-side with the status quo.
+
+    d: title, subtitle, source, key ('A2', 'A3' or 'A4'), revenue (as in _revenue_chart), panels
+    [{title, note, years, base (p10, p50, p90), base_label, base_color, alts, unit}]."""
+    n = 1 + len(d["panels"])
+    height = (
+        9.0 if n == 2 else 13.5
+    )  # large: two charts side by side, or three with the shared one full height
+    fig = plt.figure(figsize=(16.0, height))
+    fig.patch.set_facecolor(SURFACE)
+    fig.text(
+        0.03, 1 - 0.3 / height, d["title"], fontsize=21, fontweight="bold", color=INK, ha="left", va="top"
+    )
+    fig.text(
+        0.03, 1 - 0.95 / height, _wrap(d["subtitle"], 140), fontsize=12, color=INK_2, ha="left", va="top"
+    )
+    fig.text(0.03, 0.2 / height, _wrap(d["source"], 190), fontsize=8, color=INK_2, ha="left", va="bottom")
+    top_in, bottom_in = 2.3, 0.9
+    gs = GridSpec(
+        2 if n == 3 else 1, 2, figure=fig, left=0.06, right=0.97, top=1 - top_in / height,
+        bottom=bottom_in / height, wspace=0.26, hspace=0.42,
+    )  # fmt: skip
+    ax = fig.add_subplot(gs[:, 0])
+    _panel(ax, "Extra revenue for cities, compared with doing nothing",
+           "Line = middle estimate, band = likely range. A3 is a what-if.")  # fmt: skip
+    _revenue_chart(ax, d["revenue"], d["key"])
+    slots = [gs[0, 1]] if n == 2 else [gs[0, 1], gs[1, 1]]
+    if n == 2:
+        slots = [gs[:, 1]]
+    for slot, pn in zip(slots, d["panels"], strict=True):
+        ax = fig.add_subplot(slot)
+        _panel(ax, pn["title"], pn["note"])
+        _compare_lines(
+            ax, pn["years"], pn["base"], pn["base_label"], pn["base_color"], pn["alts"], pn["unit"]
+        )
     return fig

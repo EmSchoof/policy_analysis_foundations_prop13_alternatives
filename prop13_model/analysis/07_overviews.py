@@ -461,3 +461,113 @@ fig = ov.a4_overview(
     }
 )
 export_figures([(chart_key("A4", "overview"), fig)], config.CHARTS_DIR)
+
+# %% [markdown]
+# ## The conclusions' charts: one per alternative, only what compares it with the status quo
+
+# %%
+SRC_COMPARE = (
+    "These charts come from the same simulated futures (20,000 replays of the next ten years). "
+    "Dollars are in 2026 prices. Status quo: Part 1 forecast, middle estimate. "
+    "For scale: Insurance Journal (2025)."
+)
+
+
+def billions(curve_):
+    return tuple(np.asarray(v) / 1e9 for v in curve_)
+
+
+def thousands(curve_):
+    return tuple(np.asarray(v) / 1e3 for v in curve_)
+
+
+common = {"revenue": revenue, "source": SRC_COMPARE}
+charts = {
+    "A2": {
+        "title": "A2 (55% threshold) compared with doing nothing",
+        "subtitle": "What it adds for cities (left), and all city taxes with and without it (right).",
+        "key": "A2",
+        "panels": [
+            {
+                "title": "All city taxes: doing nothing and with A2",
+                "note": "Same simulated futures. Line = middle estimate; band = likely range.",
+                "years": FYEARS,
+                "base": billions(curve("A2_city_taxes", "base")),
+                "base_label": "Doing nothing",
+                "base_color": ov.INK,
+                "alts": [("With A2", billions(curve("A2_city_taxes", "with")), ALT_COLORS["A2"], True)],
+                "unit": "B",
+            }
+        ],
+    },
+    "A3": {
+        "title": "A3 (proportional reassessment, a what-if) compared with doing nothing",
+        "subtitle": "What it could add for cities (left), and city property tax with and without it (right).",
+        "key": "A3",
+        "panels": [
+            {
+                "title": "City property tax: doing nothing and with A3",
+                "note": "A what-if: cities' share of the LAO's low and high estimates (BOE's are too small).",
+                "years": FYEARS,
+                "base": billions(curve(f"A3_city_property_tax:{LOW}", "base")),
+                "base_label": "Doing nothing",
+                "base_color": ov.BLUE,
+                "alts": [
+                    (
+                        "High estimate",
+                        billions(curve(f"A3_city_property_tax:{HIGH}", "with")),
+                        ALT_COLORS["A3"],
+                        True,
+                    ),
+                    (
+                        "Low estimate",
+                        billions(curve(f"A3_city_property_tax:{LOW}", "with")),
+                        ALT_COLORS["A3"],
+                        False,
+                    ),
+                ],
+                "unit": "B",
+            }
+        ],
+    },
+    "A4": {
+        "title": "A4 (housing growth allocation) compared with doing nothing",
+        "subtitle": "What it adds for cities (left); city property tax and new homes, with and without it.",
+        "key": "A4",
+        "panels": [
+            {
+                "title": "City property tax: doing nothing and with A4",
+                "note": "Low case: no extra homes. High case: extra homes too.",
+                "years": FYEARS,
+                "base": billions(curve("A4_city_property_tax_low", "base")),
+                "base_label": "Doing nothing",
+                "base_color": ov.BLUE,
+                "alts": [
+                    (
+                        "High case",
+                        billions(curve("A4_city_property_tax_high", "with")),
+                        ALT_COLORS["A4"],
+                        False,
+                    ),
+                    ("Low case", billions(curve("A4_city_property_tax_low", "with")), ALT_COLORS["A4"], True),
+                ],
+                "unit": "B",
+            },
+            {
+                "title": "New homes a year: doing nothing and with A4",
+                "note": "Low case = no extra homes, same as doing nothing. High case = an upper bound.",
+                "years": FYEARS,
+                "base": thousands(curve("A4_new_homes_high", "base")),
+                "base_label": "Doing nothing",
+                "base_color": ov.GREEN,
+                "alts": [
+                    ("High case", thousands(curve("A4_new_homes_high", "with")), ALT_COLORS["A4"], True)
+                ],
+                "unit": "K",
+            },
+        ],
+    },
+}
+for key, spec in charts.items():
+    fig = ov.comparison_chart({**common, **spec})
+    export_figures([(chart_key(key, "comparison"), fig)], config.CHARTS_DIR)

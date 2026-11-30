@@ -32,6 +32,12 @@ It is also part of `report`.
 
 <br />
 
+## The comparison charts (used in the conclusions)
+
+Each alternative also has a larger `comparison.png`: the shared revenue chart plus that alternative's side-by-side with doing nothing. These are the only charts the conclusions page uses.
+
+<br />
+
 ## What is in each folder
 
 **`a1_status_quo/`**
@@ -41,14 +47,17 @@ It is also part of `report`.
 **`a2_special_tax_threshold/`**
 
 - `overview.png`: after the shared top row: how much it adds each year, the failed measures, A2 against doing nothing, the scorecard
+- `comparison.png`: A2 against doing nothing (used in the conclusions)
 
 **`a3_reassessment/`**
 
 - `overview.png`: after the shared top row: the four documented estimates, A3 against doing nothing, state savings
+- `comparison.png`: A3 against doing nothing (used in the conclusions)
 
 **`a4_housing_allocation/`**
 
 - `overview.png`: after the shared top row: how much it adds each year, A4 against doing nothing (tax and new homes, low and high case), who gains and pays, which cities gain, the scorecard
+- `comparison.png`: A4 against doing nothing, tax and new homes (used in the conclusions)
 - `cost_splits.png`: side analysis of who could bear the cost
 
 **`all_alternatives/`**

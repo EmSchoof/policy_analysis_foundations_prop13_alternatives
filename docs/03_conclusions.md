@@ -5,10 +5,11 @@
 > **Key:** **A1** Status quo · **A2** 55% threshold for local special taxes · **A3** Proportional reassessment ·
 > **A4** Housing growth allocation.
 
-> Sections 1–4 are generated from sourced inputs; section 5 lists what is still missing. Cells marked TODO are the
-> group's to write. Each section opens with a one-page overview chart for non-technical readers; the alternatives'
-> charts compare each alternative with doing nothing, both run on the same simulated futures (the line is the likely range). A3 stays a what-if: the documented estimates are fixed amounts, so its range is the status quo's. The charts reflect the last model run and refresh at the next
-> single run. Regenerate with `pnpm nx run prop13-forecast:report`
+> Sections 1–3 are generated from sourced inputs; section 4 lists what is still missing. Cells marked TODO are the
+> group's to write. The only charts here are the ones that compare an alternative with the status quo, both run on the
+> same simulated futures (the line is the likely range). A3 stays a what-if: the documented estimates are fixed
+> amounts, so its range is the status quo's. The full one-page overviews are in `outputs/charts/`. The charts
+> reflect the last model run and refresh at the next single run. Regenerate with `pnpm nx run prop13-forecast:report`
 > (from `prop13_model/`).
 
 ## At a glance (in plain words)
@@ -37,11 +38,9 @@ Cities are short of money and Prop 13 limits how they can raise it. This page co
 | **Middle estimate and likely range** | The model runs thousands of possible futures. The *middle estimate* is the middle result; the *likely range* covers 8 in 10 of them |
 | **What-if** | A result shown at figures published for similar policies, because the data needed to forecast it is not public. It is not a prediction |
 
-The sections below give the detail behind each chart.
+The sections below give the detail behind each comparison.
 
 ## 1. If nothing changes (status quo, A1)
-
-![If nothing changes](../outputs/charts/a1_status_quo/overview.png)
 
 | Target | Selected model | Out-of-sample result |
 |---|---|---|
@@ -54,19 +53,15 @@ yearly swing 5.1 points for property tax, 5.8 for other taxes and 7.5 for sales 
 average change was -2.1% for property tax, -7.1% for other taxes and -12.3% for sales tax. The memo's claim to test:
 property tax swings less than sales tax, especially in recessions.
 
-## 2. What each alternative must achieve
-
-![What each alternative must achieve](../outputs/charts/all_alternatives/impact_break_even.png)
-
-## 3. The alternatives against doing nothing
+## 2. The alternatives against doing nothing
 
 ### A2: 55% threshold
 
-![A2 overview](../outputs/charts/a2_special_tax_threshold/overview.png)
+![A2 compared with doing nothing](../outputs/charts/a2_special_tax_threshold/comparison.png)
 
 ### A3: proportional reassessment (what-if, not a prediction)
 
-![A3 overview](../outputs/charts/a3_reassessment/overview.png)
+![A3 compared with doing nothing](../outputs/charts/a3_reassessment/comparison.png)
 
 **A3 what-if (documented estimates).** A3's data (company-owned property value, how often partial transfers happen)
 is not public, so A3 is not forecast. It is shown at the revenue estimates documented for similar policies: BOE's
@@ -76,7 +71,7 @@ reassessment). Each is converted to added taxable value at the 1% rate; cities r
 
 ### A4: housing growth allocation
 
-![A4 overview](../outputs/charts/a4_housing_allocation/overview.png)
+![A4 compared with doing nothing](../outputs/charts/a4_housing_allocation/comparison.png)
 
 **A4 housing what-if (low and high).** Whether the allocation makes cities approve more homes is unknown, so it is shown as two bounds on top of the status-quo housing forecast. **Low:** no extra homes (the LAO found scant evidence that fiscal incentives drive California land use, as CalMatters reported in 2020). **High:** Bay Area cities that keep the most property tax permitted 2.2 times the homes of those that keep the least (SPUR and California Forward, 2020, Figure 4), so extra homes = forecast homes × 1.25. The high case compares cities that already differ and covers only the Bay Area: it is an upper bound, not a prediction. The allocation and the new homes' property tax scale with the homes built, so the high case raises them in the same proportion. `outputs/tables/a4_housing_what_if.csv`.
 
@@ -85,7 +80,7 @@ largest award). Its budget was cut from $110M to $60M in 2001 and then eliminate
 funded the awards (HCD, 2007). A4 pays about $780 a year per $777K home
 (the Census median for homes built 2020 or later, in 2026 dollars) for 10 years, and the memo's fix is to set it in statute.
 
-## 4. Feasibility, equity and cost
+## 3. Feasibility, equity and cost
 
 | Alternative | Approval path | State cost | Government equity |
 |---|---|---|---|
@@ -94,7 +89,7 @@ funded the awards (HCD, 2007). A4 pays about $780 a year per $777K home
 | A3 Proportional reassessment | Statutory tax increase: two-thirds + Governor | Savings under Prop 98 Tests 2/3 | TODO: where entity-held property sits |
 | A4 Housing growth allocation | Statutory change to state spending or revenue allocation: majority + Governor | None: counties and special districts give up what cities gain | TODO: `a4_allocation_by_city.csv` |
 
-## 5. What the model can't estimate yet
+## 4. What the model can't estimate yet
 
 `outputs/tables/impact_evidence_gaps.csv` is written only when an input lacks a source, and lists each one by alternative (none today).
 
@@ -104,6 +99,6 @@ funded the awards (HCD, 2007). A4 pays about $780 a year per $777K home
 | A3 | Not forecastable: company-owned property value and partial-transfer frequency are not public |
 | A4 | Census values are owner-reported for owner-occupied homes, not assessor values; HCD completions are gross |
 
-## 6. Summary
+## 5. Summary
 
 TODO, matching the memo's recommendation: A4 near term, A3 longer term.
