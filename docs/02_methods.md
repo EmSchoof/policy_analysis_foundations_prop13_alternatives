@@ -39,7 +39,7 @@ flowchart LR
 | `manual_sco_city_revenue_statewide` | `data/status_quo/sco_city_revenue_statewide.csv` | Written by `ingest/status_quo.py` from the State Controller pull in `data/status_quo/` |
 | `manual_boe_assessed_value` | `data/status_quo/boe_assessed_value.csv` | Loader works; file empty |
 | `manual_hcd_housing_completions` | `data/a4/hcd_housing_completions.csv` | Filled by `ingest/hcd_completions.py` (HCD APR Table A2, 2018–2025); by-city shares for A4 |
-| `manual_dof_net_new_housing_units` | `data/status_quo/dof_net_new_housing_units.csv` | Filled by `ingest/dof_housing.py` from the DOF E-8 and E-5 workbooks (2011–2025); the statewide housing series |
+| `manual_dof_net_new_housing_units` | `data/status_quo/dof_net_new_housing_units.csv` | Filled by `ingest/dof_housing.py` from the DOF E-8 (2000–2010), E-8 (2010–2020) and E-5 workbooks (2004–2025); the statewide housing series |
 | `manual_acs_new_home_value` | `data/a4/acs_new_home_value.csv` | Filled by `ingest/acs_new_home_value.py` (Census ACS B25107) |
 | `manual_city_budget_gaps` | `data/status_quo/city_budget_gaps.csv` | Loader works; one row |
 | `sco_city_revenue_lines` | State Controller Socrata API | TODO |
@@ -80,7 +80,7 @@ Shared files sit directly in `data/`; each part of the analysis has its own fold
 | `sco_city_revenue_statewide.csv` | All cities' tax revenue by source and fiscal year | dlt → `raw` |
 | `boe_assessed_value.csv` | Statewide net taxable assessed value and 1% levy | dlt → `raw` |
 | `hcd_housing_completions.csv` | Units completed by jurisdiction and year (gross, 2018 on) | dlt → `raw`; also read by `04_impact.py` |
-| `dof_net_new_housing_units.csv` | Statewide net new housing units by year, 2011–2025 (DOF) | dlt → `raw`; Part 1 housing series; A4 units input |
+| `dof_net_new_housing_units.csv` | Statewide net new housing units by year, 2004–2025 (DOF) | dlt → `raw`; Part 1 housing series; A4 units input |
 | `city_budget_gaps.csv` | City budget gaps (comparison only) | dlt → `raw` |
 | `acs_new_home_value.csv` | California median value of homes built 2020 or later, ACS 2021–2024 | read by `ingest/` and documented in the input row |
 | `status_quo/` | Statewide city revenue by source, BLS CPI-U and the real-dollar series that feed Part 1 | `ingest/status_quo.py` |

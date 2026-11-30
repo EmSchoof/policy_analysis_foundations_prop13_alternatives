@@ -195,7 +195,7 @@ policy_analysis_foundations_prop13_alternatives/
 - [x] Four-part architecture: status-quo forecast, break-even targets, A3 what-if, gated A2/A4 impact simulation
 - [x] Alternatives matched to the final memo (A2 55% threshold, A3 proportional reassessment, A4 housing allocation)
 - [x] Prop 98 test as a named scenario; approval paths as a feasibility table
-- [x] Filled `hcd_housing_completions.csv` (HCD APR Table A2, 2018–2025), `acs_new_home_value.csv` (Census ACS) and `dof_net_new_housing_units.csv` (DOF E-8 and E-5, 2011–2025)
+- [x] Filled `hcd_housing_completions.csv` (HCD APR Table A2, 2018–2025), `acs_new_home_value.csv` (Census ACS) and `dof_net_new_housing_units.csv` (DOF E-8 and E-5, 2004–2025)
 - [x] City and school property tax shares from BOE Publication 306 (FY 2024-25)
 - [x] A2 data: failed city special taxes since 2009 and city-reported revenue for the 30 measures since 2018
 - [x] A3 reworked to a what-if at documented estimates; A2 and A4 reworked to forecasts; no team assumptions remain

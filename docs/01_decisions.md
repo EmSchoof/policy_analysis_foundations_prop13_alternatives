@@ -46,7 +46,7 @@ path (`config.APPROVAL_PATHS`) but does not score opposition.
 |---|---|---|
 | City revenue by source | **State Controller** city revenues, all cities | Audited, comparable, 20+ years; includes VLF in-lieu, the precedent for A4 |
 | Assessed value and the 1% levy | **BOE** Annual Report | The official statewide record |
-| Statewide net new housing units | **DOF E-8 (2010–2020) and E-5 (2020–2026)** | 15 years (2011–2025), net of demolitions; E-8 is the official revised history that replaces the pre-census E-5 reports. HCD starts in 2018, too short to backtest |
+| Statewide net new housing units | **DOF E-8 (2000–2010), E-8 (2010–2020) and E-5 (2020–2026)** | 22 years (2004–2025, from the approved FY2005 start), net of demolitions, covering the boom, the bust and the recovery. E-8 is the official revised history that replaces the pre-census E-5 reports; the editions agree on the census counts where they join. HCD starts in 2018, too short to backtest |
 | Housing completions by city | **HCD** Annual Progress Reports (Gov. Code § 65400) | By-city distribution of A4's allocation |
 | City tax measures and their results | **CaliforniaCityFinance.com** election reports (2009–2026) | One report per election; city rows checked against each report's own summary |
 | A2 revenue per measure | **County voter information guides and city documents** | The city's own pre-election estimate, used as stated; official documents only |

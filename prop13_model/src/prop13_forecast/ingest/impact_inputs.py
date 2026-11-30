@@ -9,7 +9,7 @@ amount is converted to 2026 dollars with the CPI-U (modeling/prices.py), using t
                           two-year election cycle, divided by two (lowest / average / highest cycle)
   a2_revenue_per_measure  the same file: the city-reported annual amounts (lowest / median / highest)
   a4_net_new_units        data/status_quo/dof_net_new_housing_units.csv: DOF statewide net new housing units,
-                          2011-2025 (lowest / latest / highest year)
+                          2004-2025 (lowest / latest / highest year)
   a4_new_unit_av          data/a4/acs_new_home_value.csv: median value of homes built 2020 or later
                           (lowest / latest / highest survey year)
 """
@@ -76,8 +76,8 @@ def derive(a2_path=A2_FILE, acs_path=ACS_FILE, dof_path=DOF_FILE) -> dict[str, d
         "a4_net_new_units": {
             "low": min(units), "mode": units[-1], "high": max(units),
             "unit": "units/yr",
-            "source": "California Department of Finance, E-8 (2010-2020) and E-5 (2020-2026): statewide net "
-            "new housing units (change in housing stock, less demolitions), "
+            "source": "California Department of Finance, E-8 (2000-2010 and 2010-2020) and E-5 (2020-2026): "
+            "statewide net new housing units (change in housing stock, less demolitions), "
             f"{dof[0]['year']}-{dof[-1]['year']} "
             "(data/status_quo/dof_net_new_housing_units.csv): lowest, latest and highest year",
         },

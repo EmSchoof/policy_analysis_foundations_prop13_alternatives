@@ -1,7 +1,7 @@
 prop98,metric,series,summary,p10,p50,p90
-Test 1,"A2 new local revenue, final year ($/yr)",A2_local_revenue,last,30412536.615319137,104039468.10755362,243548623.59769502
-Test 1,"A4 city revenue, final year ($/yr)",A4_local_revenue,last,623500873.9731011,741797692.2591945,820462420.5105212
+Test 1,"A2 new local revenue, final year ($/yr)",A2_local_revenue,last,35121148.662996076,109699774.3528425,250172913.2416852
+Test 1,"A4 city revenue, final year ($/yr)",A4_local_revenue,last,597445672.4659569,946412439.7510145,1323714007.7787423
 Test 1,"A4 state cost, final year ($/yr)",A4_state_cost,last,0.0,0.0,0.0
-Test 2 or 3,"A2 new local revenue, final year ($/yr)",A2_local_revenue,last,30412536.615319137,104039468.10755362,243548623.59769502
-Test 2 or 3,"A4 city revenue, final year ($/yr)",A4_local_revenue,last,623500873.9731011,741797692.2591945,820462420.5105212
-Test 2 or 3,"A4 state cost, final year ($/yr)",A4_state_cost,last,623500873.9731011,741797692.2591945,820462420.5105212
+Test 2 or 3,"A2 new local revenue, final year ($/yr)",A2_local_revenue,last,35121148.662996076,109699774.3528425,250172913.2416852
+Test 2 or 3,"A4 city revenue, final year ($/yr)",A4_local_revenue,last,597445672.4659569,946412439.7510145,1323714007.7787423
+Test 2 or 3,"A4 state cost, final year ($/yr)",A4_state_cost,last,597445672.4659569,946412439.7510145,1323714007.7787423

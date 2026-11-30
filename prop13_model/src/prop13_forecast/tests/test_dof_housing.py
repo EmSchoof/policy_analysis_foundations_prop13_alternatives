@@ -3,17 +3,29 @@ import datetime
 
 import pytest
 
+from prop13_forecast import config
 from prop13_forecast.ingest import dof_housing as dof
 
 
 @pytest.fixture(scope="module")
 def totals():
-    return dof.e8_totals(), dof.e5_totals()
+    return dof.e8_2000_totals(), dof.e8_totals(), dof.e5_totals()
 
 
-def test_e8_and_e5_agree_on_the_2020_census_count(totals):
-    e8, e5 = totals
-    assert e8[dof.CENSUS_2020] == e5[dof.CENSUS_2020] == 14_392_521  # the join point of the two editions
+def test_neighboring_editions_agree_on_the_census_counts(totals):
+    e8_2000, e8, e5 = totals
+    assert (
+        e8_2000[dof.CENSUS_2010] == e8[dof.CENSUS_2010] == 13_670_304
+    )  # join of the 2000s and 2010s editions
+    assert e8[dof.CENSUS_2020] == e5[dof.CENSUS_2020] == 14_392_521  # join of the 2010s and 2020s editions
+
+
+def test_each_edition_covers_its_years(totals):
+    e8_2000, e8, e5 = totals
+    jan = lambda t: {d.year for d in t if d.month == 1}  # noqa: E731
+    assert jan(e8_2000) == set(range(2001, 2011))
+    assert jan(e8) == set(range(2011, 2021))
+    assert jan(e5) == set(range(2021, 2027))
 
 
 def test_totals_match_the_published_press_releases(totals):
@@ -30,18 +42,22 @@ def test_totals_match_the_published_press_releases(totals):
 def test_series_is_complete_positive_and_adds_up(totals):
     jan = dof.joined_totals(*totals)
     rows = dof.net_new_units(jan)
-    assert [r["year"] for r in rows] == list(range(2011, 2026))  # 15 years: enough for a 13+ year backtest
+    first = config.FIRST_DATA_FY - 1  # calendar year 2004 is labeled fiscal year 2005, the approved start
+    assert [r["year"] for r in rows] == list(range(first, 2026))  # 22 years: enough for the backtest
     assert all(r["net_new_units"] > 0 for r in rows)
-    assert (
-        sum(r["net_new_units"] for r in rows)
-        == jan[datetime.date(2026, 1, 1)] - jan[datetime.date(2011, 1, 1)]
-    )
+    total = jan[datetime.date(2026, 1, 1)] - jan[datetime.date(first, 1, 1)]
+    assert sum(r["net_new_units"] for r in rows) == total
     for a, b in zip(rows, rows[1:], strict=False):
         assert (
             a["total_units_jan1_end"] == b["total_units_jan1_start"]
         )  # each year starts where the last ended
-    assert rows[0]["net_new_units"] < 60_000  # 2011: the post-recession low
-    assert max(r["net_new_units"] for r in rows) < 130_000
+
+
+def test_the_boom_and_bust_are_in_the_data(totals):
+    by = {r["year"]: r["net_new_units"] for r in dof.net_new_units(dof.joined_totals(*totals))}
+    assert by[2005] > 190_000  # the mid-2000s boom
+    assert min(by, key=by.get) in (2010, 2011) and by[2011] < 45_000  # the post-recession low
+    assert max(by.values()) == by[2005] and by[2025] < by[2005]
 
 
 def test_the_saved_file_matches_the_workbooks(totals):
@@ -51,12 +67,21 @@ def test_the_saved_file_matches_the_workbooks(totals):
 
 
 def test_join_refuses_editions_that_disagree():
-    e8 = {datetime.date(2020, 4, 1): 100, datetime.date(2020, 1, 1): 90}
-    e5 = {datetime.date(2020, 4, 1): 101, datetime.date(2021, 1, 1): 110}
+    d10, d20 = dof.CENSUS_2010, dof.CENSUS_2020
+    ok_2000 = {d10: 100, datetime.date(2010, 1, 1): 90}
+    ok_e8 = {d10: 100, d20: 200, datetime.date(2011, 1, 1): 110, datetime.date(2020, 1, 1): 190}
+    ok_e5 = {d20: 200, datetime.date(2021, 1, 1): 210}
+    assert dof.joined_totals(ok_2000, ok_e8, ok_e5)
     with pytest.raises(ValueError, match="disagree"):
-        dof.joined_totals(e8, e5)
+        dof.joined_totals({**ok_2000, d10: 101}, ok_e8, ok_e5)
+    with pytest.raises(ValueError, match="disagree"):
+        dof.joined_totals(ok_2000, ok_e8, {**ok_e5, d20: 201})
 
 
 def test_net_new_units_is_the_change_between_january_firsts():
     jan = {datetime.date(2020, 1, 1): 1000, datetime.date(2021, 1, 1): 1100, datetime.date(2022, 1, 1): 1150}
-    assert [(r["year"], r["net_new_units"]) for r in dof.net_new_units(jan)] == [(2020, 100), (2021, 50)]
+    assert [(r["year"], r["net_new_units"]) for r in dof.net_new_units(jan, 2020)] == [
+        (2020, 100),
+        (2021, 50),
+    ]
+    assert [r["year"] for r in dof.net_new_units(jan, 2021)] == [2021]
