@@ -105,6 +105,14 @@
           "MPLBACKEND": "Agg"
         }
       }
+    },
+    "cost_splits": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "dependsOn": [],
+      "options": {
+        "command": "uv run python analysis/06_cost_splits.py"
+      }
     }
   }
 }

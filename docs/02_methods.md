@@ -143,6 +143,16 @@ A4  city revenue_t  = 0.1% x sum over the last 10 years of (net new units x medi
 
 A3 is not simulated; see B4.
 
+### B5b. Exploratory: who could bear A4's cost (`analysis/06_cost_splits.py`, not part of `report`)
+
+A4 is funded entirely by counties and special districts (B5). This side analysis asks what changes if the cost is
+split differently between the state, counties and special districts. For every split on a 10% grid, and for a few
+named splits, it reports what each payer bears in dollars and against its own yardstick: the state against the LAO
+deficit, counties and districts against their statewide property tax revenue (BOE, FY 2024-25, in 2026 dollars) and
+against their take of the new homes' own tax. It also sweeps the state's share from 0 to 100%. It describes burdens
+only: political feasibility cannot be scored from data. Run with `pnpm nx run prop13-forecast:cost_splits`; it writes
+`outputs/tables/a4_cost_splits.csv` and `outputs/charts/a4_cost_splits.*`.
+
 ### B6. Known limitations
 
 - **A2** is a floor: 15 of the 30 measures since 2018 have no city-reported figure and add nothing. It counts only

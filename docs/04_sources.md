@@ -98,7 +98,7 @@ Every input has a source. A2 and A4 are forecast from public data; A3's data is 
 (2017); LAO (2026) shows Test 1 operative from 2024-25 through 2026-27. Both cases are always shown. It sets A3's state savings; A4's state cost does not depend on it.
 
 **Benchmarks (comparison only, `config.BENCHMARKS`):** LAO (2026) deficit, more than $15B a year; BOE estimates of
-$26M (SB 259 (2016, failed), verified) and $73M (AB 2372); Prop 15's $6.5B–$11.5B a year. **Precedent:** the
+$26M (SB 259 (2016, failed), verified) and $73M (AB 2372); Prop 15's $6.5B–$11.5B a year; counties' ($14.1B) and other local agencies' ($20.2B) property tax revenue (BOE Publication 306, FY 2024-25), the yardsticks for the A4 cost-split analysis. **Precedent:** the
 Jobs-Housing Balance program (HCD, 2007).
 
 ## 5. Outputs

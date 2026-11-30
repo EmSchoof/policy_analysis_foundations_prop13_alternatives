@@ -157,6 +157,17 @@ BENCHMARKS = {
         "schools' a year from full commercial reassessment (a ceiling for A3)",
     ),
     "prop15_local_revenue_high": (2025, 11.5e9, "LAO (2020), Proposition 15 (see prop15_local_revenue_low)"),
+    "counties_property_tax_revenue": (
+        2025,
+        14.119611e9,
+        "BOE, Publication 306 (FY 2024-25), p. 17: counties' general property tax revenue ($14,119,611,000)",
+    ),
+    "other_property_tax_revenue": (
+        2025,
+        20.246658e9,
+        "BOE, Publication 306 (FY 2024-25), p. 17: other local agencies' (special districts and similar) "
+        "general county property tax revenue ($20,246,658,000)",
+    ),
 }
 
 # ---- Exhibits (analysis/05_exhibits.py) ----------------------------------------

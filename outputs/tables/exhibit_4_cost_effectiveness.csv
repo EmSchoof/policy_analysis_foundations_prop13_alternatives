@@ -4,4 +4,4 @@ A2 55% threshold for local special taxes,Test 2 or 3,0.0,no state cost
 A3 Proportional reassessment,Test 1,0.0,no state cost
 A3 Proportional reassessment,Test 2 or 3,-0.535,state saves
 A4 Housing growth allocation,Test 1,0.0,no state cost
-A4 Housing growth allocation,Test 2 or 3,1.0,state pays the allocation
+A4 Housing growth allocation,Test 2 or 3,0.0,no state cost
