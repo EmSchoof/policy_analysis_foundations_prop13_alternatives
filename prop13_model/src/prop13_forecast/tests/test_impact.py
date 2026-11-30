@@ -28,9 +28,7 @@ def units(n, level=115_000.0):
 
 @pytest.fixture(scope="module")
 def res(A, sim):
-    return impact.simulate(
-        A, YEARS, 2_000, np.random.default_rng(1), prop98_offset=1.0, **sim, a4_units=units(2_000)
-    )
+    return impact.simulate(A, YEARS, 2_000, np.random.default_rng(1), **sim, a4_units=units(2_000))
 
 
 def test_alternatives_match_the_final_memo():
@@ -97,6 +95,10 @@ def test_a3_what_if_uses_the_documented_estimates(A):
         assert r["added_taxable_value"] == pytest.approx(r["local_revenue"] / 0.01)
         assert r["city_revenue"] == pytest.approx(0.122 * r["local_revenue"])
         assert r["state_savings_tests_2_3"] == pytest.approx(0.535 * r["local_revenue"])
+        # no proportion changes under A3: the new tax is split in today's BOE shares and adds up
+        parts = ("school_revenue", "county_revenue", "city_revenue", "other_revenue")
+        assert sum(r[k] for k in parts) == pytest.approx(r["local_revenue"])
+        assert [r[k] / r["local_revenue"] for k in parts] == pytest.approx([0.535, 0.141, 0.122, 0.202])
 
 
 def test_allocation_shares_follow_completions():
@@ -117,30 +119,20 @@ def test_revenue_nonnegative_and_shapes(res):
 
 
 def test_a4_is_funded_by_counties_and_districts_in_proportion_to_their_shares(A, sim):
-    for offset in (0.0, 1.0):
-        r = impact.simulate(
-            A, YEARS, 200, np.random.default_rng(0), prop98_offset=offset, **sim, a4_units=units(200)
-        ).series
-        assert (r["A2_state_cost"] == 0).all() and (
-            r["A4_state_cost"] == 0
-        ).all()  # whatever the Prop 98 test
-        # what cities gain, counties and special districts give up: statewide local revenue is unchanged
-        np.testing.assert_allclose(
-            r["A4_counties_forgo"] + r["A4_other_districts_forgo"], r["A4_local_revenue"]
-        )
-        # in proportion to their shares of the 1% (BOE: counties 14.1%, other 20.2%); schools are untouched
-        np.testing.assert_allclose(
-            r["A4_counties_forgo"] / r["A4_other_districts_forgo"],
-            A["county_share"].mode / A["other_share"].mode,
-        )
+    r = impact.simulate(A, YEARS, 200, np.random.default_rng(0), **sim, a4_units=units(200)).series
+    assert (r["A2_state_cost"] == 0).all() and (r["A4_state_cost"] == 0).all()
+    # what cities gain, counties and special districts give up: statewide local revenue is unchanged
+    np.testing.assert_allclose(r["A4_counties_forgo"] + r["A4_other_districts_forgo"], r["A4_local_revenue"])
+    # in proportion to their shares of the 1% (BOE: counties 14.1%, other 20.2%); schools are untouched
+    np.testing.assert_allclose(
+        r["A4_counties_forgo"] / r["A4_other_districts_forgo"], A["county_share"].mode / A["other_share"].mode
+    )
     assert not any(k.startswith("A3") for k in r)  # A3 is a what-if, never simulated
 
 
 def test_a2_accumulates_from_year_one(A, sim):
     fixed = {k: a.fixed() for k, a in A.items()}
-    r = impact.simulate(
-        fixed, YEARS, 1, np.random.default_rng(0), prop98_offset=1.0, **sim, a4_units=units(1)
-    )
+    r = impact.simulate(fixed, YEARS, 1, np.random.default_rng(0), **sim, a4_units=units(1))
     per_year = A["a2_measures_per_year"].mode * A["a2_revenue_per_measure"].mode
     expected = per_year * YEARS
     np.testing.assert_allclose(r.series["A2_local_revenue"][0], expected)
@@ -148,9 +140,7 @@ def test_a2_accumulates_from_year_one(A, sim):
 
 def test_a4_hand_calc(A, sim):
     fixed = {k: a.fixed() for k, a in A.items()}
-    r = impact.simulate(
-        fixed, YEARS, 1, np.random.default_rng(0), prop98_offset=1.0, **sim, a4_units=units(1)
-    )
+    r = impact.simulate(fixed, YEARS, 1, np.random.default_rng(0), **sim, a4_units=units(1))
     per_year = (
         115_000.0 * A["a4_new_unit_av"].mode * A["a4_extra_share"].mode
     )  # units from the (flat) forecast
@@ -162,18 +152,16 @@ def test_summary_and_tornado_run(A, res, sim):
     rows = impact.summarize(res)
     assert all(r["p10"] <= r["p50"] <= r["p90"] for r in rows)
     assert {r["series"][:2] for r in impact.summarize(res, ("A4",))} == {"A4"}
-    tor = impact.tornado(A, YEARS, "A2_local_revenue", prop98_offset=1.0, **sim, a4_units=units(1))
+    tor = impact.tornado(A, YEARS, "A2_local_revenue", **sim, a4_units=units(1))
     assert tor and abs(tor[0][2] - tor[0][1]) >= abs(tor[-1][2] - tor[-1][1])
 
 
 def test_self_funding_matches_the_simulated_state_cost(A, sim):
     rows = {(r["alternative"][:2], r["prop98_case"]): r["self_funded"] for r in impact.self_funding(PROP98)}
-    for case, offset in PROP98.items():
-        s = impact.simulate(
-            A, YEARS, 200, np.random.default_rng(0), prop98_offset=offset, **sim, a4_units=units(200)
-        ).series
-        for alt in impact.SIMULATED:
-            assert rows[(alt, case)] == bool((s[f"{alt}_state_cost"] <= 1e-9).all()), (alt, case)
+    s = impact.simulate(A, YEARS, 200, np.random.default_rng(0), **sim, a4_units=units(200)).series
+    for alt in impact.SIMULATED:  # the simulated alternatives never touch the state's budget
+        assert bool((s[f"{alt}_state_cost"] <= 1e-9).all())
+        assert all(rows[(alt, case)] for case in PROP98)
     assert all(rows.values())  # no alternative raises state General Fund spending, in either Prop 98 case
 
 

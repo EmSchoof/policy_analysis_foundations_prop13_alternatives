@@ -15,7 +15,7 @@ from prop13_forecast import config
 from prop13_forecast.transform.checks import run_checks
 
 SQL_DIR = Path(__file__).parent / "sql"
-EXPORT_TABLES = ("ca_fy_panel", "hcd_completions_by_city")
+EXPORT_TABLES = ("ca_fy_panel",)
 
 
 def param_table(con: duckdb.DuckDBPyConnection, name: str, columns: str, rows: list[list]) -> None:

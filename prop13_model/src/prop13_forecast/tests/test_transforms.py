@@ -1,4 +1,4 @@
-"""The SQL builds on an empty warehouse (the skeleton's state) and on hand-entered rows."""
+"""The SQL builds on an empty warehouse and on hand-entered rows."""
 
 import duckdb
 import pytest
@@ -54,7 +54,7 @@ def test_duplicate_fiscal_year_is_an_error(con):
     assert any(chk.severity == "error" for chk, _ in run_checks(con))
 
 
-def test_hcd_completions_rank_cities_and_dof_gives_the_statewide_series(con):
+def test_dof_gives_the_statewide_housing_series_not_the_sum_of_hcd_completions(con):
     con.execute("create schema raw")
     con.execute(
         "create table raw.manual_hcd_housing_completions as select * from (values "
@@ -69,8 +69,6 @@ def test_hcd_completions_rank_cities_and_dof_gives_the_statewide_series(con):
     run.build(con)
     # the statewide series is DOF's net change (labeled fiscal year 2024), not the sum of HCD completions
     assert con.execute("select fy, completed_units from marts.ca_fy_panel").fetchall() == [(2024, 116644.0)]
-    top = con.execute("select jurisdiction from marts.hcd_completions_by_city limit 1").fetchone()
-    assert top == ("Los Angeles",)
 
 
 def test_read_reference_parses_numbers_and_keeps_source(tmp_path):

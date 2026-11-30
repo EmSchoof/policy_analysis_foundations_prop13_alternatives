@@ -25,8 +25,8 @@
   </p>
 </div>
 
-> **Status:** the model runs end to end on sourced data (`outputs/tables/impact_evidence_gaps.csv` lists any input
-> still without a source: none today). The written findings are the group's; the model's results are in `outputs/`.
+> **Status:** the model runs end to end on sourced data (`outputs/tables/impact_evidence_gaps.csv` appears only when an input
+> lacks a source: none today). The written findings are the group's; the model's results are in `outputs/`.
 
 <details>
   <summary>Table of Contents</summary>
@@ -91,8 +91,8 @@ of more than $15 billion a year from 2028-29, has shown little ability to step i
   is each revenue source? Then, what would each alternative have to achieve, and what follows if it does?
 - **California data only.** Every dataset is a California source or a federal one filtered to California.
 - **Only what's known.** A result is reported only when every number behind it has a source.
-- **The Prop 98 test is a scenario, not a range.** It decides both A3's state savings and A4's state cost, and it is
-  close to all-or-nothing, so results are shown under each test.
+- **The Prop 98 test is a scenario, not a range.** It decides A3's state savings only, and it is close to
+  all-or-nothing, so A3's savings are shown under each test.
 - **Political feasibility stays qualitative.** The model reports each alternative's approval path; opposition is
   assessed in the memo.
 
@@ -165,24 +165,30 @@ The top level is for readers; everything that runs is in one folder.
 
 ```
 policy_analysis_foundations_prop13_alternatives/
-├── README.md                     start here
+├── README.md · LICENSE           start here · MIT
 ├── docs/                         00 background · 01 decisions · 02 methods · 03 conclusions · 04 sources
 ├── outputs/                      what the model produces
 │   ├── charts/                   deliverable PNG · SVG · PDF
 │   ├── tables/                   charted numbers + analysis-ready marts as CSV
 │   └── models/                   fitted status-quo models (JSON)
-├── data/                         what goes in
-│   ├── *.csv                     reference figures (loaded by dlt) + alternatives-model inputs
+├── data/                         what goes in (see data/README.md)
+│   ├── impact_assumptions.csv    the alternatives model's inputs, each with its source (shared)
+│   ├── reference/                State Controller city list (shared)
+│   ├── status_quo/               Part 1: city revenue, CPI, DOF housing estimates, assessed value, budget gaps
+│   ├── a2/                       A2: city special-tax measures and their city-reported revenue
+│   ├── a4/                       A4: HCD completions by city, Census new-home value
 │   └── warehouse/                DuckDB built by the pipeline (not tracked)
 └── prop13_model/                 the model: code, pipeline steps and tooling
     ├── src/prop13_forecast/
     │   ├── config.py · db.py     settings (single source of truth) + DuckDB → numpy
-    │   ├── ingest/               dlt sources
+    │   ├── ingest/               dlt sources, the reusable converters (pdf · api · csv · xlsx tables), data pulls
     │   ├── transform/            SQL staging → marts, data-quality checks
-    │   ├── modeling/             stats · features · evaluation · selection · model · scenarios · stability · impact
+    │   ├── modeling/             features · evaluation · selection · model · scenarios · stability · stats ·
+    │   │                         prices · status_quo_units · impact · cost_splits · exhibits
     │   ├── reporting/            charts · export
     │   └── tests/                pytest
-    ├── analysis/                 pipeline steps: 01 EDA → 02 selection → 03 scenarios · 04 impact
+    ├── analysis/                 pipeline steps: 01 EDA → 02 selection → 03 scenarios · 04 impact · 05 exhibits;
+    │                             06 cost splits (side analysis, run on its own)
     ├── tools/pipeline-plugin/    Nx generator for new analysis steps
     └── pyproject.toml · uv.lock · package.json · pnpm-workspace.yaml · nx.json · project.json
 ```

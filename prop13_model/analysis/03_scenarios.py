@@ -21,23 +21,23 @@ import numpy as np
 
 matplotlib.use("Agg")
 
-from prop13_forecast import config  # noqa: E402
-from prop13_forecast.db import load_panel, series  # noqa: E402
-from prop13_forecast.modeling import scenarios, stability  # noqa: E402
-from prop13_forecast.modeling.features import fit_mask  # noqa: E402
-from prop13_forecast.modeling.model import GrowthForecaster  # noqa: E402
-from prop13_forecast.reporting.charts import fan_chart, usd  # noqa: E402
-from prop13_forecast.reporting.export import export_figures, write_csv  # noqa: E402
+from prop13_forecast import config
+from prop13_forecast.db import load_panel, series
+from prop13_forecast.modeling import scenarios, stability
+from prop13_forecast.modeling.features import fit_mask
+from prop13_forecast.modeling.model import GrowthForecaster
+from prop13_forecast.reporting.charts import fan_chart, usd
+from prop13_forecast.reporting.export import export_figures, write_csv
 
 P = load_panel()
 if not P or not len(P.get("fy", [])):
     print("No data loaded yet: enter figures in data/*.csv, then run ingest and transform.")
-    sys.exit(0)  # not an error: the skeleton runs end to end before any data exists
+    sys.exit(0)  # not an error: nothing to do until data is loaded
 rng = np.random.default_rng(config.SCENARIO_SEED)
 H, N, Q = config.SCENARIO_HORIZON, config.SCENARIO_SIMS, config.SCENARIO_QUANTILES
 fit_ok = fit_mask(P["fy"], config.SHOCK_FYS)
-fy_label = lambda v: f"FY{int(v) % 100:02d}"  # noqa: E731
-units = lambda v: f"{v / 1e3:,.0f}K"  # noqa: E731
+fy_label = lambda v: f"FY{int(v) % 100:02d}"
+units = lambda v: f"{v / 1e3:,.0f}K"
 
 pages, summary = [], []
 for key, t in config.FORECAST_TARGETS.items():

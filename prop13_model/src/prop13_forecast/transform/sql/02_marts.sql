@@ -4,12 +4,6 @@ create or replace table marts.bls_fy as
 select series_id, fiscal_year(month_start) as fy, avg(value) as value, count(*) as n_months
 from staging.bls_month group by all;
 
--- Government equity (A4): completions by city, latest year first.
-create or replace table marts.hcd_completions_by_city as
-select fy, calendar_year, jurisdiction, completed_units
-from staging.hcd_completions
-order by fy desc, completed_units desc, jurisdiction;
-
 -- California modeling panel: one row per fiscal year ------------------------------
 -- Real dollars use the U.S. city average CPI-U (config.BLS_SERIES 'cpi_us'), expressed in 2026 dollars (October 2026 prices).
 create or replace table marts.ca_fy_panel as

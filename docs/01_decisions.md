@@ -67,6 +67,7 @@ path (`config.APPROVAL_PATHS`) but does not score opposition.
 | Growth rates, not levels | Levels of trending series correlate by accident | Regressing levels |
 | "Same as last year" must be beaten by 10% | ~20 yearly points can't tell a small edge from luck | Lowest in-sample error |
 | **Prop 98 test as a named scenario** | It decides A3's state savings and it is close to all-or-nothing | A 0–1 range centered on 0.5 |
+| **A3 changes no proportions** | The new property tax from reassessment is split in today's proportions (BOE FY 2024-25: schools 53.5%, counties 14.1%, cities 12.2%, other 20.2%); only the state's savings under Prop 98 Tests 2/3 depend on the schools' part (group decision, 2026-11-29) | Re-weighting the split toward cities or counties |
 | **A4 is funded entirely by counties and special districts** | The extra 0.1% of each new home's assessed value comes out of the new home's 1% in proportion to the counties' (14.1%) and special districts' (20.2%) shares: on a $777K home, $319 from counties and $458 from districts (about 29% of each of their shares). Schools and ERAF are untouched, the state pays nothing, and statewide local revenue is unchanged (group decision, 2026-11-29; an earlier outline draft's ERAF-shift wording is dropped as inequitable). Chosen because it is the form most within the client's power: a statutory change to the property tax allocation needs a majority vote and no appropriation, so it is not exposed to the budget or to the deficits | A split with the state paying 66% (about $0.6B a year by year 10), the state paying all of it, taking it from ERAF, or counties or districts alone (71% or 49% of their share). To confirm: Prop 1A's text on shifts among local agencies (LAO's 2004 analysis suggests the state may shift among non-educational agencies) and which Senate committee hears the bill |
 | A2 counts only measures that reached the ballot | No data exists on measures never placed on the ballot | Guessing a "discouraged measures" effect |
 | Results gated on sourced inputs | A result built on a placeholder reads as a finding | Reporting with a footnote |
@@ -93,6 +94,9 @@ Removed as unused or replaced (the code, tests and docs were updated together):
 | `a4_net_new_units` (an input row) | A4's units now come from the Part 1 forecast |
 | `scenarios.share_paths`, `evaluation.rmse`, `stats.spearman`, `charts.pct` | Unused (left over from the template model) |
 | The unincorporated-county rows in A4's by-city table | A4's allocation goes to cities; counties' unincorporated areas were about 11% of 2025 completions |
+| `marts.hcd_completions_by_city` and `outputs/tables/hcd_completions_by_city.csv` | Nothing read them: A4's by-city table reads the HCD file directly, and the statewide series is DOF's |
+| The old `outputs/tables/impact_evidence_gaps.csv` | A stale file from when inputs were assumptions; the script now writes it only when an input lacks a source and deletes it otherwise |
+| 31 unused `noqa` markers, the "skeleton" comments, and the CEDA abbreviation | Left over from earlier designs; ruff's `RUF100` rule now flags any unused `noqa` |
 | Earlier: the chosen what-if levels, `impact_phases.csv`, the assumed A2 and A3 inputs, `av_annual_increase_cap` | Replaced by documented values (see the changes above) |
 
 Overlaps kept on purpose: the exhibits read `data/status_quo/city_tax_revenue_fy.csv` (a derived file) while the warehouse reads

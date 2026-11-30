@@ -42,3 +42,10 @@ def test_save_records_the_source(tmp_path):
     at.save([{"a": 1}], tmp_path / "d.csv", source={"url": "https://example.org/api"})
     meta = json.loads((tmp_path / "d_source.json").read_text())[0]
     assert meta["url"] == "https://example.org/api" and meta["rows"] == 1 and "pulled_utc" in meta
+
+
+def test_json_rows_reads_the_top_level_list_or_the_list_under_a_key(monkeypatch):
+    monkeypatch.setattr(at, "get_json", lambda url, params=None: {"data": [{"a": 1}], "n": 1})
+    assert at.json_rows("u", rows_key="data") == [{"a": 1}]
+    monkeypatch.setattr(at, "get_json", lambda url, params=None: [{"a": 2}])
+    assert at.json_rows("u") == [{"a": 2}]

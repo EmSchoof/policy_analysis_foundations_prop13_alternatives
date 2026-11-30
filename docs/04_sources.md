@@ -14,7 +14,6 @@ data file or model input is added to the code without being listed here.
 |---|---|
 | APR | Housing Element Annual Progress Report (HCD) |
 | BOE | California State Board of Equalization |
-| CEDA | California Elections Data Archive (local measure results) |
 | CPI | Consumer Price Index (BLS) |
 | ERAF | Educational Revenue Augmentation Fund (county funds that shift property tax to schools) |
 | HCD | California Department of Housing and Community Development |

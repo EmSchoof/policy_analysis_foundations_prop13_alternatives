@@ -49,7 +49,7 @@ def download(source: Source, folder: Path, timeout: int = 120) -> Path:
     """Download one PDF into `folder` and confirm it is a PDF."""
     path = folder / f"{source.name}.pdf"
     req = urllib.request.Request(source.url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req, timeout=timeout) as r, open(path, "wb") as f:  # noqa: S310 (https)
+    with urllib.request.urlopen(req, timeout=timeout) as r, open(path, "wb") as f:
         shutil.copyfileobj(r, f)
     if path.read_bytes()[:5] != b"%PDF-":
         raise ValueError(f"{source.url} did not return a PDF")

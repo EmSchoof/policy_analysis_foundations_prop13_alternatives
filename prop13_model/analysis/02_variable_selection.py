@@ -28,7 +28,7 @@ from prop13_forecast.modeling.model import GrowthForecaster
 P = load_panel()
 if not P or not len(P.get("fy", [])):
     print("No data loaded yet: enter figures in data/*.csv, then run ingest and transform.")
-    sys.exit(0)  # not an error: the skeleton runs end to end before any data exists
+    sys.exit(0)  # not an error: nothing to do until data is loaded
 fy = P["fy"]
 fit_ok = fit_mask(fy, config.SHOCK_FYS)
 scored = ~shock_mask(fy, config.SHOCK_FYS)

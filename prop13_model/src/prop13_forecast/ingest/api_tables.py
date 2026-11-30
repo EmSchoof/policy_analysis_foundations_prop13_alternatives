@@ -36,7 +36,7 @@ def get_json(url: str, params: dict | None = None, timeout: int = 120, retries: 
     req = urllib.request.Request(full, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
     for attempt in range(retries):
         try:
-            with urllib.request.urlopen(req, timeout=timeout) as r:  # noqa: S310 (https data APIs)
+            with urllib.request.urlopen(req, timeout=timeout) as r:
                 return json.load(r)
         except (TimeoutError, urllib.error.URLError):
             if attempt == retries - 1:

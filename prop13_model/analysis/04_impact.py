@@ -21,11 +21,11 @@ import numpy as np
 
 matplotlib.use("Agg")
 
-from prop13_forecast import config  # noqa: E402
-from prop13_forecast.ingest.sources import read_reference  # noqa: E402
-from prop13_forecast.modeling import impact, status_quo_units  # noqa: E402
-from prop13_forecast.reporting.charts import pathway_chart, tornado_chart, usd  # noqa: E402
-from prop13_forecast.reporting.export import export_figures, write_csv  # noqa: E402
+from prop13_forecast import config
+from prop13_forecast.ingest.sources import read_reference
+from prop13_forecast.modeling import impact, status_quo_units
+from prop13_forecast.reporting.charts import pathway_chart, tornado_chart, usd
+from prop13_forecast.reporting.export import export_figures, write_csv
 
 A = impact.load_assumptions(config.IMPACT_ASSUMPTIONS)
 years = np.arange(1, config.IMPACT_YEARS + 1)  # years since implementation
@@ -45,7 +45,11 @@ write_csv(
     config.TABLES_DIR / "impact_inputs_used.csv",
 )  # fmt: skip
 gaps = impact.evidence_gaps(A)
-write_csv(gaps, config.TABLES_DIR / "impact_evidence_gaps.csv")
+gaps_file = config.TABLES_DIR / "impact_evidence_gaps.csv"
+if gaps:
+    write_csv(gaps, gaps_file)
+else:
+    gaps_file.unlink(missing_ok=True)  # no gaps: do not leave an old file behind
 print(f"{len(gaps)} of {len(A)} inputs lack a source (impact_evidence_gaps.csv)")
 
 # %% [markdown]
@@ -183,16 +187,12 @@ units_file = config.STATUS_QUO_DIR / "dof_net_new_housing_units.csv"
 a4_units = status_quo_units.paths(units_file, units_model, len(years), config.IMPACT_SIMS,
                                   np.random.default_rng(config.IMPACT_SEED))  # fmt: skip
 SIM = dict(SIM, a4_units=a4_units)
-summary = []
-for name, offset in PROP98.items():
-    res = impact.simulate(A, years, config.IMPACT_SIMS, np.random.default_rng(config.IMPACT_SEED),
-                          prop98_offset=offset, **SIM)  # fmt: skip
-    summary += [{"prop98": name, **r} for r in impact.summarize(res, ready)]
-write_csv(summary, config.TABLES_DIR / "impact_summary.csv")
+res = impact.simulate(A, years, config.IMPACT_SIMS, np.random.default_rng(config.IMPACT_SEED), **SIM)
+write_csv(impact.summarize(res, ready), config.TABLES_DIR / "impact_summary.csv")
 
 labels = {k: a.label for k, a in A.items()}
 for alt in ready:
-    rows = impact.tornado(A, years, f"{alt}_local_revenue", prop98_offset=1.0,
+    rows = impact.tornado(A, years, f"{alt}_local_revenue",
                           **dict(SIM, a4_units=np.median(a4_units, axis=0)[None, :]))  # fmt: skip
     pages.append((f"impact_tornado_{alt}", tornado_chart(
         rows, labels, title=f"{impact.label(alt)}: what moves new local revenue",

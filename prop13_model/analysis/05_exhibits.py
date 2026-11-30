@@ -18,12 +18,12 @@ import matplotlib
 
 matplotlib.use("Agg")
 
-from prop13_forecast import config  # noqa: E402
-from prop13_forecast.ingest.impact_inputs import a2_reported  # noqa: E402
-from prop13_forecast.modeling import exhibits as ex  # noqa: E402
-from prop13_forecast.modeling import impact, prices  # noqa: E402
-from prop13_forecast.reporting.charts import BASELINE, lines_chart, pathway_chart, usd  # noqa: E402
-from prop13_forecast.reporting.export import export_figures, write_csv  # noqa: E402
+from prop13_forecast import config
+from prop13_forecast.ingest.impact_inputs import a2_reported
+from prop13_forecast.modeling import exhibits as ex
+from prop13_forecast.modeling import impact, prices
+from prop13_forecast.reporting.charts import BASELINE, lines_chart, pathway_chart, usd
+from prop13_forecast.reporting.export import export_figures, write_csv
 
 PATH = config.STATUS_QUO_DIR / "city_tax_revenue_fy.csv"
 if not PATH.exists():
@@ -34,8 +34,8 @@ if not PATH.exists():
 
 fy, series = ex.load_status_quo(PATH)
 first, last = int(fy[0]), int(fy[-1])
-fy_label = lambda v: f"FY{int(v) % 100:02d}"  # noqa: E731
-esc = lambda s: s.replace("$", "\\$")  # noqa: E731  matplotlib reads text between two $ as math
+fy_label = lambda v: f"FY{int(v) % 100:02d}"
+esc = lambda s: s.replace("$", "\\$")
 SRC = (
     "Source: California State Controller's Office (2026), City - Revenues; U.S. Bureau of Labor Statistics "
     "(2026), CPI-U. Links for every exhibit: outputs/tables/exhibit_sources.csv"

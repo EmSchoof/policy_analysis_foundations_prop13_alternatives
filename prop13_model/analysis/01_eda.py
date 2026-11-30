@@ -4,7 +4,7 @@
 # Question: what do California cities' property tax and sales tax revenue and the state's housing
 # completions look like over time, and are their growth rates stable enough to forecast?
 #
-# SKELETON: runs on an empty warehouse and says what is missing. Once data is loaded it plots each
+# Runs on an empty warehouse and says what is missing. Once data is loaded it plots each
 # target's real level and real growth (shock years marked) and tests growth for a unit root.
 #
 #   python analysis/01_eda.py      (after ingest + transform)
@@ -26,7 +26,7 @@ from prop13_forecast.modeling.features import shock_mask
 P = load_panel()
 if not P or not len(P.get("fy", [])):
     print("No data loaded yet: enter figures in data/*.csv, then run ingest and transform.")
-    sys.exit(0)  # not an error: the skeleton runs end to end before any data exists
+    sys.exit(0)  # not an error: nothing to do until data is loaded
 
 config.EDA_DIR.mkdir(parents=True, exist_ok=True)
 

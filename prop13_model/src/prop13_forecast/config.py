@@ -1,7 +1,4 @@
-"""Single source of truth for paths, sources, the alternatives' design and report settings.
-
-SKELETON: the structure matches the final model.
-"""
+"""Single source of truth for paths, sources, the alternatives' design and report settings."""
 
 from __future__ import annotations
 

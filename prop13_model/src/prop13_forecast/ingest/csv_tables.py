@@ -26,7 +26,7 @@ USER_AGENT = "data-client"
 def stream_csv(url: str, timeout: int = 600) -> Iterator[dict]:
     """Rows of a remote CSV as dicts, read as a stream (redirects are followed)."""
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req, timeout=timeout) as r:  # noqa: S310 (https data portal)
+    with urllib.request.urlopen(req, timeout=timeout) as r:
         yield from csv.DictReader(io.TextIOWrapper(r, encoding="utf-8-sig", newline=""))
 
 

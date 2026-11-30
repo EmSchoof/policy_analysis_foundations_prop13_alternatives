@@ -27,10 +27,11 @@ stability); cost = change in state General Fund spending (positive = cost to the
   A4 Housing growth allocation   net new units (the Part 1 housing forecast) x value of a new home x 0.1%,
                                  for 10 years per cohort -> city revenue, funded entirely by counties and
                                  special districts out of the new home's 1%, in proportion to their shares
-                                 (`county_share`, `other_share`). Schools (ERAF) are untouched. No state cost,
-                                 whatever the Prop 98 test; statewide local revenue is unchanged.
+                                 (`county_share`, `other_share`). Schools (ERAF) are untouched. No state cost;
+                                 statewide local revenue is unchanged.
 
-The Prop 98 offset is a named scenario (config.PROP98_SCENARIOS), not a range. Outputs are in dollars as
+The Prop 98 offset (config.PROP98_SCENARIOS, a named scenario, not a range) matters only for A3's state
+savings, which are not simulated. Outputs are in dollars as
 reported by their sources (A2 amounts are each city's own nominal estimate; A4 values are held at their
 value at completion: the 2% cap would raise them at most 2% a year, which is not modeled). Not modeled
 (stated, not hidden): deals restructured to avoid A3; measures that would not be placed on the ballot at
@@ -130,7 +131,8 @@ def load_assumptions(path: Path) -> dict[str, Assumption]:
 # of these has a source (see `evidence_gaps`); otherwise it would be a guess.
 INPUTS_BY_ALT = {
     "A2": ("a2_measures_per_year", "a2_revenue_per_measure"),
-    "A3": ("prop_tax_rate", "school_share", "city_share"),  # what-if only; never simulated
+    # A3: what-if only; never simulated. The new tax is split in today's proportions (BOE shares of the 1%)
+    "A3": ("prop_tax_rate", "school_share", "city_share", "county_share", "other_share"),
     # A4: units per year come from the Part 1 housing forecast
     "A4": ("a4_new_unit_av", "a4_extra_share", "county_share", "other_share"),
 }
@@ -241,8 +243,9 @@ def what_if_scenarios(A: dict[str, Assumption], benchmarks: dict) -> tuple[list[
 
     local revenue = the documented estimate in 2026 dollars (CPI-U, from the estimate's year = the
     benchmark's `period`); added taxable value = estimate / 1% rate;
-    city revenue = estimate x city share; state savings under Prop 98 Tests 2/3 = estimate x school share.
-    Returns (rows, blocked).
+    The new tax is distributed in today's proportions (BOE's shares of the 1%: schools, counties, cities,
+    other), so A3 changes no one's proportion: each recipient's revenue = estimate x its share, and the
+    state's savings under Prop 98 Tests 2/3 = the schools' part. Returns (rows, blocked).
     """
     c = _Collector(A)
     for key, name in A3_WHAT_IF_LEVELS.items():
@@ -258,7 +261,10 @@ def what_if_scenarios(A: dict[str, Assumption], benchmarks: dict) -> tuple[list[
                 "dollar_year": year,
                 "local_revenue": rev,
                 "added_taxable_value": rev / A["prop_tax_rate"].mode,
+                "school_revenue": rev * A["school_share"].mode,
+                "county_revenue": rev * A["county_share"].mode,
                 "city_revenue": rev * A["city_share"].mode,
+                "other_revenue": rev * A["other_share"].mode,
                 "state_savings_tests_2_3": rev * A["school_share"].mode,
             },
         )
@@ -335,11 +341,10 @@ def simulate(
     years: np.ndarray,
     n: int,
     rng: np.random.Generator,
-    prop98_offset: float,
     allocation_years: int,
     a4_units: np.ndarray,
 ) -> Result:
-    """One Prop 98 scenario (`prop98_offset`): run once per entry in config.PROP98_SCENARIOS.
+    """Simulate A2 and A4 for `n` draws.
 
     a4_units: (n, len(years)) net new housing units per year, the Part 1 status-quo forecast
     (`modeling/status_quo_units.paths`)."""
@@ -355,7 +360,7 @@ def simulate(
 
     # A4: each year's homes earn the extra share for `allocation_years` years. Counties and special districts
     # fund all of it out of the new home's 1%, in proportion to their shares (schools and ERAF are
-    # untouched), so the state pays nothing, whatever the Prop 98 test, and local revenue is unchanged.
+    # untouched), so the state pays nothing and local revenue is unchanged.
     new_value = a4_units * d["a4_new_unit_av"][:, None]
     a4 = cohort_sum(new_value, zero, allocation_years) * d["a4_extra_share"][:, None]
     non_city = (d["county_share"] + d["other_share"])[:, None]

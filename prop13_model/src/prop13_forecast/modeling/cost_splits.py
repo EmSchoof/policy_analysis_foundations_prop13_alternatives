@@ -9,6 +9,10 @@ Yardsticks (each payer's own base):
   counties          their statewide general county property tax revenue (BOE)
   special districts the same, for "other" local agencies (BOE)
 Counties and districts are also shown against what they would receive of the new homes' own property tax.
+
+The model also solves for the most even split (`equitable_splits`): the one where every payer bears the same
+share of its own base. It is the closed-form minimum of the spread between payers' burdens (the split
+proportional to the bases). Schools play no part in any split here.
 """
 
 from __future__ import annotations
@@ -55,10 +59,22 @@ def split_burdens(allocation: float, split: tuple[float, float, float], b: Bases
     }
 
 
+def proportional_to(weights: tuple[float, float, float]) -> tuple[float, float, float]:
+    """The split proportional to (state, counties, other) weights: it makes every payer's burden, measured
+    against the same weights, equal, so it minimizes the spread between payers."""
+    total = sum(weights)
+    return (weights[0] / total, weights[1] / total, weights[2] / total)
+
+
 def equal_burden(b: Bases) -> tuple[float, float, float]:
-    """The split in which every payer bears the same share of its own yardstick: proportional to the bases."""
-    total = b.deficit + b.county_revenue + b.other_revenue
-    return (b.deficit / total, b.county_revenue / total, b.other_revenue / total)
+    """Every payer bears the same share of its own base: the state of the deficit, counties and districts of
+    their statewide property tax revenue."""
+    return proportional_to((b.deficit, b.county_revenue, b.other_revenue))
+
+
+def equitable_splits(b: Bases) -> dict[str, tuple[float, float, float]]:
+    """The model's solved split: every payer bears the same share of its own base."""
+    return {"Equal burden against each payer's own base (solved)": equal_burden(b)}
 
 
 def local_proportional(b: Bases, state_share: float = 0.0) -> tuple[float, float, float]:
@@ -69,11 +85,12 @@ def local_proportional(b: Bases, state_share: float = 0.0) -> tuple[float, float
 
 
 def named_splits(b: Bases) -> dict[str, tuple[float, float, float]]:
+    """Fixed reference splits plus the model's solved ones."""
     return {
         "All local, in proportion to shares (the repo's A4)": local_proportional(b),
         "State pays all": (1.0, 0.0, 0.0),
         "Equal thirds": (1 / 3, 1 / 3, 1 / 3),
-        "Equal burden against each payer's own base": equal_burden(b),
+        **equitable_splits(b),
     }
 
 

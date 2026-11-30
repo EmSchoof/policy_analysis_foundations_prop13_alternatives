@@ -2,8 +2,9 @@
 # # 06 - Exploratory: who could bear A4's cost? (not part of the report)
 #
 # A4's extra 0.1% could be paid by the state, counties and special districts in different proportions.
-# This writes every split on a grid, a few named splits and a sweep of the state's share, each with what
-# every payer bears against its own yardstick: the state against the LAO deficit, counties and districts
+# This writes every split on a grid, a few named splits (including the one the model solves for: every payer
+# bears the same share of its own base) and a sweep of the state's share, each with what every payer bears
+# against its own yardstick: the state against the LAO deficit, counties and districts
 # against their statewide property tax revenue (BOE). It does not score political feasibility: how much
 # opposition a burden draws cannot be measured from data.
 #
@@ -19,11 +20,11 @@ import numpy as np
 
 matplotlib.use("Agg")
 
-from prop13_forecast import config  # noqa: E402
-from prop13_forecast.modeling import cost_splits as cs  # noqa: E402
-from prop13_forecast.modeling import impact, prices, status_quo_units  # noqa: E402
-from prop13_forecast.reporting.charts import BASELINE, lines_chart, usd  # noqa: E402
-from prop13_forecast.reporting.export import export_figures, write_csv  # noqa: E402
+from prop13_forecast import config
+from prop13_forecast.modeling import cost_splits as cs
+from prop13_forecast.modeling import impact, prices, status_quo_units
+from prop13_forecast.reporting.charts import BASELINE, lines_chart, usd
+from prop13_forecast.reporting.export import export_figures, write_csv
 
 A = impact.load_assumptions(config.IMPACT_ASSUMPTIONS)
 units_model = config.MODELS_DIR / "completed_units_model.json"
@@ -35,12 +36,14 @@ units_file = config.STATUS_QUO_DIR / "dof_net_new_housing_units.csv"
 a4_units = status_quo_units.paths(units_file, units_model, len(years), config.IMPACT_SIMS,
                                   np.random.default_rng(config.IMPACT_SEED))  # fmt: skip
 res = impact.simulate(A, years, config.IMPACT_SIMS, np.random.default_rng(config.IMPACT_SEED),
-                      prop98_offset=0.0, allocation_years=config.ALLOCATION_YEARS,
+                      allocation_years=config.ALLOCATION_YEARS,
                       a4_units=a4_units)  # fmt: skip
 allocation = float(np.median(res.series["A4_local_revenue"][:, -1]))
 
 # %%
 B = config.BENCHMARKS
+
+
 bases = cs.Bases(
     deficit=B["state_deficit_per_year"][1],
     county_revenue=prices.to_2026(
@@ -69,7 +72,7 @@ for r in named:
 # %%
 sweep = cs.sweep_state_share(allocation, bases)
 x = np.array([100 * r["state_share"] for r in sweep])
-pct = lambda v: f"{v:.1f}%"  # noqa: E731
+pct = lambda v: f"{v:.1f}%"
 fig = lines_chart(
     x,
     {

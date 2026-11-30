@@ -66,3 +66,12 @@ def test_the_yardsticks_are_the_documented_boe_and_lao_figures():
     assert b["counties_property_tax_revenue"][1] == pytest.approx(0.141 * 100.03e9, rel=0.005)
     assert b["other_property_tax_revenue"][1] == pytest.approx(0.202 * 100.03e9, rel=0.005)
     assert b["state_deficit_per_year"][1] == 15e9
+
+
+def test_the_solved_splits_minimize_the_spread_between_payers():
+    split = cs.equal_burden(B)
+    best = cs.split_burdens(912e6, split, B)["spread_pts"]
+    for row in cs.grid(912e6, B, 0.05):
+        assert row["spread_pts"] >= best - 1e-9  # nothing on the grid is more even than the solved split
+    assert set(cs.equitable_splits(B)) <= set(cs.named_splits(B))
+    assert list(cs.equitable_splits(B).values()) == [cs.equal_burden(B)]
