@@ -75,6 +75,7 @@ Each row carries its own `source`; the data checks fail on a row without one.
 | `dof_net_new_housing_units.csv` | Statewide net new housing units by calendar year, 2004-2025 (change between January 1 totals) | DOF E-8 (2000-2010), E-8 (2010-2020) and E-5 workbooks in `data/status_quo/` (dof.ca.gov blocks automated access); `ingest/dof_housing.py` |
 | `city_budget_gaps.csv` | City budget gaps, for comparison with what-if results | City budgets; the memo's news sources. One row entered (Los Angeles, approximate) |
 | `acs_new_home_value.csv` | California median value of owner-occupied homes built 2020 or later, by ACS survey year (2021–2024); the source of A4's value per new home | Census ACS 1-year, table B25107 (data.census.gov). Pulled by `ingest/acs_new_home_value.py` |
+| `spur_permits_by_property_tax_share.csv` | Bay Area homes permitted per year (2015–2018) by thirds of cities ranked by the share of property tax they keep; the source of A4's housing what-if (high case). A correlation across cities, not a causal effect | SPUR and California Forward (2020), *Does State Tax Policy Discourage Housing Production?*, Figure 4 (spur.org); the low case (no effect) rests on the LAO finding of scant evidence that fiscal incentives drive land use, as reported by CalMatters (Oct 2020) |
 | `a2/ballot_stated_revenue.csv` | The city's own estimate of annual revenue for each failed city special tax from 2018 on, with the document and link for each | County election offices' voter information guides and sample ballots; city clerks and councils. Official documents only |
 
 ## 4. Model inputs (`impact_assumptions.csv`)
@@ -104,9 +105,11 @@ Jobs-Housing Balance program (HCD, 2007).
 
 | What | Where | Built by |
 |---|---|---|
-| Status-quo fan charts, revenue stability | `outputs/charts/`, `outputs/tables/revenue_stability.csv` | `analysis/03_scenarios.py` |
-| Break-even, what-if, feasibility, evidence gaps | `outputs/charts/impact_*`, `outputs/tables/impact_*`, `feasibility_approval_paths.csv` | `analysis/04_impact.py` |
-| A4 allocation by city | `outputs/tables/a4_allocation_by_city.csv` | `analysis/04_impact.py` |
+| Status-quo forecasts and stability | `outputs/tables/scenarios_summary.csv`, `outputs/tables/revenue_stability.csv` | `analysis/03_scenarios.py` |
+| Each alternative against the status quo, draw by draw | `outputs/tables/impact_paired_by_year.csv` | `analysis/04_impact.py` (reads the draws saved by `03_scenarios.py`) |
+| One-page overview charts, per alternative | `outputs/charts/` (a1 … a4) | `analysis/07_overviews.py` |
+| Break-even, what-if, feasibility, evidence gaps | `outputs/charts/all_alternatives/`, `outputs/tables/impact_*`, `feasibility_approval_paths.csv` | `analysis/04_impact.py` |
+| A4 allocation by city; A4 housing what-if | `outputs/tables/a4_allocation_by_city.csv`, `outputs/tables/a4_housing_what_if.csv` | `analysis/04_impact.py` |
 | Warehouse | `data/warehouse/` (not tracked) | `ingest/run.py`, `transform/run.py` |
 
 ## Open items

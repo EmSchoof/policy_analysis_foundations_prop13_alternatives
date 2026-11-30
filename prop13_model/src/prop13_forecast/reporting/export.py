@@ -6,24 +6,22 @@ from __future__ import annotations
 import csv
 from pathlib import Path
 
-from matplotlib.backends.backend_pdf import PdfPages
-
 from prop13_forecast import config
 
 
-def export_figures(pages: list[tuple[str, object]], out_dir: Path, *, suffix: str, pdf_name: str) -> None:
-    """Each figure -> <key><suffix>.png (200 dpi) + .svg, and all of them -> one PDF.
+def chart_key(alt: str, name: str) -> str:
+    """Page key that files a chart in the folder of the alternative it is for ("A1".."A4", or "all")."""
+    return f"{config.CHART_FOLDERS[alt]}/{name}"
 
-    Output is byte-for-byte reproducible: no timestamps, and fixed SVG element IDs
-    (svg.hashsalt), so rerunning with unchanged results leaves git clean.
-    """
-    out_dir.mkdir(parents=True, exist_ok=True)
-    with PdfPages(out_dir / pdf_name, metadata={"CreationDate": None, "ModDate": None}) as pdf:
-        for key, fig in pages:
-            fig.savefig(out_dir / f"{key}{suffix}.png", dpi=200)
-            fig.savefig(out_dir / f"{key}{suffix}.svg", metadata={"Date": None})
-            pdf.savefig(fig)
-    print(f"Exported {len(pages)} chart(s) + {pdf_name} to {out_dir.relative_to(config.ROOT)}/")
+
+def export_figures(pages: list[tuple[str, object]], out_dir: Path, *, suffix: str = "") -> None:
+    """Each figure -> <key><suffix>.png (200 dpi); a key like "a4_housing_allocation/name" makes the folder.
+    PNG only: no SVG or PDF copies are written."""
+    for key, fig in pages:
+        path = out_dir / f"{key}{suffix}.png"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        fig.savefig(path, dpi=200)
+    print(f"Exported {len(pages)} chart(s) to {out_dir.relative_to(config.ROOT)}/")
 
 
 def write_csv(rows: list[dict], path: Path) -> None:

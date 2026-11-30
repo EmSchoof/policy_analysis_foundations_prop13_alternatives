@@ -31,7 +31,14 @@ PIPELINES_DIR = ROOT / ".dlt_pipelines"  # dlt state (git-ignored)
 
 # Outputs: everything the pipeline writes
 OUTPUTS_DIR = ROOT / "outputs"
-CHARTS_DIR = OUTPUTS_DIR / "charts"  # deliverable PNG / SVG / PDF
+CHARTS_DIR = OUTPUTS_DIR / "charts"  # deliverable PNGs, one folder per alternative (CHART_FOLDERS)
+CHART_FOLDERS = {
+    "A1": "a1_status_quo",
+    "A2": "a2_special_tax_threshold",
+    "A3": "a3_reassessment",
+    "A4": "a4_housing_allocation",
+    "all": "all_alternatives",  # charts that compare the alternatives
+}
 TABLES_DIR = OUTPUTS_DIR / "tables"  # charted numbers + analysis-ready marts as CSV
 MODELS_DIR = OUTPUTS_DIR / "models"  # fitted model JSON
 EDA_DIR = OUTPUTS_DIR / "eda"  # exploratory figures (git-ignored)
@@ -89,10 +96,12 @@ SCENARIO_HORIZON = 10  # fiscal years ahead
 SCENARIO_SIMS = 20_000
 SCENARIO_SEED = 554
 SCENARIO_QUANTILES = (0.10, 0.50, 0.90)
+STATUS_QUO_PATHS = DATA_DIR / "warehouse" / "status_quo_paths.npz"  # simulated status-quo draws (not tracked)
 
 # ---- Parts 2-4: the alternatives ---------------------------------------------
 IMPACT_ASSUMPTIONS = DATA_DIR / "impact_assumptions.csv"
-IMPACT_INPUT_FILES = (IMPACT_ASSUMPTIONS,)
+SPUR_PERMITS = A4_DIR / "spur_permits_by_property_tax_share.csv"  # A4 housing what-if (high case)
+IMPACT_INPUT_FILES = (IMPACT_ASSUMPTIONS, SPUR_PERMITS)
 
 # Alternatives are projected as years since implementation (year 1 to 10), not calendar years: no start
 # date is assumed.

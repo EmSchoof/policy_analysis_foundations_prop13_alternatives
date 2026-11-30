@@ -1,0 +1,4 @@
+group,cities,single_family_permits_per_year,multi_family_permits_per_year,total_permits_per_year,source
+Bottom third (lowest share of property tax kept),33,1597,1801.5,3398.5,"SPUR and California Forward (2020), Does State Tax Policy Discourage Housing Production?, Figure 4, p. 7; Bay Area cities, building permits 2015-2018 (CBIA), property tax shares (State Controller)"
+Middle third,33,3465.25,5544.75,9010,same table
+Top third (highest share of property tax kept),33,2256,5380.5,7636.5,same table

@@ -72,6 +72,9 @@ path (`config.APPROVAL_PATHS`) but does not score opposition.
 | A2 counts only measures that reached the ballot | No data exists on measures never placed on the ballot | Guessing a "discouraged measures" effect |
 | Results gated on sourced inputs | A result built on a placeholder reads as a finding | Reporting with a footnote |
 | **Part 1 feeds A4** | A4's homes per year are the same "if nothing changes" housing forecast as Part 1, so the parts agree; a separate range would make the two parts unrelated | A4 units as the lowest, latest and highest year of history (it put the 2005 boom, an outlier, at the high end) |
+| **A4 housing what-if: low and high only** | No California study measures how much housing the allocation would induce. Low = no effect (LAO, as reported by CalMatters, 2020: scant evidence); high = the gap between Bay Area cities that keep the most and least property tax (SPUR and California Forward, 2020), as an upper bound. No middle level because none has a source (group decision, 2026-11-29) | England's New Homes Bonus levels (0 / 6 / 11%), and the NMHC (2025) take-up shares: neither is a California effect |
+| **One set of draws for the status quo and the alternatives** | Step 03 saves its simulated paths and step 04 runs A2, A3 and A4 on them, so each comparison is made within the same simulated futures and the added amount has its own range (group request, 2026-11-29). The status-quo series are still independent of each other because the saved errors carry no years. A3 stays a what-if: a fixed documented amount added to every world, not simulated | Separate simulations compared only at their middle estimates |
+| **Overviews for non-technical readers** | One plain-words page per part, each alternative compared with doing nothing; the technical charts they replace were removed | Separate fan, tornado and table charts |
 | **Documented values only** | Every input and what-if level comes from a document or data file | Chosen "small / middle / large" steps and team assumptions |
 | A2 is a floor | 15 of 30 measures since 2018 have no city-reported figure; none is filled in | Applying the average to the unreported measures |
 | A4 values held at completion | The 2% cap raises assessed value at most 2% a year; growth is not modeled | A real-growth assumption |
@@ -96,6 +99,8 @@ Removed as unused or replaced (the code, tests and docs were updated together):
 | The unincorporated-county rows in A4's by-city table | A4's allocation goes to cities; counties' unincorporated areas were about 11% of 2025 completions |
 | `marts.hcd_completions_by_city` and `outputs/tables/hcd_completions_by_city.csv` | Nothing read them: A4's by-city table reads the HCD file directly, and the statewide series is DOF's |
 | The old `outputs/tables/impact_evidence_gaps.csv` | A stale file from when inputs were assumptions; the script now writes it only when an input lacks a source and deletes it otherwise |
+| SVG and PDF copies of every chart (16 files) and the code that wrote them | Only the PNGs are used; `export_figures` now writes PNGs only |
+| The fan charts, the exhibit 1–2 charts, the tornado charts, the A3 what-if table chart and `charts.fan_chart` / `charts.tornado_chart` / `impact.tornado` | Replaced by the one-page overviews (`analysis/07_overviews.py`); the tables behind them are kept |
 | 31 unused `noqa` markers, the "skeleton" comments, and the CEDA abbreviation | Left over from earlier designs; ruff's `RUF100` rule now flags any unused `noqa` |
 | Earlier: the chosen what-if levels, `impact_phases.csv`, the assumed A2 and A3 inputs, `av_annual_increase_cap` | Replaced by documented values (see the changes above) |
 

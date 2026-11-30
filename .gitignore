@@ -47,7 +47,7 @@ outputs/eda/
 
 # Tracked on purpose:
 #   data/*.csv          reference figures + alternatives-model inputs (docs/02_methods.md A6)
-#   outputs/charts/     deliverable charts (PNG, SVG, PDF)
+#   outputs/charts/     deliverable charts (PNG)
 #   outputs/tables/     every charted number as CSV
 #   outputs/models/     fitted status-quo models (small, reviewable)
 # Every source is registered in docs/04_sources.md.

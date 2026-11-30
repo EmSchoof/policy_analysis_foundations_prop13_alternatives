@@ -163,12 +163,10 @@ def test_a4_hand_calc(A, sim):
     np.testing.assert_allclose(r.series["A4_local_revenue"][0], per_year * np.arange(1, len(YEARS) + 1))
 
 
-def test_summary_and_tornado_run(A, res, sim):
+def test_summary_runs(res):
     rows = impact.summarize(res)
     assert all(r["p10"] <= r["p50"] <= r["p90"] for r in rows)
     assert {r["series"][:2] for r in impact.summarize(res, ("A4",))} == {"A4"}
-    tor = impact.tornado(A, YEARS, "A2_local_revenue", **sim, a4_units=units(1))
-    assert tor and abs(tor[0][2] - tor[0][1]) >= abs(tor[-1][2] - tor[-1][1])
 
 
 def test_self_funding_matches_the_simulated_state_cost(A, sim):

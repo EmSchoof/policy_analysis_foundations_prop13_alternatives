@@ -24,7 +24,7 @@ from prop13_forecast import config
 from prop13_forecast.modeling import cost_splits as cs
 from prop13_forecast.modeling import impact, prices, status_quo_units
 from prop13_forecast.reporting.charts import BASELINE, lines_chart, usd
-from prop13_forecast.reporting.export import export_figures, write_csv
+from prop13_forecast.reporting.export import chart_key, export_figures, write_csv
 
 A = impact.load_assumptions(config.IMPACT_ASSUMPTIONS)
 units_model = config.MODELS_DIR / "completed_units_model.json"
@@ -92,4 +92,4 @@ fig = lines_chart(
     fmt=pct,
     x_label=lambda v: f"{int(v)}%",
 )
-export_figures([("a4_cost_splits", fig)], config.CHARTS_DIR, suffix="", pdf_name="a4_cost_splits.pdf")
+export_figures([(chart_key("A4", "cost_splits"), fig)], config.CHARTS_DIR)

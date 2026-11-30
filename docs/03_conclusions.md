@@ -6,11 +6,14 @@
 > **A4** Housing growth allocation.
 
 > Sections 1–4 are generated from sourced inputs; section 5 lists what is still missing. Cells marked TODO are the
-> group's to write. The charts reflect the last model run and refresh at the next
+> group's to write. Each section opens with a one-page overview chart for non-technical readers; the alternatives'
+> charts compare each alternative with doing nothing, both run on the same simulated futures (the line is the likely range). A3 stays a what-if: the documented estimates are fixed amounts, so its range is the status quo's. The charts reflect the last model run and refresh at the next
 > single run. Regenerate with `pnpm nx run prop13-forecast:report`
 > (from `prop13_model/`).
 
 ## 1. If nothing changes (status quo, A1)
+
+![If nothing changes](../outputs/charts/a1_status_quo/status_quo_overview.png)
 
 | Target | Selected model | Out-of-sample result |
 |---|---|---|
@@ -25,17 +28,29 @@ property tax swings less than sales tax, especially in recessions.
 
 ## 2. What each alternative must achieve
 
-![What each alternative must achieve](../outputs/charts/impact_break_even.png)
+![What each alternative must achieve](../outputs/charts/all_alternatives/impact_break_even.png)
 
-## 3. A3 what-if (not a prediction)
+## 3. The alternatives against doing nothing
 
-![A3 what-if](../outputs/charts/impact_what_if.png)
+### A2: 55% threshold
+
+![A2 overview](../outputs/charts/a2_special_tax_threshold/overview.png)
+
+### A3: proportional reassessment (what-if, not a prediction)
+
+![A3 overview](../outputs/charts/a3_reassessment/overview.png)
 
 **A3 what-if (documented estimates).** A3's data (company-owned property value, how often partial transfers happen)
 is not public, so A3 is not forecast. It is shown at the revenue estimates documented for similar policies: BOE's
 $26M a year (SB 259 (2016, failed)), BOE's $73M (AB 2372), and LAO's $6.5B–$11.5B (Prop 15, full commercial
 reassessment). Each is converted to added taxable value at the 1% rate; cities receive 12.2% and schools 53.5%
 (BOE, FY 2024-25). TODO: weigh this against the memo's "new, stable revenue" claim.
+
+### A4: housing growth allocation
+
+![A4 overview](../outputs/charts/a4_housing_allocation/overview.png)
+
+**A4 housing what-if (low and high).** Whether the allocation makes cities approve more homes is unknown, so it is shown as two bounds on top of the status-quo housing forecast. **Low:** no extra homes (the LAO found scant evidence that fiscal incentives drive California land use, as CalMatters reported in 2020). **High:** Bay Area cities that keep the most property tax permitted 2.2 times the homes of those that keep the least (SPUR and California Forward, 2020, Figure 4), so extra homes = forecast homes × 1.25. The high case compares cities that already differ and covers only the Bay Area: it is an upper bound, not a prediction. The allocation and the new homes' property tax scale with the homes built, so the high case raises them in the same proportion. `outputs/tables/a4_housing_what_if.csv`.
 
 **A4 precedent.** The Jobs-Housing Balance program paid $500–$1,300 per unit to 104 jurisdictions (LA received the
 largest award). Its budget was cut from $110M to $60M in 2001 and then eliminated, before $25M from Proposition 46

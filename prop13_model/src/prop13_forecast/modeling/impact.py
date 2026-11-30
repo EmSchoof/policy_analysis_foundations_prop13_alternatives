@@ -421,25 +421,3 @@ def summarize(res: Result, alts: tuple[str, ...] = SIMULATED, q=(0.10, 0.50, 0.9
         p = np.quantile(v, q)
         out.append({"metric": text, "series": key, "summary": how, "p10": p[0], "p50": p[1], "p90": p[2]})
     return out
-
-
-def tornado(A: dict[str, Assumption], years: np.ndarray, series: str, **sim) -> list[tuple]:
-    """One-at-a-time sensitivity of a series' window total (all inputs at mode, swing one).
-
-    Returns (key, value_at_low, value_at_high, value_at_mode), largest swing first.
-    """
-    rng = np.random.default_rng(0)
-    fixed = {k: a.fixed() for k, a in A.items()}
-
-    def run(assump):
-        return float(simulate(assump, years, 1, rng, **sim).series[series].sum())
-
-    base = run(fixed)
-    out = []
-    for k, a in A.items():
-        if a.low == a.high:
-            continue
-        lo, hi = run({**fixed, k: a.fixed(a.low)}), run({**fixed, k: a.fixed(a.high)})
-        if lo != hi:
-            out.append((k, lo, hi, base))
-    return sorted(out, key=lambda r: -abs(r[2] - r[1]))

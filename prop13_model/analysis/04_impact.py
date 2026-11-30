@@ -23,9 +23,9 @@ matplotlib.use("Agg")
 
 from prop13_forecast import config
 from prop13_forecast.ingest.sources import read_reference
-from prop13_forecast.modeling import impact, status_quo_units
-from prop13_forecast.reporting.charts import pathway_chart, tornado_chart, usd
-from prop13_forecast.reporting.export import export_figures, write_csv
+from prop13_forecast.modeling import exhibits, housing_what_if, impact, status_quo_units, worlds
+from prop13_forecast.reporting.charts import pathway_chart, usd
+from prop13_forecast.reporting.export import chart_key, export_figures, write_csv
 
 A = impact.load_assumptions(config.IMPACT_ASSUMPTIONS)
 years = np.arange(1, config.IMPACT_YEARS + 1)  # years since implementation
@@ -102,7 +102,7 @@ rows = [{"rec": t["alternative"][:2], "name": t["alternative"], "chain": t["item
 
 
 rows.sort(key=lambda r: r["rec"])
-pages.append(("impact_break_even", pathway_chart(
+pages.append((chart_key("all", "impact_break_even"), pathway_chart(
     rows, ("Alternative", "Target", "Value", "Compared with", "Inputs"),
     title="What each alternative must achieve",
     subtitle="Built only from the 1% rate, the proposal's design and the memo's benchmarks. "
@@ -122,24 +122,6 @@ pages.append(("impact_break_even", pathway_chart(
 scen, blocked_s = impact.what_if_scenarios(A, BENCH)
 write_csv(scen, config.TABLES_DIR / "impact_what_if_scenarios.csv")
 
-
-if blocked_s:
-    rows = blocked_rows(blocked_s)
-else:
-    rows = [{"rec": "A3", "name": impact.label("A3"), "chain": r["scenario"],
-             "kpi": f"{usd(r['local_revenue'])} a year on {usd(r['added_taxable_value'])} of added value",
-             "short": f"Cities: {usd(r['city_revenue'])} a year",
-             "long": f"State saves {usd(r['state_savings_tests_2_3'])} (Tests 2/3)"}
-            for r in scen]  # fmt: skip
-pages.append(("impact_what_if", pathway_chart(
-    rows, ("Alternative", "Documented estimate", "Local revenue", "Cities", "State"),
-    title="A3 what-if (not a prediction)",
-    subtitle="A3's data is not public, so it is shown at revenue estimates documented for similar policies, "
-    "converted at the 1% rate.",
-    source="BOE on SB 259 (2016, failed) and AB 2372 (2014); LAO (2020) on Prop 15. "
-    "Shares of the 1%: BOE Publication 306 (FY 2024-25).",
-    height=1.8 + 0.75 * len(rows), xs=(0.0, 0.17, 0.38, 0.59, 0.80), widths=(20, 26, 26, 26, 26),
-    muted=("chain",))))  # fmt: skip
 
 # %% [markdown]
 # ## 5. Government equity (A4): which cities the allocation reaches
@@ -172,31 +154,73 @@ for alt in impact.SIMULATED:
         n = sum(g["alternative"].startswith(alt) for g in gaps)
         print(f"{impact.label(alt)}: no projected result reported; {n} unsourced input(s)")
 if not ready:
-    export_figures(pages, config.CHARTS_DIR, suffix="", pdf_name="impact.pdf")
+    export_figures(pages, config.CHARTS_DIR)
     sys.exit(0)
 
 # %% [markdown]
 # ## 7. Impact simulation, one run per Prop 98 scenario (reportable alternatives only)
 
 # %%
-# A4's net new housing units are the Part 1 status-quo forecast (analysis/02-03), so the parts agree.
-units_model = config.MODELS_DIR / "completed_units_model.json"
-if not units_model.exists():
-    print("A4: no housing model; run analysis/02_variable_selection.py first")
+# The status quo and the alternatives run on the SAME draws: step 03 saved the "if nothing changes" paths
+# (property tax, sales tax, net new housing units); A4's units are those paths, so draw i is one world.
+if not config.STATUS_QUO_PATHS.exists():
+    print("No status-quo draws; run analysis/03_scenarios.py first")
     sys.exit(1)
-units_file = config.STATUS_QUO_DIR / "dof_net_new_housing_units.csv"
-a4_units = status_quo_units.paths(units_file, units_model, len(years), config.IMPACT_SIMS,
-                                  np.random.default_rng(config.IMPACT_SEED))  # fmt: skip
+base = worlds.load_paths(config.STATUS_QUO_PATHS)
+n_draws = base["completed_units"].shape[0]
+a4_units = base["completed_units"][:, : len(years)]
 SIM = dict(SIM, a4_units=a4_units)
-res = impact.simulate(A, years, config.IMPACT_SIMS, np.random.default_rng(config.IMPACT_SEED), **SIM)
+res = impact.simulate(A, years, n_draws, np.random.default_rng(config.IMPACT_SEED), **SIM)
 write_csv(impact.summarize(res, ready), config.TABLES_DIR / "impact_summary.csv")
 
-labels = {k: a.label for k, a in A.items()}
-for alt in ready:
-    rows = impact.tornado(A, years, f"{alt}_local_revenue",
-                          **dict(SIM, a4_units=np.median(a4_units, axis=0)[None, :]))  # fmt: skip
-    pages.append((f"impact_tornado_{alt}", tornado_chart(
-        rows, labels, title=f"{impact.label(alt)}: what moves new local revenue",
-        subtitle="Each input swung from its low to its high value, all others at their likely value.",
-        source="data/impact_assumptions.csv", fmt=usd)))  # fmt: skip
-export_figures(pages, config.CHARTS_DIR, suffix="", pdf_name="impact.pdf")
+# A2 and A4 results year by year (middle estimate and likely range), for the overview charts
+BY_YEAR = ("A2_local_revenue", "A4_local_revenue", "A4_counties_forgo", "A4_other_districts_forgo",
+           "A4_new_home_property_tax", "A4_cities_new_tax", "A4_counties_new_tax", "A4_districts_new_tax",
+           "A4_schools_new_tax")  # fmt: skip
+by_year = []
+for name in BY_YEAR:
+    q = np.quantile(res.series[name], (0.10, 0.50, 0.90), axis=0)
+    by_year += [{"series": name, "year": int(y), "p10": q[0, k], "p50": q[1, k], "p90": q[2, k]}
+                for k, y in enumerate(years)]  # fmt: skip
+write_csv(by_year, config.TABLES_DIR / "impact_by_year.csv")
+
+# %% [markdown]
+# ## 8. A4 housing what-if: extra homes on top of the status-quo forecast (low = none, high = SPUR's gap)
+
+# %%
+ratio = housing_what_if.high_ratio(read_reference(config.SPUR_PERMITS))
+extra = housing_what_if.extra_units(a4_units, ratio)
+today = status_quo_units.observed_units(config.STATUS_QUO_DIR / "dof_net_new_housing_units.csv")[
+    -1
+]  # latest observed year
+what_if_rows = [{"year": 0, "case": "starting (latest observed year)", "base_p50": today,
+                 "extra_low": 0.0, "extra_high": 0.0, "ratio_high": ratio}]  # fmt: skip
+for k, y in enumerate(years):
+    b = np.quantile(a4_units[:, k], (0.10, 0.50, 0.90))
+    e = np.quantile(extra["high"][:, k], (0.10, 0.50, 0.90))
+    what_if_rows.append({"year": int(y), "case": "forecast", "base_p10": b[0], "base_p50": b[1],
+                         "base_p90": b[2], "extra_low": 0.0, "extra_high_p10": e[0],
+                         "extra_high_p50": e[1], "extra_high_p90": e[2], "ratio_high": ratio})  # fmt: skip
+write_csv(what_if_rows, config.TABLES_DIR / "a4_housing_what_if.csv")
+
+# %% [markdown]
+# ## 8b. Paired comparison: each alternative against the status quo, draw by draw
+
+# %%
+prop = base["city_property_tax"][:, : len(years)]
+sales = base["city_sales_tax"][:, : len(years)]
+other_now = exhibits.load_status_quo(config.STATUS_QUO_DIR / "city_tax_revenue_fy.csv")[1][
+    "other_taxes_real"
+][-1]
+total = prop + sales + other_now  # other taxes are not forecast: held at the latest year
+paired = worlds.paired_rows("A2_city_taxes", total, total + res.series["A2_local_revenue"], years)
+paired += worlds.paired_rows("A4_city_property_tax_low", prop, prop + res.series["A4_local_revenue"], years)
+paired += worlds.paired_rows(
+    "A4_city_property_tax_high", prop, prop + res.series["A4_local_revenue"] * ratio, years
+)
+paired += worlds.paired_rows("A4_new_homes_high", a4_units, a4_units * ratio, years)
+for r in scen:  # A3 is a fixed what-if: the same amount added in every world (cities' share of each estimate)
+    added = np.full_like(prop, float(r["city_revenue"]))
+    paired += worlds.paired_rows(f"A3_city_property_tax:{r['scenario']}", prop, prop + added, years)
+write_csv(paired, config.TABLES_DIR / "impact_paired_by_year.csv")
+export_figures(pages, config.CHARTS_DIR)

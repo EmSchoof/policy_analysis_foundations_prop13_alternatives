@@ -129,7 +129,11 @@ data source and where it lives in the repo.
 > The model's results are in `outputs/` and laid out in [Conclusions](docs/03_conclusions.md); the written findings
 > are the group's.
 
-[![What each alternative must achieve](outputs/charts/impact_break_even.png)](docs/03_conclusions.md)
+[![If nothing changes](outputs/charts/a1_status_quo/status_quo_overview.png)](docs/03_conclusions.md)
+
+Each alternative has a one-page overview against doing nothing: [A2](outputs/charts/a2_special_tax_threshold/overview.png) · [A3](outputs/charts/a3_reassessment/overview.png) · [A4](outputs/charts/a4_housing_allocation/overview.png).
+
+[![What each alternative must achieve](outputs/charts/all_alternatives/impact_break_even.png)](docs/03_conclusions.md)
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -174,7 +178,7 @@ policy_analysis_foundations_prop13_alternatives/
 ├── README.md · LICENSE           start here · MIT
 ├── docs/                         00 background · 01 decisions · 02 methods · 03 conclusions · 04 sources
 ├── outputs/                      what the model produces
-│   ├── charts/                   deliverable PNG · SVG · PDF
+│   ├── charts/                   deliverable PNGs, one folder per alternative (a1 … a4, all_alternatives)
 │   ├── tables/                   charted numbers + analysis-ready marts as CSV
 │   └── models/                   fitted status-quo models (JSON)
 ├── data/                         what goes in (see data/README.md)
@@ -182,7 +186,7 @@ policy_analysis_foundations_prop13_alternatives/
 │   ├── reference/                State Controller city list (shared)
 │   ├── status_quo/               Part 1: city revenue, CPI, DOF housing estimates, assessed value, budget gaps
 │   ├── a2/                       A2: city special-tax measures and their city-reported revenue
-│   ├── a4/                       A4: HCD completions by city, Census new-home value
+│   ├── a4/                       A4: HCD completions by city, Census new-home value, SPUR permits (housing what-if)
 │   └── warehouse/                DuckDB built by the pipeline (not tracked)
 └── prop13_model/                 the model: code, pipeline steps and tooling
     ├── src/prop13_forecast/
@@ -190,11 +194,11 @@ policy_analysis_foundations_prop13_alternatives/
     │   ├── ingest/               dlt sources, the reusable converters (pdf · api · csv · xlsx tables), data pulls
     │   ├── transform/            SQL staging → marts, data-quality checks
     │   ├── modeling/             features · evaluation · selection · model · scenarios · stability · stats ·
-    │   │                         prices · status_quo_units · impact · cost_splits · exhibits
-    │   ├── reporting/            charts · export
+    │   │                         prices · status_quo_units · impact · housing_what_if · cost_splits · exhibits
+    │   ├── reporting/            charts · overviews · export
     │   └── tests/                pytest
-    ├── analysis/                 pipeline steps: 01 EDA → 02 selection → 03 scenarios · 04 impact · 05 exhibits;
-    │                             06 cost splits (side analysis, run on its own)
+    ├── analysis/                 pipeline steps: 01 EDA → 02 selection → 03 scenarios · 04 impact · 05 exhibits ·
+    │                             07 overviews; 06 cost splits (side analysis, run on its own)
     ├── tools/pipeline-plugin/    Nx generator for new analysis steps
     └── pyproject.toml · uv.lock · package.json · pnpm-workspace.yaml · nx.json · project.json
 ```

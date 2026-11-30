@@ -22,8 +22,8 @@ from prop13_forecast import config
 from prop13_forecast.ingest.impact_inputs import a2_reported
 from prop13_forecast.modeling import exhibits as ex
 from prop13_forecast.modeling import impact, prices
-from prop13_forecast.reporting.charts import BASELINE, lines_chart, pathway_chart, usd
-from prop13_forecast.reporting.export import export_figures, write_csv
+from prop13_forecast.reporting.charts import pathway_chart
+from prop13_forecast.reporting.export import chart_key, export_figures, write_csv
 
 PATH = config.STATUS_QUO_DIR / "city_tax_revenue_fy.csv"
 if not PATH.exists():
@@ -43,72 +43,20 @@ SRC = (
 pages = []
 
 # %% [markdown]
-# ## Exhibit 1: city tax revenue by source
+# ## Exhibit 1: city tax revenue by source (table only; charted by 07)
 
 # %%
-colors = {"property_tax_real": "#2a78d6", "sales_tax_real": "#eda100", "other_taxes_real": BASELINE}
-pages.append(
-    (
-        "exhibit_1_city_tax_trends",
-        lines_chart(
-            fy,
-            {ex.SOURCES[k]: (series[k], colors[k]) for k in ex.SOURCES},
-            title=f"City tax revenue by source, FY {first}-{last}",
-            subtitle="All California cities combined, in 2026 dollars. Excludes voter-approved "
-            "debt levies and redevelopment wind-down payments.",
-            source=SRC,
-            fmt=usd,
-            x_label=fy_label,
-        ),
-    )
-)
 write_csv(
     [{"fy": int(y), **{k: float(series[k][i]) for k in ex.SOURCES}} for i, y in enumerate(fy)],
     config.TABLES_DIR / "exhibit_1_city_tax_trends.csv",
 )
 
 # %% [markdown]
-# ## Exhibit 2: how much each revenue source swings
+# ## Exhibit 2: how much each revenue source swings (table only; charted by 07)
 
 # %%
 stab = ex.stability_rows(fy, series, config.RECESSION_FYS)
 write_csv(stab, config.TABLES_DIR / "exhibit_2_revenue_stability.csv")
-rec_years = ", ".join(f"FY {y}" for y in config.RECESSION_FYS)
-rows = [
-    {
-        "rec": "",
-        "name": r["revenue_source"],
-        "chain": f"{ex.money(r['latest_revenue_real'])} a year (FY{r['latest_fy']})",
-        "kpi": f"{r['yearly_swing_pts']:.1f} points",
-        "short": f"{r['worst_year_change_pct']:+.1f}% (FY{r['worst_fy']})",
-        "long": f"{r['recession_years_avg_change_pct']:+.1f}% a year",
-    }
-    for r in stab
-]
-pages.append(
-    (
-        "exhibit_2_revenue_stability",
-        pathway_chart(
-            [{k: esc(v) for k, v in r.items()} for r in rows],
-            (
-                "Revenue source",
-                "Revenue, latest year (real)",
-                "Yearly swing",
-                "Worst year",
-                "Recession years",
-            ),
-            title="How much each city revenue source swings",
-            subtitle=f"Yearly swing = standard deviation of real yearly growth, FY {first + 1}-{last}. "
-            f"Recession years: {rec_years}.",
-            source=SRC,
-            height=4.4,
-            xs=(0.0, 0.25, 0.5, 0.67, 0.84),
-            widths=(28, 24, 16, 20, 16),
-            muted=(),
-        ),
-    )
-)
-
 # %% [markdown]
 # ## Exhibit 4 numbers first (they feed the CAM table): state cost per $1 of new local revenue
 
@@ -133,7 +81,7 @@ rows = [
 ]
 pages.append(
     (
-        "exhibit_4_cost_effectiveness",
+        chart_key("all", "exhibit_4_cost_effectiveness"),
         pathway_chart(
             [{k: esc(v) for k, v in r.items()} for r in rows],
             ("Alternative", "Measure", f"Prop 98 {cases[0]}", f"Prop 98 {cases[1]}", "Why"),
@@ -181,7 +129,7 @@ rows = [
 pages.insert(
     2,
     (
-        "exhibit_3_cam_table",
+        chart_key("all", "exhibit_3_cam_table"),
         pathway_chart(
             [{k: esc(v) for k, v in r.items()} for r in rows],
             ("Alternative", "Effectiveness", "Political feasibility", "Equity", "Cost"),
@@ -208,4 +156,4 @@ write_csv(
     ],
     config.TABLES_DIR / "exhibit_sources.csv",
 )
-export_figures(pages, config.CHARTS_DIR, suffix="", pdf_name="exhibits.pdf")
+export_figures(pages, config.CHARTS_DIR)

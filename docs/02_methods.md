@@ -28,7 +28,9 @@ flowchart LR
   marts --> checks{data checks}
   checks -->|pass| analysis[01 EDA · 02 selection · 03 scenarios + stability]
   assumptions[(data/impact_*.csv)] --> impact[04 impact]
-  analysis & impact --> final[outputs: charts · tables · models]
+  analysis & impact --> overviews[07 overviews]
+  analysis & impact --> final[outputs: tables · models]
+  overviews --> charts[outputs: charts]
 ```
 
 ### A2. Ingestion (`src/prop13_forecast/ingest/`)
@@ -69,7 +71,7 @@ Shared files sit directly in `data/`; each part of the analysis has its own fold
 | `data/` (shared) | `impact_assumptions.csv` (every alternatives-model input) and `reference/` (the State Controller city list) |
 | `data/status_quo/` | Part 1: city revenue and the warehouse revenue file, BLS CPI-U, assessed value, city budget gaps, DOF housing estimates (E-8, E-5 and the net new units file) |
 | `data/a2/` | A2: city tax measures from the election reports, and the city-reported revenue of each failed special tax |
-| `data/a4/` | A4: HCD housing completions by city and year, Census new-home value |
+| `data/a4/` | A4: HCD housing completions by city and year, Census new-home value, SPUR permits by property-tax share (housing what-if) |
 | `data/warehouse/` | The DuckDB warehouse (not tracked) |
 
 | File | Holds | Loaded by |
@@ -80,6 +82,7 @@ Shared files sit directly in `data/`; each part of the analysis has its own fold
 | `dof_net_new_housing_units.csv` | Statewide net new housing units by year, 2004–2025 (DOF) | dlt → `raw`; Part 1 housing series (which A4 then uses) |
 | `city_budget_gaps.csv` | City budget gaps (comparison only) | dlt → `raw` |
 | `acs_new_home_value.csv` | California median value of homes built 2020 or later, ACS 2021–2024 | read by `ingest/` and documented in the input row |
+| `spur_permits_by_property_tax_share.csv` | Bay Area homes permitted a year (2015–2018) by thirds of cities ranked by property-tax share (SPUR and California Forward, 2020) | `modeling/housing_what_if.py`, read by `04_impact.py` |
 | `status_quo/` | Statewide city revenue by source, BLS CPI-U and the real-dollar series that feed Part 1 | `ingest/status_quo.py` |
 | `a2/` | City measures from 25 election reports (`city_tax_measures.csv`), checks, and each failed special tax's city-reported revenue (`ballot_stated_revenue.csv`) | `ingest/a2_measures.py`; read for A2's inputs |
 | `impact_assumptions.csv` | Every alternatives-model input: low / likely / high, unit, status, source | read by the model |
@@ -102,7 +105,7 @@ if it cuts the error by 10% with and without shock years.
 
 ### B3. Status-quo scenarios and stability (`analysis/03_scenarios.py`)
 
-P10 / P50 / P90 for 10 years from a bootstrap of the selected model's out-of-sample errors. **Stability**
+P10 / P50 / P90 for 10 years from a bootstrap of the selected model's out-of-sample errors (tables only; the charts are built by `07_overviews.py`). **Stability**
 (`modeling/stability.py`) for each city revenue source: the standard deviation of real log-growth, the worst year,
 and average growth in recession years (`config.RECESSION_FYS`).
 
@@ -145,6 +148,8 @@ A4  city revenue_t  = 0.1% x sum over the last 10 years of (net new units x medi
 
 A3 is not simulated; see B4.
 
+**A4 housing what-if** (`modeling/housing_what_if.py`, table `a4_housing_what_if.csv`). Two bounds on the extra homes the allocation might cause, on top of the Part 1 forecast: low = none; high = forecast × (r − 1), where r = homes permitted a year in the top third of Bay Area cities by property-tax share ÷ the bottom third (SPUR and California Forward, 2020: 7,636.5 ÷ 3,398.5 = 2.25). No middle level has a source, so none is shown. The allocation is proportional to homes built, so the high case scales it by r. The high case is an upper bound from a comparison across cities, not an effect.
+
 ### B5b. Exploratory: who could bear A4's cost (`analysis/06_cost_splits.py`, not part of `report`)
 
 A4 is funded entirely by counties and special districts (B5). This side analysis asks what changes if the cost is
@@ -155,16 +160,23 @@ against their take of the new homes' own tax. It also sweeps the state's share f
 split**: the one in which every payer bears the same share of its own base (about 29% state, 29% counties, 42%
 districts). Schools play no part in any split. It describes burdens only: political feasibility cannot be scored
 from data. Run with `pnpm nx run prop13-forecast:cost_splits`; it writes
-`outputs/tables/a4_cost_splits.csv` and `outputs/charts/a4_cost_splits.*`.
+`outputs/tables/a4_cost_splits.csv` and `outputs/charts/a4_housing_allocation/cost_splits.png`.
+
+### B5c. Shared draws and the overview charts
+
+**Shared draws** (`modeling/worlds.py`). `03_scenarios.py` saves the 20,000 simulated status-quo paths to `data/warehouse/status_quo_paths.npz` (not tracked); `04_impact.py` reads them, so draw *i* is one world. A4's housing paths are those paths. For each alternative `04_impact.py` writes `outputs/tables/impact_paired_by_year.csv`: the status quo, the status quo with the alternative, and the difference, each as P10 / P50 / P90, computed draw by draw (A2: all city taxes, with other taxes held at the latest year; A4: city property tax at the low and high housing cases, and new homes; A3: see B4, a fixed what-if amount added in every world, so its range is the status quo's only). Run 03 before 04.
+
+**Overview charts** (`analysis/07_overviews.py`, `reporting/overviews.py`). One page per part, in plain words, built only from the tables the other steps write. Each alternative's page compares it with doing nothing in year 10 using the paired table (bar = middle estimate, line = likely range).
 
 ### B6. Known limitations
+
+- **Shared draws, but the three status-quo series are independent of each other.** Step 03 saves the simulated paths (property tax, sales tax, housing) and step 04 runs A2, A3 and A4 on those same draws, so what an alternative adds is measured within each simulated future. The saved model errors carry no year labels, so the model cannot say that a housing boom and a tax boom come together; property tax, sales tax and housing are drawn independently of each other.
 
 - **A2** is a floor: 15 of the 30 measures since 2018 have no city-reported figure and add nothing. It counts only
   measures that reached the ballot; a lower threshold may also bring more measures forward. City estimates are used
   as stated and converted to 2026 dollars. Each measure is tagged by tax type (sales, parcel, hotel, cannabis).
 - **A3** is a what-if at estimates documented for similar policies (2014–2020); it is not a forecast of A3.
-- **A4** counts only the homes in the Part 1 forecast: the new revenue is the property tax on those homes, and any extra homes
-  the incentive induces are not modeled (LAO, 2016 finds limited evidence that fiscal incentives change zoning). HCD completions (used only for by-city shares) are gross
+- **A4**'s headline figures count only the homes in the Part 1 forecast. Extra homes the incentive might induce appear only in the low/high what-if (B5), whose high case is an upper bound from a cross-city comparison in the Bay Area, not a California-wide effect (LAO, 2016 and 2020 find limited evidence that fiscal incentives change land use). HCD completions (used only for by-city shares) are gross
   (demolitions not subtracted) and omit jurisdictions that did not file. New-home value is owner-reported for
   owner-occupied homes (Census ACS), not an assessor value.
 - `school_share` and `city_share` are statewide averages; the split of the 1% varies widely by county.

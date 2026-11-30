@@ -8,8 +8,9 @@
 # years, from bootstrapped out-of-sample errors of the model chosen in 02. No policy effect is assumed:
 # these are the baselines every alternative is an increment over.
 #
-# Outputs: outputs/charts/<target>_scenarios.png/.svg, scenarios.pdf, outputs/tables/scenarios_summary.csv,
-# outputs/tables/revenue_stability.csv
+# Outputs: outputs/tables/scenarios_summary.csv, outputs/tables/revenue_stability.csv (charted by 07), and the
+# simulated paths themselves (data/warehouse/status_quo_paths.npz, not tracked), which step 04 reuses so the
+# alternatives are run on the same draws as the status quo.
 #
 #   python analysis/03_scenarios.py      (after 02)
 
@@ -23,11 +24,10 @@ matplotlib.use("Agg")
 
 from prop13_forecast import config
 from prop13_forecast.db import load_panel, series
-from prop13_forecast.modeling import scenarios, stability
+from prop13_forecast.modeling import scenarios, stability, worlds
 from prop13_forecast.modeling.features import fit_mask
 from prop13_forecast.modeling.model import GrowthForecaster
-from prop13_forecast.reporting.charts import fan_chart, usd
-from prop13_forecast.reporting.export import export_figures, write_csv
+from prop13_forecast.reporting.export import write_csv
 
 P = load_panel()
 if not P or not len(P.get("fy", [])):
@@ -36,10 +36,8 @@ if not P or not len(P.get("fy", [])):
 rng = np.random.default_rng(config.SCENARIO_SEED)
 H, N, Q = config.SCENARIO_HORIZON, config.SCENARIO_SIMS, config.SCENARIO_QUANTILES
 fit_ok = fit_mask(P["fy"], config.SHOCK_FYS)
-fy_label = lambda v: f"FY{int(v) % 100:02d}"
-units = lambda v: f"{v / 1e3:,.0f}K"
 
-pages, summary = [], []
+summary, paths = [], {}
 for key, t in config.FORECAST_TARGETS.items():
     path = config.MODELS_DIR / f"{key}_model.json"
     if not path.exists():
@@ -50,17 +48,13 @@ for key, t in config.FORECAST_TARGETS.items():
     g = scenarios.model_growth(model, P, t["growth"], fit_ok, H, N, rng, rho=rho)
     fy, y = series(P, t)
     levels = scenarios.levels_from_growth(y[-1], g)
+    paths[key] = levels
     fan = scenarios.fan(levels, int(fy[-1]) + 1, Q, len(model.backtest_errors))
     summary += fan.rows(key, "units" if key == "completed_units" else "2026 dollars", model.target)
-    fmt = units if key == "completed_units" else usd
-    pages.append((f"{key}_scenarios", fan_chart(
-        fan, fy, y, title=f"California status quo: {t['label']}",
-        subtitle="If nothing changes. Three likely outcomes from the model's own out-of-sample errors.",
-        fmt=fmt, source=t["source"], x_label=fy_label)))  # fmt: skip
 
-if pages:
+if summary:
     write_csv(summary, config.TABLES_DIR / "scenarios_summary.csv")
-    export_figures(pages, config.CHARTS_DIR, suffix="", pdf_name="scenarios.pdf")
+    worlds.save_paths(config.STATUS_QUO_PATHS, paths)  # the same draws are reused by 04 (modeling/worlds.py)
 
 # %% [markdown]
 # ## Stability of each city revenue source (effectiveness criterion)

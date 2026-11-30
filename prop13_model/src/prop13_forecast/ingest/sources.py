@@ -47,7 +47,7 @@ def read_reference(path: Path) -> list[dict]:
     ]
 
 
-TEXT_COLUMNS = ("source", "city", "jurisdiction")
+TEXT_COLUMNS = ("source", "city", "jurisdiction", "group")
 
 
 def manual_resource(path: Path):

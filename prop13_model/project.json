@@ -77,7 +77,8 @@
         "eda",
         "scenarios",
         "impact",
-        "exhibits"
+        "exhibits",
+        "overviews"
       ]
     },
     "e2e": {
@@ -101,6 +102,21 @@
       "dependsOn": [],
       "options": {
         "command": "uv run python analysis/05_exhibits.py",
+        "env": {
+          "MPLBACKEND": "Agg"
+        }
+      }
+    },
+    "overviews": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "dependsOn": [
+        "scenarios",
+        "impact",
+        "exhibits"
+      ],
+      "options": {
+        "command": "uv run python analysis/07_overviews.py",
         "env": {
           "MPLBACKEND": "Agg"
         }

@@ -12,10 +12,8 @@ from collections.abc import Callable
 
 import matplotlib.pyplot as plt
 import numpy as np
-from matplotlib.patches import Patch, Rectangle
+from matplotlib.patches import Rectangle
 from matplotlib.ticker import FuncFormatter, MaxNLocator
-
-from prop13_forecast.modeling.scenarios import Fan
 
 SURFACE = "#fcfcfb"
 INK = "#0b0b0b"
@@ -35,8 +33,6 @@ plt.rcParams.update(
         "figure.facecolor": SURFACE,
         "axes.facecolor": SURFACE,
         "savefig.facecolor": SURFACE,
-        "svg.fonttype": "none",
-        "svg.hashsalt": "prop13-forecast",  # fixed element IDs -> reproducible SVGs
     }
 )
 
@@ -63,61 +59,6 @@ def _spread(ys: list[float], gap: float) -> list[float]:
         above, here = order[i - 1], order[i]
         out[here] = min(out[here], out[above] - gap)
     return out.tolist()
-
-
-def fan_chart(
-    fan: Fan,
-    hist_x: np.ndarray,
-    hist_y: np.ndarray,
-    *,
-    title: str,
-    subtitle: str,
-    fmt: Callable[[float], str],
-    source: str,
-    x_label: Callable[[float], str],
-    reference: tuple[float, float, str] | None = None,
-):
-    lo_q, mid_q, hi_q = fan.quantiles
-    fig, ax = _new_figure()
-
-    # Anchor the forecast to the last actual so the lines connect
-    xf = np.concatenate([[hist_x[-1]], fan.years])
-    anchor = lambda v: np.concatenate([[hist_y[-1]], v])  # noqa: E731
-    lo, mid, hi = anchor(fan.q(lo_q)), anchor(fan.q(mid_q)), anchor(fan.q(hi_q))
-
-    ax.fill_between(
-        xf,
-        lo,
-        hi,
-        color=SERIES,
-        alpha=0.10,
-        linewidth=0,
-        label=f"{int((hi_q - lo_q) * 100)}% of simulated outcomes",
-    )
-    ax.plot(xf, hi, color=SERIES_EDGE, lw=1.25, solid_capstyle="round")
-    ax.plot(xf, lo, color=SERIES_EDGE, lw=1.25, solid_capstyle="round")
-    ax.plot(hist_x, hist_y, color=SERIES, lw=2, solid_capstyle="round", label="Actual")
-    ax.plot(xf, mid, color=SERIES, lw=2, ls=(0, (4, 3)), label="Central forecast (median)")
-    dot = dict(marker="o", ms=8, color=SERIES, mec=SURFACE, mew=2, zorder=5, ls="none")
-    ax.plot(hist_x[-1], hist_y[-1], **dot)  # last actual
-    ax.plot([xf[-1]] * 3, [lo[-1], mid[-1], hi[-1]], **dot)  # three outcomes
-
-    if reference is not None:
-        rx, ry, rlabel = reference
-        ax.plot(rx, ry, "D", ms=8, color=INK_2, mec=SURFACE, mew=2, zorder=6, label=rlabel)
-
-    _style_axes(ax, fmt, x_label)
-    ax.set_xlim(hist_x[0] - 0.5, xf[-1] + 0.4)
-    _forecast_divider(ax, hist_x[-1])
-
-    names = [
-        f"Upside (P{int(hi_q * 100)})",
-        f"Central (P{int(mid_q * 100)})",
-        f"Downside (P{int(lo_q * 100)})",
-    ]
-    _end_labels(ax, xf[-1], [hi[-1], mid[-1], lo[-1]], names, fmt)
-    _frame(fig, title, subtitle, source, legend_ax=ax, ncol=4)
-    return fig
 
 
 # ---------------------------------------------------------------------------
@@ -299,51 +240,6 @@ def pathway_chart(
                 fontweight="bold" if key == "name" else "normal",
                 transform=ax.transAxes,
             )
-    return fig
-
-
-def tornado_chart(
-    rows: list[tuple[str, float, float, float]],
-    labels: dict[str, str],
-    *,
-    title: str,
-    subtitle: str,
-    source: str,
-    fmt,
-    top: int = 12,
-):
-    """One-at-a-time sensitivity: bars from the all-mode result to the low/high result.
-
-    Input labels are never truncated: long ones wrap onto extra lines, and the figure grows
-    by ~0.5 in per row so wrapped labels never touch the row above or below.
-    """
-    rows = rows[:top]
-    label_width = 34  # characters per line in the left label column
-    wrapped = [textwrap.fill(labels.get(k, k), label_width) for k, *_ in rows]
-    max_lines = max((w.count("\n") + 1 for w in wrapped), default=1)
-    fig, ax = plt.subplots(figsize=(10, 3.2 + len(rows) * (0.22 + 0.14 * max_lines)))
-    fig.subplots_adjust(left=0.33, right=0.95)
-    base = rows[0][3] if rows else 0.0
-    y = np.arange(len(rows))[::-1]
-    for yi, (_, lo, hi, _base) in zip(y, rows, strict=True):
-        ax.barh(yi, lo - base, left=base, height=0.55, color=DIVERGE_LOW, edgecolor=SURFACE, lw=2)
-        ax.barh(yi, hi - base, left=base, height=0.55, color=DIVERGE_HIGH, edgecolor=SURFACE, lw=2)
-    ax.axvline(base, color=INK, lw=1)
-    ax.set_yticks(y, wrapped, fontsize=8.5, linespacing=1.15)
-    ax.set_ylim(-0.6, len(rows) - 0.4)
-    _style_axes(ax, fmt, value_axis="x")
-    ax.xaxis.set_major_locator(MaxNLocator(nbins=6))
-    _frame(
-        fig,
-        title,
-        subtitle,
-        source,
-        ncol=2,
-        legend_handles=[
-            Patch(color=DIVERGE_LOW, label="input at its low value"),
-            Patch(color=DIVERGE_HIGH, label="input at its high value"),
-        ],
-    )
     return fig
 
 
