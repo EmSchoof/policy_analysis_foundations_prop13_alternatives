@@ -12,7 +12,8 @@ group matches every name variant. Lines in the "Taxes" category only.
   other taxes   every other line in "Taxes" except the exclusions below
 Excluded: voter-approved debt levies, redevelopment wind-down payments (residual and pass-through
 property taxes, tax increment), and the pre-swap "Motor Vehicle In-Lieu Tax" (state aid, not a tax line).
-Real dollars: BLS CPI-U U.S. city average, fiscal-year (July-June) average, rebased to the last FY.
+Real dollars: 2026 dollars (October 2026 prices), using the BLS CPI-U U.S. city average (fiscal-year
+July-June average for each year; base from modeling/prices.py).
 """
 
 from __future__ import annotations
@@ -22,6 +23,7 @@ import re
 from collections import defaultdict
 
 from prop13_forecast import config
+from prop13_forecast.modeling import prices
 
 SQ_DIR = config.DATA_DIR / "status_quo"
 RAW_SCO = SQ_DIR / "sco_city_revenues_statewide_by_line.csv"
@@ -92,7 +94,7 @@ def build(first_fy: int = config.FIRST_DATA_FY) -> list[dict]:
                 totals[fy][group] += float(r["total"] or 0)
     cpi = fy_cpi()
     years = sorted(totals)
-    base, _ = cpi[years[-1]]
+    base = prices.base_cpi()
     rows = []
     for fy in years:
         level, n_months = cpi[fy]

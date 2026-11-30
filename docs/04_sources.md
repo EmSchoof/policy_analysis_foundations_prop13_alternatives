@@ -112,7 +112,6 @@ Jobs-Housing Balance program (HCD, 2007).
 ## Open items
 
 1. Enter `boe_assessed_value.csv` (optional for the forecast).
-2. Enter `hcd_housing_completions.csv`, or wire `hcd_apr_completions`.
-3. Wire `bls_observations` (needed for real dollars).
-4. A2: 15 of the 30 measures from 2018 on have no city-reported figure (documents not found or not stated); finding them raises the A2 floor.
+2. Statewide net new housing units for 2011 onward: Department of Finance E-5 (see below); HCD starts in 2018.
+3. A2: 15 of the 30 measures from 2018 on have no city-reported figure (documents not found or not stated); finding them raises the A2 floor.
 5. Find the LA CAO revenue outlook on lms.lacity.gov.

@@ -114,8 +114,9 @@ share of completed homes. `04_impact.py` reports the top 10 cities and their com
 
 ### B5. Impact simulation (A2 and A4; not reported yet)
 
-Years 1 to 10 after implementation (no start date is assumed), 20,000 draws, run once per Prop 98 scenario. A2 amounts are each city's own nominal
-estimate; A4 values are held at their value at completion (the 2% cap would raise them at most 2% a year).
+Years 1 to 10 after implementation (no start date is assumed), 20,000 draws, run once per Prop 98 scenario. All dollar amounts are in 2026 dollars:
+each city's own estimate is converted from its election year, Census home values from their survey year, and the
+A3 estimates from their own year, with the CPI-U (`modeling/prices.py`). A4 values are held at their value at completion (the 2% cap would raise them at most 2% a year).
 
 ```
 A2  new revenue_t   = sum over past years of (measures a year x city-reported revenue per measure)
@@ -130,7 +131,7 @@ A3 is not simulated; see B4.
 
 - **A2** is a floor: 15 of the 30 measures since 2018 have no city-reported figure and add nothing. It counts only
   measures that reached the ballot; a lower threshold may also bring more measures forward. City estimates are used
-  as stated, in nominal dollars. Special taxes may be parcel taxes (stable) or sales taxes (volatile).
+  as stated and converted to 2026 dollars. Each measure is tagged by tax type (sales, parcel, hotel, cannabis).
 - **A3** is a what-if at estimates documented for similar policies (2014–2020); it is not a forecast of A3.
 - **A4** counts only homes completed; extra homes the incentive causes are not modeled. HCD completions are gross
   (demolitions not subtracted) and omit jurisdictions that did not file. New-home value is owner-reported for

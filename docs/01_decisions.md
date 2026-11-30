@@ -51,7 +51,7 @@ path (`config.APPROVAL_PATHS`) but does not score opposition.
 | A2 revenue per measure | **County voter information guides and city documents** | The city's own pre-election estimate, used as stated; official documents only |
 | City and school share of the 1% | **BOE Publication 306** (FY 2024-25) | Official statewide split |
 | Value of a new home | **Census ACS B25107**, California | Median value of homes built 2020 or later; the only California-specific series found |
-| Inflation (real dollars) | **BLS CPI-U**, U.S. city average | The deflator for every real series |
+| Inflation (**2026 dollars**) | **BLS CPI-U**, U.S. city average | Every dollar amount is converted to 2026 dollars (October 2026 prices) using the year it refers to: revenue series by fiscal year, city-reported amounts by election year, Census home values by survey year, documented estimates by their own year (`modeling/prices.py`) |
 
 - **Hand-entered figures carry a source on every row;** a data check fails without one.
 - **Fiscal year ends June 30.** HCD reports by calendar year; units completed in year *t* are assigned to the

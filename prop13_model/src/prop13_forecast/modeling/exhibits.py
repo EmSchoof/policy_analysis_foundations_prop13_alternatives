@@ -113,32 +113,40 @@ def _cost_cell(rows: list[dict]) -> str:
 def cam_rows(
     *,
     latest_fy: int,
-    total: float,
+    baseline: dict[str, float],
     stab: list[dict],
     approval: dict[str, tuple[str, str]],
     cost_rows: list[dict],
     rate: float,
     extra_share: float,
     allocation_years: int,
-    a2_reported: tuple[int, float],
+    a2_reported: list[tuple[str, float]],
 ) -> list[dict]:
     """The criteria-alternatives matrix: one row per alternative (A1 to A4), one cell per criterion.
 
-    Effectiveness cells hold only sourced arithmetic (the 1% rate and the 0.1% x 10-year design), the
-    city-reported revenue of A2's failed measures, and the measured yearly swing of the revenue source.
-    `a2_reported` is (number of measures, their city-reported annual revenue added up).
+    Effectiveness cells keep each revenue source apart. A1 shows the baseline and the measured yearly swing
+    of every source (`baseline`: source key -> latest real revenue); A3 and A4 add to property tax, so they
+    show that source's baseline and swing; A2 adds special taxes, shown by tax type from the city-reported
+    revenues (`a2_reported`: (tax type, annual amount in 2026 dollars)). Anything else says NOT_MEASURED.
     """
     swing = {r["revenue_source"]: r["yearly_swing_pts"] for r in stab}
     p, s, o = (swing[SOURCES[k]] for k in ("property_tax_real", "sales_tax_real", "other_taxes_real"))
-    tax = f"Property tax yearly swing: {p:.1f} points"
+    prop_base = money(baseline["property_tax_real"])
+    prop = f"Adds to property tax (baseline {prop_base} a year, yearly swing {p:.1f} points)"
+    by_type: dict[str, list[float]] = {}
+    for kind, amount in a2_reported:
+        by_type.setdefault(kind, []).append(amount)
+    types = "; ".join(f"{k} {money(sum(v))} ({len(v)})" for k, v in sorted(by_type.items()))
     effectiveness = {
-        "A1": f"Baseline: {money(total)} a year in city taxes (FY{latest_fy}). Yearly swing, in points: "
-        f"property {p:.1f}, sales {s:.1f}, other {o:.1f}",
-        "A2": f"{a2_reported[0]} failed city special taxes since 2018 (55% to under two-thirds yes) have a "
-        f"city-reported revenue: {money(a2_reported[1])} a year in total, a floor",
-        "A3": f"{money(100e6 / rate)} of added taxable value = $100M a year ({rate:.0%} rate). {tax}",
-        "A4": f"{money(100e6 / (extra_share * allocation_years))} of new homes a year = $100M a year to "
-        f"cities at full scale ({extra_share:.1%} for {allocation_years} years). {tax}",
+        "A1": f"Baseline (FY{latest_fy}, 2026 dollars): property tax {prop_base}, "
+        f"sales tax {money(baseline['sales_tax_real'])}, other taxes {money(baseline['other_taxes_real'])}. "
+        f"Yearly swing, in points: property {p:.1f}, sales {s:.1f}, other {o:.1f}",
+        "A2": f"Adds special taxes, by type. {len(a2_reported)} failed city special taxes since 2018 (55% to "
+        f"under two-thirds yes) have a city-reported revenue: {money(sum(a for _, a in a2_reported))} a year "
+        f"in 2026 dollars, a floor ({types})",
+        "A3": f"{prop}. {money(100e6 / rate)} of added taxable value = $100M a year ({rate:.0%} rate)",
+        "A4": f"{prop}. {money(100e6 / (extra_share * allocation_years))} of new homes a year = $100M a year "
+        f"to cities at full scale ({extra_share:.1%} for {allocation_years} years)",
     }
     by_alt: dict[str, list[dict]] = {}
     for r in cost_rows:

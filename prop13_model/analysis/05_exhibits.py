@@ -3,7 +3,7 @@
 #
 # Four exhibits built from the status-quo series and the alternatives' structure, each with its source
 # line and a CSV of the numbers behind it:
-#   1  City tax revenue by source, FY 2005-2025, real dollars        (scope, trends, magnitude)
+#   1  City tax revenue by source, FY 2005-2025, 2026 dollars       (scope, trends, magnitude)
 #   2  How much each revenue source swings                            (CAM: effectiveness, stability)
 #   3  Criteria-alternatives matrix (CAM)                             (all four criteria, A1-A4)
 #   4  State cost per $1 of new local revenue                         (cost-effectiveness)
@@ -12,7 +12,6 @@
 #   python analysis/05_exhibits.py      (needs data/status_quo/city_tax_revenue_fy.csv)
 
 # %%
-import csv
 import sys
 
 import matplotlib
@@ -20,8 +19,9 @@ import matplotlib
 matplotlib.use("Agg")
 
 from prop13_forecast import config  # noqa: E402
+from prop13_forecast.ingest.impact_inputs import a2_reported  # noqa: E402
 from prop13_forecast.modeling import exhibits as ex  # noqa: E402
-from prop13_forecast.modeling import impact  # noqa: E402
+from prop13_forecast.modeling import impact, prices  # noqa: E402
 from prop13_forecast.reporting.charts import BASELINE, lines_chart, pathway_chart, usd  # noqa: E402
 from prop13_forecast.reporting.export import export_figures, write_csv  # noqa: E402
 
@@ -54,7 +54,7 @@ pages.append(
             fy,
             {ex.SOURCES[k]: (series[k], colors[k]) for k in ex.SOURCES},
             title=f"City tax revenue by source, FY {first}-{last}",
-            subtitle=f"All California cities combined, in real FY {last} dollars. Excludes voter-approved "
+            subtitle="All California cities combined, in 2026 dollars. Excludes voter-approved "
             "debt levies and redevelopment wind-down payments.",
             source=SRC,
             fmt=usd,
@@ -154,20 +154,17 @@ pages.append(
 # ## Exhibit 3: criteria-alternatives matrix (CAM)
 
 # %%
-with open(config.DATA_DIR / "a2" / "ballot_stated_revenue.csv", newline="") as f:
-    reported = [
-        float(r["stated_annual_revenue_usd"]) for r in csv.DictReader(f) if r["stated_annual_revenue_usd"]
-    ]
+reported = [(kind, prices.to_2026(amount, year)) for year, amount, kind in a2_reported()]
 cam = ex.cam_rows(
     latest_fy=last,
-    total=sum(float(series[k][-1]) for k in ex.SOURCES),
+    baseline={k: float(series[k][-1]) for k in ex.SOURCES},
     stab=stab,
     approval=config.APPROVAL_PATHS,
     cost_rows=cost,
     rate=A["prop_tax_rate"].mode,
     extra_share=A["a4_extra_share"].mode,
     allocation_years=config.ALLOCATION_YEARS,
-    a2_reported=(len(reported), sum(reported)),
+    a2_reported=reported,
 )
 write_csv(cam, config.TABLES_DIR / "exhibit_3_cam_table.csv")
 rows = [

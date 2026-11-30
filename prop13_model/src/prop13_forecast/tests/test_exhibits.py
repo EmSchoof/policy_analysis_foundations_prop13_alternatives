@@ -59,19 +59,26 @@ def test_cam_table_has_every_alternative_and_marks_unmeasured_cells():
     ]
     rows = ex.cam_rows(
         latest_fy=2025,
-        total=4.45e10,
+        baseline={"property_tax_real": 1.68e10, "sales_tax_real": 9.4e9, "other_taxes_real": 1.83e10},
         stab=stab,
         approval=config.APPROVAL_PATHS,
         cost_rows=ex.cost_effectiveness(PROP98, 0.535),
         rate=0.01,
         extra_share=0.001,
         allocation_years=10,
-        a2_reported=(15, 70.2e6),
+        a2_reported=[("sales tax", 30e6), ("sales tax", 20e6), ("parcel tax", 10e6)],
     )
     by = {r["alternative"][:2]: r for r in rows}
     assert list(by) == ["A1", "A2", "A3", "A4"]
-    assert "15 failed city special taxes" in by["A2"]["effectiveness"]
-    assert "$70M a year in total" in by["A2"]["effectiveness"]
+    assert "property tax $16.8B, sales tax $9.4B, other taxes $18.3B" in by["A1"]["effectiveness"]
+    a2 = by["A2"]["effectiveness"]
+    assert "3 failed city special taxes" in a2 and "$60M a year" in a2
+    assert "parcel tax $10M (1); sales tax $50M (2)" in a2
+    for alt in ("A3", "A4"):
+        assert (
+            "Adds to property tax (baseline $16.8B a year, yearly swing 3.0 points)"
+            in by[alt]["effectiveness"]
+        )
     assert all(r["equity"].startswith(ex.NOT_MEASURED) for r in rows)
     assert "$10.0B of added taxable value = $100M a year (1% rate)" in by["A3"]["effectiveness"]
     assert "$10.0B of new homes a year = $100M a year to cities" in by["A4"]["effectiveness"]

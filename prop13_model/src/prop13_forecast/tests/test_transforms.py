@@ -33,7 +33,7 @@ def test_panel_joins_sources_and_computes_real_growth(con):
         "create table raw.bls_observations as "
         "select 'CUUR0000SA0' as series_id, y as year, 'M' || lpad(cast(m as varchar), 2, '0') as period, "
         "100.0 as value "
-        "from range(2022, 2025) a(y), range(1, 13) b(m)"
+        "from range(2022, 2027) a(y), range(1, 13) b(m)"
     )
     run.build(con)
     rows = con.execute(

@@ -51,7 +51,7 @@ for key, t in config.FORECAST_TARGETS.items():
     fy, y = series(P, t)
     levels = scenarios.levels_from_growth(y[-1], g)
     fan = scenarios.fan(levels, int(fy[-1]) + 1, Q, len(model.backtest_errors))
-    summary += fan.rows(key, "units" if key == "completed_units" else "real FY dollars", model.target)
+    summary += fan.rows(key, "units" if key == "completed_units" else "2026 dollars", model.target)
     fmt = units if key == "completed_units" else usd
     pages.append((f"{key}_scenarios", fan_chart(
         fan, fy, y, title=f"California status quo: {t['label']}",

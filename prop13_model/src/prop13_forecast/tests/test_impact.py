@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from prop13_forecast import config
-from prop13_forecast.modeling import impact
+from prop13_forecast.modeling import impact, prices
 
 YEARS = np.arange(1, config.IMPACT_YEARS + 1)
 PROP98 = config.PROP98_SCENARIOS
@@ -84,7 +84,10 @@ def test_break_even_uses_sourced_inputs(A):
 def test_a3_what_if_uses_the_documented_estimates(A):
     rows, blocked = impact.what_if_scenarios(A, BENCH)
     assert not blocked
-    assert [r["local_revenue"] for r in rows] == [26e6, 73e6, 6.5e9, 11.5e9]
+    documented = [(2016, 26e6), (2014, 73e6), (2025, 6.5e9), (2025, 11.5e9)]
+    assert [(r["dollar_year"], r["documented_value"]) for r in rows] == documented
+    assert [r["local_revenue"] for r in rows] == [prices.to_2026(v, y) for y, v in documented]
+    assert rows[0]["local_revenue"] > 26e6  # 2016 dollars are worth less than 2026 dollars
     for r in rows:
         assert r["added_taxable_value"] == pytest.approx(r["local_revenue"] / 0.01)
         assert r["city_revenue"] == pytest.approx(0.122 * r["local_revenue"])

@@ -11,7 +11,7 @@ from staging.hcd_completions
 order by fy desc, completed_units desc, jurisdiction;
 
 -- California modeling panel: one row per fiscal year ------------------------------
--- Real dollars use the U.S. city average CPI-U (config.BLS_SERIES 'cpi_us'), rebased to the latest full year.
+-- Real dollars use the U.S. city average CPI-U (config.BLS_SERIES 'cpi_us'), expressed in 2026 dollars (October 2026 prices).
 create or replace table marts.ca_fy_panel as
 with cpi as (
     select fy, value as cpi from marts.bls_fy join staging.bls_series using (series_id)
@@ -23,7 +23,7 @@ years as (
     union select fy from staging.boe_assessed_value
     union select fy from units
 ),
-base as (select cpi as cpi_base from cpi where fy = (select max(fy) from cpi)),
+base as (select value as cpi_base from staging.bls_month where month_start = date '2026-10-01'),
 p as (
     select y.fy,
            s.city_property_tax, s.city_sales_tax, s.city_other_taxes,

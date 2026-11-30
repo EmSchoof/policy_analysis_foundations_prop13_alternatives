@@ -45,6 +45,8 @@ from pathlib import Path
 
 import numpy as np
 
+from prop13_forecast.modeling import prices
+
 ALTERNATIVES = {
     "A1": "Status quo",
     "A2": "55% threshold for local special taxes",
@@ -262,19 +264,23 @@ A3_WHAT_IF_LEVELS = {
 def what_if_scenarios(A: dict[str, Assumption], benchmarks: dict) -> tuple[list[dict], list[dict]]:
     """A3 at each documented revenue estimate. Scenarios, not predictions.
 
-    local revenue = the documented estimate; added taxable value = estimate / 1% rate;
+    local revenue = the documented estimate in 2026 dollars (CPI-U, from the estimate's year = the
+    benchmark's `period`); added taxable value = estimate / 1% rate;
     city revenue = estimate x city share; state savings under Prop 98 Tests 2/3 = estimate x school share.
     Returns (rows, blocked).
     """
     c = _Collector(A)
     for key, name in A3_WHAT_IF_LEVELS.items():
-        rev = benchmarks[key][1]
+        year, documented = benchmarks[key][0], benchmarks[key][1]
+        rev = prices.to_2026(documented, year)
         c.add(
             "A3",
-            f"{name}: ${rev / 1e6:,.0f}M a year",
+            f"{name}: ${rev / 1e6:,.0f}M a year (2026 dollars)",
             INPUTS_BY_ALT["A3"],
-            lambda rev=rev, name=name: {
+            lambda rev=rev, name=name, documented=documented, year=year: {
                 "scenario": name,
+                "documented_value": documented,
+                "dollar_year": year,
                 "local_revenue": rev,
                 "added_taxable_value": rev / A["prop_tax_rate"].mode,
                 "city_revenue": rev * A["city_share"].mode,
