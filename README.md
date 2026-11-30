@@ -132,8 +132,9 @@ data source and where it lives in the repo.
 
 **[University of Southern California, Sol Price School of Public Policy](https://priceschool.usc.edu/)**\
 **Course:** PPD 554 Foundations of Policy Analysis, Group 3: Economic Opportunity, Taxes, and Social Welfare\
-**Group Members:** TODO\
-**Client:** Chair, California Senate Revenue and Taxation Committee
+**Group Members:** Ivy Camunas, Mirna Ezquivel, Benjamin O'Connor, Emily Schoof\
+**Client:** Chair, California Senate Revenue and Taxation Committee\
+**License:** [MIT](LICENSE), copyright Emily Schoof
 
 ---
 
