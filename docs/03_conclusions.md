@@ -21,28 +21,12 @@ Cities are short of money, and Prop 13 limits how they can raise it. Three optio
 
 *Monte Carlo: the model replays the next ten years 20,000 times and reports the median and the range that 8 in 10 replays fall in.*
 
-Year-10 revenue for cities
-
-A1: Status quo  
-State Controller city tax revenue (FY 2005 to 2025), BLS CPI, DOF housing counts  
-Forecast: Monte Carlo  
-Base city revenue of $47.4B in year 10 (range $44.9B to $50.3B).
-
-A2: 55% threshold  
-15 city special taxes with a city-reported amount (2018 to 2026)  
-Forecast: Monte Carlo  
-$47.4B + $79M a year extra (range $33M to $141M)
-
-A3: proportional reassessment  
-BOE estimates for two similar bills (2014, 2016) and BOE Publication 306 shares  
-What-if: sourced, fixed estimates (no range)  
-$47.4B + $4.5M to $12.7M a year extra
-
-A4: housing growth allocation  
-DOF housing forecast, Census home values, BOE shares, HCD completions, SPUR permits  
-Forecast: Monte Carlo (low case); what-if: sourced, fixed estimates if development increases (high case)  
-Low case: $47.4B + $917M a year extra (range $794M to $1,078M)  
-High case: $47.4B + $2.06B a year extra (range $1.78B to $2.42B)
+| Option | Data used | Forecast or what-if | Year-10 revenue for cities |
+|---|---|---|---|
+| A1: Status quo | State Controller city tax revenue (FY 2005 to 2025), BLS CPI, DOF housing counts | Forecast: Monte Carlo | Base city revenue of $47.4B (range $44.9B to $50.3B) |
+| A2: 55% threshold | 15 city special taxes with a city-reported amount (2018 to 2026) | Forecast: Monte Carlo | $47.4B + $79M a year extra (range $33M to $141M) |
+| A3: proportional reassessment | BOE estimates for two similar bills (2014, 2016) and BOE Publication 306 shares | What-if: sourced, fixed estimates (no range) | $47.4B + $4.5M to $12.7M a year extra |
+| A4: housing growth allocation | DOF housing forecast, Census home values, BOE shares, HCD completions, SPUR permits | Forecast: Monte Carlo (low case); what-if: sourced, fixed estimates if development increases (high case) | Low case: $47.4B + $917M a year extra (range $794M to $1,078M). High case: $47.4B + $2.06B a year extra (range $1.78B to $2.42B) |
 
 ## How to read the charts
 
@@ -66,9 +50,9 @@ High case: $47.4B + $2.06B a year extra (range $1.78B to $2.42B)
 
 ## 1. If nothing changes (A1)
 
-![If nothing changes](../outputs/charts/a1_status_quo/overview.png)
-
 "Same as last year" was the best forecast for all three city revenue sources. Property tax moves about ±5% a year and sales tax about ±7.5%. In the recession years, property tax fell 2.1% on average and sales tax 11.5%. The dashed line on the chart shows the 2005 to 2025 history continued (about 2.5% a year). It is for reference only: the backtest chose the flat forecast, so it is not a forecast.
+
+![If nothing changes](../outputs/charts/a1_status_quo/overview.png)
 
 <br />
 
@@ -101,9 +85,9 @@ TODO: weigh this against the memo's "new, stable revenue" claim.
 - The new homes' tax is paid whether or not A4 passes, so it is not counted as a gain.
 <!-- a4-model:end -->
 
-![A4 compared with doing nothing](../outputs/charts/a4_housing_allocation/comparison.png)
-
 **Precedent.** The Jobs-Housing Balance program paid $500–$1,300 per unit (HCD, 2007). A4 is about $780 a year per $777K home for 10 years.
+
+![A4 compared with doing nothing](../outputs/charts/a4_housing_allocation/comparison.png)
 
 ## 3. What the model can't estimate yet
 
