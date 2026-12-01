@@ -77,68 +77,19 @@ A3 is a what-if at published estimates, not a prediction. A4's housing what-if h
 
 <br />
 
-### How the numbers are built
-
-Each number comes from a short calculation on published data. Every input has a source (see the sources page).
-
-**Doing nothing.** The model assumes next year looks like last year, then replays the next ten years 20,000 times with good and bad years like those the model has missed before.
-
-**A2: 55% threshold.** Since 2018, 15 city special taxes got between 55% and two-thirds of the vote and had a city-reported yearly amount. The model assumes cities keep placing about that many measures a year (0.5 to 2.5, most likely 1.78) at amounts like those 15 (from $0.13M to $22.5M a year). Each year's new revenue stacks on the earlier years'.
-
-**A3: proportional reassessment (what-if).** There is no public data to forecast it. The model takes the Board of Equalization's two estimates for similar bills ($37M and $104M a year in 2026 dollars) and gives cities their 12.2% share. It is the same amount every year.
-
-**A4: housing growth allocation.** For each new home built, a city gets 0.1% of the home's assessed value a year for 10 years. The model uses the forecast number of new homes (about 114,000 a year) and a median new-home value of $777K. The high case assumes the incentive adds homes, up to 2.2 times as many, based on a study of Bay Area cities.
-
-**Per city.** The statewide extra divided by 483 cities.
-
-<br />
-
-### What could make these numbers wrong
-
-- **The shaded areas show only the uncertainty the model includes.** They do not cover whether cities would really approve more homes, or how a law would work in practice.
-- **Doing nothing may be understated.** The status-quo forecast is flat in real terms and does not add growth from new homes. If housing keeps growing, cities' regular share of the new homes' tax (about $0.11B a year, about $1.1B by year 10 in the middle case) would be extra baseline revenue. That would raise the baseline, not the A4 gain. The model does not separate it from the historical trend, so it is not added.
-- **A3 is not directly comparable with A2 and A4.** A2 and A4 are built from public data. A3 is a fixed what-if from earlier bills, so its small size reflects the estimate used, not proof that it is a weaker policy.
-- **A2 is a floor and rests on 15 measures.** One large measure changes the answer a lot.
-- **A4 depends on how many homes get built and what they are worth.** Net new homes fell from 205,000 a year (fiscal 2006) to about 40,000 (fiscal 2012), and A4 would fall with it. The home value is a Census median, which is probably high for apartments.
-- **Per-city numbers are averages.** A few cities (Los Angeles alone receives 17.7% of A4) get most of the money, and A2 helps only cities that pass a tax.
-- **Everything starts in FY2026 and takes full effect at once.** Real approval and phase-in would take longer.
-- **How each alternative gets approved is reported, not modeled.** One check on A4's path is still open.
-
-<br />
-
 ### Words used on the charts
 
-**Prop 13**
-
-The 1978 measure that caps property tax at 1% of the price a property was bought for, and limits yearly increases to 2%.
-
-**Assessed value**
-
-The value the county taxes. Under Prop 13 it can be far below today's market value for a property held a long time.
-
-**Reassessment**
-
-Resetting assessed value to today's market value, which raises the tax.
-
-**Special tax**
-
-A tax a city puts on the ballot for a stated purpose (a sales, parcel or hotel tax). Today it needs two-thirds of voters.
-
-**Prop 98**
-
-The rule that sets a minimum for school funding. It decides whether new school tax revenue lets the state spend less on schools.
-
-**Simulation (Monte Carlo)**
-
-Nobody can predict next year's revenue exactly. The model replays the next ten years 20,000 times, adding realistic good and bad years based on how far its own past forecasts missed. "Doing nothing" and each alternative are run on the same replays.
-
-**Middle result and shaded area**
-
-The *middle result* is the middle of the replays: half land above it, half below. The *shaded area* is where 8 in 10 of them land in each year, 1 in 10 above and 1 in 10 below. It shows only the variation the model puts in, not every way things could turn out.
-
-**What-if**
-
-A result shown at figures published for similar policies, because the data needed to forecast it is not public. It is not a prediction.
+| Word | Meaning |
+|---|---|
+| **Prop 13** | The 1978 measure that caps property tax at 1% of the price a property was bought for, and limits yearly increases to 2%. |
+| **Assessed value** | The value the county taxes. Under Prop 13 it can be far below today's market value for a property held a long time. |
+| **Reassessment** | Resetting assessed value to today's market value, which raises the tax. |
+| **Special tax** | A tax a city puts on the ballot for a stated purpose (a sales, parcel or hotel tax). Today it needs two-thirds of voters. |
+| **Prop 98** | The rule that sets a minimum for school funding. It decides whether new school tax revenue lets the state spend less on schools. |
+| **Simulation (Monte Carlo)** | The model replays the next ten years 20,000 times, adding realistic good and bad years based on how far its own past forecasts missed. "Doing nothing" and each alternative run on the same replays. |
+| **Middle result** | The middle of the replays: half land above it, half below. |
+| **Shaded area** | Where 8 in 10 replays land in each year (1 in 10 above, 1 in 10 below). It shows only the variation the model puts in, not every way things could turn out. |
+| **What-if** | A result shown at figures published for similar policies, because the data needed to forecast it is not public. It is not a prediction. |
 
 <br />
 
@@ -279,3 +230,36 @@ Still missing:
 ## 5. Summary
 
 TODO, matching the memo's recommendation: A4 near term, A3 longer term.
+
+<br />
+
+<br />
+
+## How the numbers are built
+
+Each number comes from a short calculation on published data. Every input has a source (see the sources page).
+
+**Doing nothing.** The model assumes next year looks like last year, then replays the next ten years 20,000 times with good and bad years like those the model has missed before.
+
+**A2: 55% threshold.** Since 2018, 15 city special taxes got between 55% and two-thirds of the vote and had a city-reported yearly amount. The model assumes cities keep placing about that many measures a year (0.5 to 2.5, most likely 1.78) at amounts like those 15 (from $0.13M to $22.5M a year). Each year's new revenue stacks on the earlier years'.
+
+**A3: proportional reassessment (what-if).** There is no public data to forecast it. The model takes the Board of Equalization's two estimates for similar bills ($37M and $104M a year in 2026 dollars) and gives cities their 12.2% share. It is the same amount every year.
+
+**A4: housing growth allocation.** For each new home built, a city gets 0.1% of the home's assessed value a year for 10 years. The model uses the forecast number of new homes (about 114,000 a year) and a median new-home value of $777K. The high case assumes the incentive adds homes, up to 2.2 times as many, based on a study of Bay Area cities.
+
+**Per city.** The statewide extra divided by 483 cities.
+
+<br />
+
+<br />
+
+## What could make these numbers wrong
+
+- **The shaded areas show only the uncertainty the model includes.** They do not cover whether cities would really approve more homes, or how a law would work in practice.
+- **Doing nothing may be understated.** The status-quo forecast is flat in real terms and does not add growth from new homes. If housing keeps growing, cities' regular share of the new homes' tax (about $0.11B a year, about $1.1B by year 10 in the middle case) would be extra baseline revenue. That would raise the baseline, not the A4 gain. The model does not separate it from the historical trend, so it is not added.
+- **A3 is not directly comparable with A2 and A4.** A2 and A4 are built from public data. A3 is a fixed what-if from earlier bills, so its small size reflects the estimate used, not proof that it is a weaker policy.
+- **A2 is a floor and rests on 15 measures.** One large measure changes the answer a lot.
+- **A4 depends on how many homes get built and what they are worth.** Net new homes fell from 205,000 a year (fiscal 2006) to about 40,000 (fiscal 2012), and A4 would fall with it. The home value is a Census median, which is probably high for apartments.
+- **Per-city numbers are averages.** A few cities (Los Angeles alone receives 17.7% of A4) get most of the money, and A2 helps only cities that pass a tax.
+- **Everything starts in FY2026 and takes full effect at once.** Real approval and phase-in would take longer.
+- **How each alternative gets approved is reported, not modeled.** One check on A4's path is still open.

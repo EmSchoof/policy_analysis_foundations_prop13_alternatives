@@ -373,6 +373,27 @@ def _unit_label(v: float, unit: str, dec: int = 1) -> str:
     return f"\\${v:,.{dec}f} B" if unit == "B" else f"{v:,.{max(dec - 1, 0)}f} K"
 
 
+def _doing_nothing_chart(ax, total: dict) -> None:
+    """City taxes if nothing changes (all three sources, 2026 dollars, in $B): history as a line, and the
+    simulated forecast as a middle line with its 10th-to-90th percentile band.
+
+    total: fy, history (per fiscal year), years (forecast), forecast (p10, p50, p90 per year)."""
+    fy = np.asarray(total["fy"])
+    hist = np.asarray(total["history"]) / 1e9
+    years = np.asarray(total["years"])
+    p10, p50, p90 = (np.asarray(v) / 1e9 for v in total["forecast"])
+    ax.plot(fy, hist, color=INK_2, lw=2.6)
+    _band(ax, years, p10, p50, p90, INK_2)
+    ax.axvline(fy[-1], color=GRID, lw=1.2)
+    top = max(np.max(hist), np.max(p90))
+    ax.set_ylim(0, top * 1.18)
+    ax.set_xlim(fy[0], years[-1] + 6.0)
+    _trim_x(ax, fy[0], years[-1], 5)
+    ax.yaxis.set_major_formatter(lambda v, _: f"${v:,.0f} B")
+    ax.xaxis.set_major_formatter(lambda v, _: _year(v))
+    _end_label(ax, years[-1], p50[-1], f"Doing nothing  {short_dollars(p50[-1] * 1e9)}", color=INK_2)
+
+
 def status_quo_overview(d: dict):
     """The status quo on one page: the shared revenue chart and the feasibility scorecard (one card per
     alternative, with its approval path) on top, and city taxes by source, history and forecast, with their
@@ -393,8 +414,13 @@ def status_quo_overview(d: dict):
         height=15.0,
     )
     ax = fig.add_subplot(gs[0, 0])
-    _panel(ax, "Extra revenue for cities, compared with doing nothing", revenue_note(None))
-    _revenue_chart(ax, d["revenue"], None)
+    _panel(
+        ax,
+        "If nothing changes: city taxes, history and forecast",
+        "Line = middle result (half of the replays above it, half below). Shaded = where 8 in 10 replays "
+        "land each year. Doing nothing only: no alternative is drawn here.",
+    )
+    _doing_nothing_chart(ax, d["total"])
     ax = fig.add_subplot(gs[0, 1])
     _tiles(
         ax,

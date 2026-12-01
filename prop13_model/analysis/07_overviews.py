@@ -222,6 +222,12 @@ fig = ov.status_quo_overview(
         "sales": series["sales_tax_real"],
         "other": series["other_taxes_real"],
         "forecast": {"years": fc_years, "property": prop_fc, "sales": sales_fc},
+        "total": {
+            "fy": fy,
+            "history": series["property_tax_real"] + series["sales_tax_real"] + series["other_taxes_real"],
+            "years": FYEARS,
+            "forecast": curve("A2_city_taxes", "base"),  # do nothing: property + sales + other held at latest
+        },
     }
 )
 export_figures([(chart_key("A1", "overview"), fig)], config.CHARTS_DIR)
