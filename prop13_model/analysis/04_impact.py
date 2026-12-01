@@ -15,6 +15,7 @@
 # %%
 import sys
 from collections import defaultdict
+from dataclasses import replace
 
 import matplotlib
 import numpy as np
@@ -22,12 +23,15 @@ import numpy as np
 matplotlib.use("Agg")
 
 from prop13_forecast import config
+from prop13_forecast.ingest import impact_inputs as ii
 from prop13_forecast.ingest.sources import read_reference
 from prop13_forecast.modeling import exhibits, housing_what_if, impact, status_quo_units, worlds
 from prop13_forecast.reporting.charts import pathway_chart, usd
 from prop13_forecast.reporting.export import chart_key, export_figures, write_csv
 
 A = impact.load_assumptions(config.IMPACT_ASSUMPTIONS)
+# A2 revenue per measure is resampled from the 15 sourced amounts (see impact.Assumption.sample)
+A["a2_revenue_per_measure"] = replace(A["a2_revenue_per_measure"], sample=ii.a2_sample_amounts())
 years = np.arange(1, config.IMPACT_YEARS + 1)  # years since implementation
 H = len(years)
 PROP98, BENCH = config.PROP98_SCENARIOS, config.BENCHMARKS
@@ -168,7 +172,10 @@ if not config.STATUS_QUO_PATHS.exists():
     sys.exit(1)
 base = worlds.load_paths(config.STATUS_QUO_PATHS)
 n_draws = base["completed_units"].shape[0]
-a4_units = base["completed_units"][:, : len(years)]
+# Year 1 is FY2026, and FY2026 is already observed (DOF, calendar 2025), so it is the same in every draw. The
+# simulated housing paths start one year later (FY2027), so years 2 to 10 take paths for FY2027 to FY2035.
+observed_fy2026 = status_quo_units.observed_units(config.STATUS_QUO_DIR / "dof_net_new_housing_units.csv")[-1]
+a4_units = np.column_stack([np.full(n_draws, observed_fy2026), base["completed_units"][:, : len(years) - 1]])
 SIM = dict(SIM, a4_units=a4_units)
 res = impact.simulate(A, years, n_draws, np.random.default_rng(config.IMPACT_SEED), **SIM)
 write_csv(impact.summarize(res, ready), config.TABLES_DIR / "impact_summary.csv")
@@ -190,17 +197,21 @@ write_csv(by_year, config.TABLES_DIR / "impact_by_year.csv")
 # %%
 ratio = housing_what_if.high_ratio(read_reference(config.SPUR_PERMITS))
 extra = housing_what_if.extra_units(a4_units, ratio)
-today = status_quo_units.observed_units(config.STATUS_QUO_DIR / "dof_net_new_housing_units.csv")[
-    -1
-]  # latest observed year
-what_if_rows = [{"year": 0, "case": "starting (latest observed year)", "base_p50": today,
-                 "extra_low": 0.0, "extra_high": 0.0, "ratio_high": ratio}]  # fmt: skip
+# One row per implementation year, same columns in every row. Year 1 is FY2026 (observed, no spread);
+# years 2 to 10 are the simulated housing forecast (FY2027 to FY2035). extra_high: high-case extra homes.
+FIRST_FY = 2026  # fiscal year of implementation year 1 (the taxes' first forecast year)
+what_if_rows = []
 for k, y in enumerate(years):
     b = np.quantile(a4_units[:, k], (0.10, 0.50, 0.90))
     e = np.quantile(extra["high"][:, k], (0.10, 0.50, 0.90))
-    what_if_rows.append({"year": int(y), "case": "forecast", "base_p10": b[0], "base_p50": b[1],
-                         "base_p90": b[2], "extra_low": 0.0, "extra_high_p10": e[0],
-                         "extra_high_p50": e[1], "extra_high_p90": e[2], "ratio_high": ratio})  # fmt: skip
+    what_if_rows.append({
+        "year": int(y), "fiscal_year": FIRST_FY + int(y) - 1,
+        "case": "observed (DOF)" if k == 0 else "forecast",
+        "base_p10": b[0], "base_p50": b[1], "base_p90": b[2],
+        "extra_low": 0.0,
+        "extra_high_p10": e[0], "extra_high_p50": e[1], "extra_high_p90": e[2],
+        "ratio_high": ratio,
+    })  # fmt: skip
 write_csv(what_if_rows, config.TABLES_DIR / "a4_housing_what_if.csv")
 
 # %% [markdown]

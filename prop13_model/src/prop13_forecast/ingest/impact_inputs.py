@@ -16,12 +16,15 @@ from __future__ import annotations
 
 import csv
 import statistics
+from datetime import date
 
 from prop13_forecast import config
 from prop13_forecast.modeling import prices
 
 A2_FILE = config.A2_DIR / "ballot_stated_revenue.csv"
 ACS_FILE = config.A4_DIR / "acs_new_home_value.csv"
+FIRST_ELECTION = (2018, 6, 5)  # first and last election in the A2 reports (ballot_stated_revenue.csv)
+LAST_ELECTION = (2026, 11, 3)
 FIRST_CYCLE_YEAR = 2018  # cycles: 2018-19, 2020-21, ... (the first year the ballot had to state revenue)
 
 
@@ -39,6 +42,12 @@ def a2_reported(path=A2_FILE) -> list[tuple[int, float, str]]:
     ]
 
 
+def a2_sample_amounts(a2_path=A2_FILE) -> tuple[float, ...]:
+    """The city-reported annual amounts in 2026 dollars, sorted: the observations A2 draws revenue from."""
+    cpi = prices.calendar_year_cpi()
+    return tuple(sorted(prices.to_2026(v, y, cpi) for y, v, _ in a2_reported(a2_path)))
+
+
 def derive(a2_path=A2_FILE, acs_path=ACS_FILE) -> dict[str, dict]:
     """input key -> {low, mode, high, unit, source}."""
     cpi = prices.calendar_year_cpi()
@@ -48,18 +57,23 @@ def derive(a2_path=A2_FILE, acs_path=ACS_FILE) -> dict[str, dict]:
     for y, *_ in reported:
         cycles[(y - FIRST_CYCLE_YEAR) // 2] += 1
     per_year = [c / 2 for c in cycles]
+    # Mode: every measure over the whole window (first to last election), not over whole cycles: the cycles
+    # would count 10 years for the 8.4 years the reports cover, understating the rate.
+    window_years = (date(*LAST_ELECTION) - date(*FIRST_ELECTION)).days / 365.25
     acs = sorted(_rows(acs_path), key=lambda r: int(r["survey_year"]))
     values = [
         prices.to_2026(float(r["median_value_built_2020_or_later"]), int(r["survey_year"]), cpi) for r in acs
     ]
     return {
         "a2_measures_per_year": {
-            "low": min(per_year), "mode": sum(per_year) / len(per_year), "high": max(per_year),
+            "low": min(per_year), "mode": len(reported) / window_years, "high": max(per_year),
             "unit": "measures/yr",
             "source": f"data/a2/ballot_stated_revenue.csv: {len(reported)} measures with a city-reported "
-            "annual revenue, June 2018 to Nov 2026, counted per two-year election cycle "
-            f"({', '.join(map(str, cycles))}) and divided by two (lowest, average, highest). Nov 2026 "
-            "results are preliminary; the other 15 measures have no figure",
+            f"annual revenue, June 2018 to Nov 2026 ({len(reported)} / {window_years:.2f} years = "
+            f"{len(reported) / window_years:.2f} a year). Low and high = the fewest and most measures in one "
+            f"two-year election cycle ({min(cycles)} and {max(cycles)}), divided by two. Nov 2026 results "
+            "are "
+            "preliminary; the other 15 measures have no figure",
         },
         "a2_revenue_per_measure": {
             "low": amounts[0], "mode": statistics.median(amounts), "high": amounts[-1],

@@ -1,7 +1,7 @@
 metric,series,summary,p10,p50,p90
-"A2 new local revenue, final year ($/yr)",A2_local_revenue,last,35121148.662996076,109699774.3528425,250172913.2416852
-"A4 new property tax from the new homes (above base), final year ($/yr)",A4_new_home_property_tax,last,7755639701.418781,9164340358.804958,11043616610.82499
-"A4 of which cities receive, final year ($/yr)",A4_cities_new_tax,last,1721752013.7149694,2034483559.6547003,2451682887.603148
-"A4 city revenue from the allocation alone, final year ($/yr)",A4_local_revenue,last,775563970.1418781,916434035.8804957,1104361661.082499
-"A4 new-home revenue counties give up, final year ($/yr)",A4_counties_forgo,last,318817841.9533668,376726527.86924165,453979574.9639427
-"A4 new-home revenue special districts give up, final year ($/yr)",A4_other_districts_forgo,last,456746128.1885113,539707508.0112541,650382086.1185564
+"A2 new local revenue, final year ($/yr)",A2_local_revenue,last,32996797.23686205,79349041.15983376,140572036.49679285
+"A4 new property tax from the new homes (above base), final year ($/yr)",A4_new_home_property_tax,last,7937838978.058948,9169240376.902138,10782752868.557318
+"A4 of which cities receive, final year ($/yr)",A4_cities_new_tax,last,1762200253.1290863,2035571363.6722746,2393771136.8197246
+"A4 city revenue from the allocation alone, final year ($/yr)",A4_local_revenue,last,793783897.8058947,916924037.6902138,1078275286.855732
+"A4 new-home revenue counties give up, final year ($/yr)",A4_counties_forgo,last,326307666.44498885,376927957.1846068,443256021.71037376
+"A4 new-home revenue special districts give up, final year ($/yr)",A4_other_districts_forgo,last,467476231.360906,539996080.505607,635019265.1453582

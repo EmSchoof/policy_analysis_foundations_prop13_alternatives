@@ -62,7 +62,7 @@
 
 | Part | What it gives | Is it a forecast? | Reported? |
 |---|---|---|---|
-| **1. Status-quo forecast** | City property and sales tax and new homes if nothing changes, with a likely range; how steady each source is | **Yes.** Fitted to 20+ years of data, tested on years it hadn't seen | Yes |
+| **1. Status-quo forecast** | City property and sales tax and new homes if nothing changes, with the range 8 in 10 simulated futures fall in; how steady each source is | **Yes.** Built from 20+ years of city data and tested on years it hadn't seen. The middle forecast is "same as last year" in real terms, with a range from past misses | Yes |
 | **2. Break-even targets** | What each alternative must achieve | **No.** Arithmetic from the 1% rate and the design | Yes |
 | **3. A3 what-if** | A3 at estimates documented for similar policies | **No.** Scenarios, not predictions | Yes |
 | **4. Impact simulation (A2, A4)** | Projected city revenue and state cost, from public data | **Yes**, from observed history | Yes |
@@ -76,9 +76,9 @@ The status quo is the baseline. Every result is what an alternative **adds** to 
 | Code | Alternative | In one sentence | Approval path |
 |---|---|---|---|
 | **A1** | Status quo | Cities keep closing gaps with layoffs and cuts. | None |
-| **A2** | 55% threshold | Lower the vote a city special tax needs, from two-thirds to 55%. | Two-thirds of each house, then voters |
-| **A3** | Proportional reassessment | Reassess company-owned property in proportion to the share that changes hands. | Two-thirds of each house, plus the Governor |
-| **A4** | Housing growth allocation | Cities get an extra 0.1% of each new home's assessed value for 10 years, paid out of counties' and special districts' shares of the new home's tax. | A majority of each house, plus the Governor |
+| **A2** | 55% threshold | Lower the vote a city special tax needs, from two-thirds to 55%. | Two-thirds of the Legislature + voter majority |
+| **A3** | Proportional reassessment | Reassess company-owned property in proportion to the share that changes hands. | Two-thirds of the Legislature + Governor's signature |
+| **A4** | Housing growth allocation | Cities get an extra 0.1% of each new home's assessed value for 10 years, paid out of counties' and special districts' shares of the new home's tax. | Simple majority of the Legislature + Governor's signature |
 
 **Client:** Senator Jerry McNerney, Chair of the California Senate Revenue and Taxation Committee.
 
@@ -127,7 +127,7 @@ California's largest cities are projecting budget deficits. Revenue isn't keepin
 > **What is a "simulation" (Monte Carlo)?**
 > Nobody can predict next year's revenue exactly, so the model does not give one answer.
 > It replays the next ten years **20,000 times**. Each replay adds realistic good and bad years, based on how far the model's own past forecasts missed.
-> The **middle estimate** is the middle of those 20,000 replays. The **likely range** holds 8 in 10 of them.
+> The **middle result** is the middle of those 20,000 replays: half land above it, half below. The **shaded area** on the charts is where 8 in 10 of them land in each year (1 in 10 above, 1 in 10 below).
 > "Doing nothing" and each alternative are run on the **same** replays, so the gap between them is what the alternative adds, in the same future.
 
 <br />
@@ -136,7 +136,7 @@ California's largest cities are projecting budget deficits. Revenue isn't keepin
 2. **Forecast "if nothing changes".** Each series is tested on years the model hadn't seen. A model is kept only if it beats "same as last year" by 10%.
 3. **Set a break-even target** for each alternative, from the 1% rate, the design and the memo's benchmarks. These are targets, not forecasts.
 4. **Show the A3 what-if** at the revenue estimates documented for similar policies.
-5. **Forecast A2 and A4 on the same simulated futures as the status quo**, so each comparison shows what the alternative adds and a likely range.
+5. **Forecast A2 and A4 on the same simulated futures as the status quo**, so each comparison shows what the alternative adds and the range 8 in 10 simulated futures fall in.
 6. **Build one overview page per part** in plain words.
 
 **Learn more:** [Methods](docs/02_methods.md) has the formulas and the data-engineering detail.
@@ -153,18 +153,18 @@ California's largest cities are projecting budget deficits. Revenue isn't keepin
 
 | Alternative | What it adds | Cost to the state | Who must approve |
 |---|---|---|---|
-| **A2** | About $110M a year (a floor), +0.23% of city taxes | $0 | Two-thirds of each house, then voters |
-| **A3** (what-if) | $37M to $12.06B a year, depending on the estimate | Saves $20M to $6.45B under Prop 98 Tests 2 and 3 | Two-thirds of each house, plus the Governor |
-| **A4** | About $0.92B a year more for cities (+5%) | $0 | A majority of each house, plus the Governor |
+| **A2** | About $79M a year (a floor; range $33M to $141M), +0.17% of city taxes | $0 | Two-thirds of the Legislature + voter majority |
+| **A3** (what-if) | $37M to $104M a year, depending on the estimate | Saves $20M to $56M under Prop 98 Tests 2 and 3 | Two-thirds of the Legislature + Governor's signature |
+| **A4** | About $0.92B a year more for cities (+1.9% of all city taxes; about 5% of city property tax) | $0 | Simple majority of the Legislature + Governor's signature |
 
 **Also worth knowing**
 
 - **A2 is a floor.** 15 of the 30 measures since 2018 have no city-reported amount.
 - **A3 is not forecast.** Company-owned property value and partial-transfer counts are not public.
-- **A4 and housing.** Whether it adds homes is unknown. It is shown as none (low) or up to about double (high, an upper bound).
+- **A4 and housing.** Whether it adds homes is unknown. It is shown as none (low) or up to 2.2 times the homes (high, an upper bound).
 - **Equity.** The 10 biggest builders would get 36% of A4's extra. A2 and A3 equity is not measured yet.
 
-**One-page charts.** Each opens with the same revenue chart, so every alternative is compared with the problem (raising local revenue) the same way. Then page-specific context: [Status quo](outputs/charts/a1_status_quo/overview.png) · [A2](outputs/charts/a2_special_tax_threshold/overview.png) · [A3](outputs/charts/a3_reassessment/overview.png) · [A4](outputs/charts/a4_housing_allocation/overview.png)
+**One-page charts.** The status quo page has the shared revenue chart plus context. Each alternative's page has two panels: the revenue chart (doing nothing and that alternative only, the same way on every page) and its scorecard: [Status quo](outputs/charts/a1_status_quo/overview.png) · [A2](outputs/charts/a2_special_tax_threshold/overview.png) · [A3](outputs/charts/a3_reassessment/overview.png) · [A4](outputs/charts/a4_housing_allocation/overview.png)
 
 **Learn more:** [Conclusions](docs/03_conclusions.md) has every chart, number and a plain-language glossary.
 

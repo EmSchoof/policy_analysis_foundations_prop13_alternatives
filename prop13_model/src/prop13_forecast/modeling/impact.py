@@ -79,6 +79,9 @@ class Assumption:
     unit: str
     status: str
     source: str
+    # Optional: the sourced observations themselves. When set, draws resample them (with replacement), so
+    # the simulated mean equals the sample mean; low / mode / high still describe the range for the reader.
+    sample: tuple[float, ...] | None = None
 
     @property
     def sourced(self) -> bool:
@@ -87,6 +90,8 @@ class Assumption:
     def draw(self, n: int, rng: np.random.Generator) -> np.ndarray:
         if self.low == self.high:
             return np.full(n, self.mode)
+        if self.sample is not None:
+            return rng.choice(np.asarray(self.sample, float), size=n, replace=True)
         return rng.triangular(self.low, self.mode, self.high, n)
 
     def fixed(self, value: float | None = None) -> Assumption:
@@ -345,6 +350,25 @@ class Result:
     series: dict[str, np.ndarray] = field(default_factory=dict)  # each (n, T)
 
 
+def a2_new_revenue(
+    rate: np.ndarray, revenue: Assumption, n_years: int, rng: np.random.Generator
+) -> np.ndarray:
+    """(draws, years) new A2 revenue. Each year each draw gets Poisson(rate) new measures, and each
+    measure has its own revenue drawn from the sourced sample, so the total averages out across measures.
+    The mean is unchanged: rate x mean revenue per measure."""
+    n = len(rate)
+    out = np.zeros((n, n_years))
+    for t in range(n_years):
+        k = rng.poisson(rate)  # measures passing this year, per draw
+        m = int(k.max()) if n else 0
+        if m == 0:
+            continue
+        amounts = revenue.draw(n * m, rng).reshape(n, m)
+        present = np.arange(m)[None, :] < k[:, None]
+        out[:, t] = (amounts * present).sum(axis=1)
+    return out
+
+
 def simulate(
     A: dict[str, Assumption],
     years: np.ndarray,
@@ -362,8 +386,11 @@ def simulate(
     zero = np.zeros(n)
 
     # A2: each year's newly passing measures keep collecting for the rest of the window.
-    new_revenue = d["a2_measures_per_year"] * d["a2_revenue_per_measure"]
-    a2 = cohort_sum(new_revenue[:, None] * np.ones(len(years)), zero)
+    if A["a2_revenue_per_measure"].sample is not None:
+        new_revenue = a2_new_revenue(d["a2_measures_per_year"], A["a2_revenue_per_measure"], len(years), rng)
+    else:
+        new_revenue = (d["a2_measures_per_year"] * d["a2_revenue_per_measure"])[:, None] * np.ones(len(years))
+    a2 = cohort_sum(new_revenue, zero)
     res.series["A2_local_revenue"] = a2
     res.series["A2_state_cost"] = np.zeros_like(a2)
 

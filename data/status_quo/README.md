@@ -15,7 +15,7 @@ Raw data pulled for the status-quo forecast. Each file is exactly what the sourc
 **`city_tax_revenue_fy.csv`**
 
 - *Source:* built from the two raw files by `python -m prop13_forecast.ingest.status_quo`
-- *What it holds:* statewide city property tax, sales tax and other taxes by fiscal year, nominal and real (FY 2025 dollars)
+- *What it holds:* statewide city property tax, sales tax and other taxes by fiscal year, nominal and real (2026 dollars, October 2026 price level)
 - *Pulled:* 2026-11-28
 
 **`bls_cpi_u_us_city_average_all_items.csv`**

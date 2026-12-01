@@ -22,7 +22,7 @@ from prop13_forecast import config
 from prop13_forecast.modeling import exhibits as ex
 from prop13_forecast.modeling import prices
 from prop13_forecast.reporting import overviews as ov
-from prop13_forecast.reporting.export import chart_key, export_figures
+from prop13_forecast.reporting.export import chart_key, export_figures, write_csv
 from prop13_forecast.reporting.overviews import ALT_COLORS, GRAY
 
 T = config.TABLES_DIR
@@ -77,6 +77,8 @@ def money(v):
 
 # %%
 fy, series = ex.load_status_quo(config.STATUS_QUO_DIR / "city_tax_revenue_fy.csv")
+# Latest actual city taxes (FY2025, 2026 dollars): the figure every "doing nothing" statement starts from
+ACTUAL_TOTAL = sum(float(series[k][-1]) for k in ex.SOURCES)
 fc_years, prop_fc = fan("city_property_tax")
 _, sales_fc = fan("city_sales_tax")
 h_years, h_fc = fan("completed_units")
@@ -100,10 +102,10 @@ a4_high = tuple(v * ratio for v in a4_low)  # the allocation is proportional to 
 names = {
     "BOE, SB 259 (2016, failed)": "Board of Equalization estimate for SB 259 (2016)",
     "BOE, AB 2372 (2014)": "Board of Equalization estimate for AB 2372 (2014)",
-    "LAO, Prop 15 (2020), low": "Legislative Analyst, Prop 15 (2020): low end",
-    "LAO, Prop 15 (2020), high": "Legislative Analyst, Prop 15 (2020): high end",
 }
-wi = read(T / "impact_what_if_scenarios.csv")
+# The what-if table keeps all four documented estimates (BOE's two and the LAO's two on Prop 15). The charts
+# show BOE's two only: Prop 15 (2020) failed and covered full commercial reassessment, a broader policy.
+wi = [r for r in read(T / "impact_what_if_scenarios.csv") if r["scenario"].startswith("BOE")]
 scenarios_a3 = [
     {
         "label": names.get(r["scenario"], r["scenario"]),
@@ -117,18 +119,15 @@ scenarios_a3 = [
     for r in wi
 ]
 by_scenario = {r["scenario"]: sc for r, sc in zip(wi, scenarios_a3, strict=True)}
-LOW, HIGH = "LAO, Prop 15 (2020), low", "LAO, Prop 15 (2020), high"
-a3_lo, a3_hi = by_scenario[LOW]["cities"], by_scenario[HIGH]["cities"]  # cities' share of the LAO estimates
+LOW, HIGH = "BOE, SB 259 (2016, failed)", "BOE, AB 2372 (2014)"  # BOE's two estimates (the lower, the higher)
+a3_lo, a3_hi = by_scenario[LOW]["cities"], by_scenario[HIGH]["cities"]  # cities' share of BOE's estimates
 save = [sc["state_savings"] for sc in scenarios_a3]
-gap_row = next(r for r in read(config.STATUS_QUO_DIR / "city_budget_gaps.csv") if r["city"] == "Los Angeles")
-gap = float(gap_row["budget_gap"])
 revenue = {
     "fyears": FYEARS,
     "a2": a2,
     "a3": (a3_lo, a3_hi),
     "a4_low": a4_low,
     "a4_high": a4_high,
-    "gap": (gap, f"For scale: Los Angeles's gap  {money(gap)}"),
 }
 
 
@@ -147,7 +146,7 @@ summary = [
         "key": "SQ",
         "heading": "Doing nothing",
         "big": "$0 extra",
-        "small": f"City taxes stay flat after inflation, about {money(BASE_TOTAL)} a year.",
+        "small": f"No real growth: city taxes stay near {money(ACTUAL_TOTAL)} a year (FY2025, 2026 dollars).",
         "color": GRAY,
     },
     {
@@ -155,16 +154,16 @@ summary = [
         "heading": "A2: 55% threshold",
         "big": f"+{money(a2_mid[-1])} a year",
         "small": f"{pct_s(a2_mid[-1])} of city taxes (a floor). State cost $0. "
-        "Two-thirds of each house, then voters.",
+        "Two-thirds of the Legislature + voter majority.",
         "color": ALT_COLORS["A2"],
     },
     {
         "key": "A3",
         "heading": "A3: proportional reassessment (what-if)",
         "big": f"+{money(a3_lo)} to {money(a3_hi)} a year",
-        "small": f"{pct_s(a3_lo)} to {pct_s(a3_hi)} of city taxes, at the LAO's estimates "
-        f"(BOE's are far smaller). State saves up to {money(max(save))}. "
-        "Two-thirds of each house, plus the Governor.",
+        "small": f"{pct_s(a3_lo)} to {pct_s(a3_hi)} of city taxes, at BOE's two estimates. "
+        f"State saves up to {money(max(save))}. "
+        "Two-thirds of the Legislature + Governor's signature.",
         "color": ALT_COLORS["A3"],
     },
     {
@@ -173,7 +172,7 @@ summary = [
         "big": f"+{money(a4_low[1][-1])} a year, up to {money(a4_high[1][-1])}",
         "small": f"{pct_s(a4_low[1][-1])} of city taxes with no extra homes, up to "
         f"{pct_s(a4_high[1][-1])} if it adds homes (an upper bound). State cost $0. "
-        "A majority of each house, plus the Governor.",
+        "Simple majority of the Legislature + Governor's signature.",
         "color": ALT_COLORS["A4"],
     },
 ]
@@ -186,6 +185,8 @@ with open(config.STATUS_QUO_DIR / "dof_net_new_housing_units.csv", newline="") a
     dof = [
         (int(r["year"]) + 1, float(r["net_new_units"])) for r in csv.DictReader(f)
     ]  # labeled by fiscal year
+h_hist_years = [y for y, _ in dof]
+h_hist_values = [v for _, v in dof]
 stab = read(T / "exhibit_2_revenue_stability.csv")
 keys = {"Property": "property", "Sales": "sales", "Other": "other"}
 stability = [
@@ -254,6 +255,23 @@ fig = ov.status_quo_overview(
 )
 export_figures([(chart_key("A1", "overview"), fig)], config.CHARTS_DIR)
 
+# The least-squares trend lines on the status-quo page, as numbers (slope per year, 95% range, R squared)
+trend_rows = []
+for name, x, y, unit in (
+    ("Property tax (incl. VLF in-lieu)", fy, series["property_tax_real"], "2026 dollars"),
+    ("Sales tax", fy, series["sales_tax_real"], "2026 dollars"),
+    ("Other taxes", fy, series["other_taxes_real"], "2026 dollars"),
+    ("Net new housing units", np.asarray(h_hist_years), np.asarray(h_hist_values), "units"),
+):
+    st = ov.regression_stats(x, y)
+    trend_rows.append({
+        "series": name, "unit": unit, "first_fy": int(np.min(x)), "last_fy": int(np.max(x)),
+        "n_years": st["n"], "slope_per_year": st["slope"], "slope_95_low": st["slope_ci_low"],
+        "slope_95_high": st["slope_ci_high"], "intercept": st["intercept"], "r_squared": st["r2"],
+        "p_value_slope": st["p_value"],
+    })  # fmt: skip
+write_csv(trend_rows, config.TABLES_DIR / "status_quo_trend.csv")
+
 # %% [markdown]
 # ## A2: 55% threshold
 
@@ -274,8 +292,8 @@ fig = ov.a2_overview(
             "Sources: county voter information guides and city documents (each city's own estimate, "
             "converted "
             "to 2026 dollars); CaliforniaCityFinance.com election reports (2009-2026). Only 15 of the 30 "
-            "measures since 2018 have a city-reported amount, so the total is a floor. For scale: Insurance "
-            "Journal (2025). Status quo: Part 1 forecast, middle estimate."
+            "measures since 2018 have a city-reported amount, so the total is a floor. "
+            "Status quo: Part 1 forecast, middle result."
         ),
         "revenue": revenue,
         "summary": summary,
@@ -287,14 +305,15 @@ fig = ov.a2_overview(
         "tiles": [
             (
                 APPROVE,
-                "Two-thirds of the Legislature, then voters",
-                "It changes the constitution (Article XVIII), so it needs both steps; the Governor has no "
-                "formal role.",
+                "Two-thirds of the Legislature + voter majority",
+                "The Legislature proposes the amendment (Article XVIII, section 1), so it goes straight to "
+                "voters. No Governor's signature.",
             ),
             (
                 "What it could add",
                 f"About {money(a2_mid[-1])} a year by year 10",
-                f"Likely range {money(a2_lo[-1])} to {money(a2_hi[-1])}. A floor: it counts only measures "
+                f"8 in 10 replays land at {money(a2_lo[-1])} to {money(a2_hi[-1])}. "
+                f"A floor: it counts only measures "
                 f"with "
                 "a city amount.",
             ),
@@ -341,11 +360,9 @@ shares_note = (
 fig = ov.a3_overview(
     {
         "source": (
-            "Sources: Board of Equalization on SB 259 (2016, failed) and AB 2372 (2014); Legislative Analyst "
-            "(2020) on Prop 15; BOE Publication 306 (FY 2024-25) for each recipient's share of the 1%; LAO "
-            "(2017) on Prop 98; Insurance Journal (2025). Estimates are converted to 2026 dollars. Status "
-            "quo: "
-            "Part 1 forecast, middle estimate."
+            "Sources: Board of Equalization on SB 259 (2016, failed) and AB 2372 (2014); BOE Publication 306 "
+            "(FY 2024-25) for each recipient's share of the 1%; LAO (2017) on Prop 98. "
+            "Estimates are converted to 2026 dollars. Status quo: Part 1 forecast, middle result."
         ),
         "revenue": revenue,
         "summary": summary,
@@ -358,9 +375,9 @@ fig = ov.a3_overview(
         "tiles": [
             (
                 APPROVE,
-                "Two-thirds of each house, plus the Governor",
-                "It is a tax increase on a group of owners (Article XIII A, section 3). Similar bills "
-                "(AB 2372, SB 259) died.",
+                "Two-thirds of the Legislature + Governor's signature",
+                "It is an ordinary tax law. Article XIII A, section 3 requires two-thirds of the Legislature "
+                "for tax increases, plus the Governor's signature. Similar bills (AB 2372, SB 259) died.",
             ),
             (
                 "What it could add",
@@ -408,7 +425,7 @@ fig = ov.a4_overview(
             "Sources: California Department of Finance (E-5, E-8) and the Part 1 forecast for new homes; "
             "Census ACS (home values); BOE Publication 306 (FY 2024-25) for each recipient's share of the "
             "1%; "
-            "HCD housing reports (cities, 2025); Insurance Journal (2025); high case: SPUR and California "
+            "HCD housing reports (cities, 2025); high case: SPUR and California "
             "Forward (2020), Bay Area permits 2015-2018. The high case is an upper bound from a comparison "
             "across cities, not a prediction."
         ),
@@ -431,13 +448,14 @@ fig = ov.a4_overview(
         "tiles": [
             (
                 APPROVE,
-                "A majority of each house, plus the Governor",
+                "Simple majority of the Legislature + Governor's signature",
                 "It changes how property tax is shared; it does not raise any tax.",
             ),
             (
                 "What it could add",
                 f"About {money(a4_low[1][-1])} a year for cities",
-                f"Likely {money(a4_low[0][-1])} to {money(a4_low[2][-1])} with no extra homes. Whether it "
+                f"8 in 10 replays land at {money(a4_low[0][-1])} to {money(a4_low[2][-1])} "
+                f"with no extra homes. Whether it "
                 f"adds "
                 f"homes is unknown: shown as none (low) or up to {ratio:.1f}x the homes (high, an upper "
                 f"bound; "
@@ -474,84 +492,135 @@ export_figures([(chart_key("A4", "overview"), fig)], config.CHARTS_DIR)
 # %%
 SRC_COMPARE = (
     "These charts come from the same simulated futures (20,000 replays of the next ten years). "
-    "Dollars are in 2026 prices. Status quo: Part 1 forecast, middle estimate. "
-    "For scale: Insurance Journal (2025)."
+    "Dollars are in 2026 prices. Status quo: Part 1 forecast, middle result."
 )
 
 
-def billions(curve_):
-    return tuple(np.asarray(v) / 1e9 for v in curve_)
-
-
-def thousands(curve_):
-    return tuple(np.asarray(v) / 1e3 for v in curve_)
-
-
-mid_a4 = mid  # year-10 values from impact_by_year.csv
 common = {"revenue": revenue, "source": SRC_COMPARE}
-gain_pay_rows = [  # change from doing nothing in year 10, $M a year
-    ("Cities", float(mid_a4["A4_local_revenue"]) / 1e6),
-    ("Schools", 0.0),
-    ("Counties", -float(mid_a4["A4_counties_forgo"]) / 1e6),
-    ("Special districts", -float(mid_a4["A4_other_districts_forgo"]) / 1e6),
-]
-save_rows = [("Doing nothing", 0.0, "")] + [
-    (sc["label"], sc["state_savings"] / 1e9, " a year") for sc in scenarios_a3
-]
+# Extra revenue per city: the statewide extra for cities divided by the number of cities in the State
+# Controller's list (an average: A2 only reaches cities that pass a tax, A4 follows each city's new homes)
+with open(config.DATA_DIR / "reference" / "california_cities_sco.csv", newline="") as f:
+    city_rows = list(csv.DictReader(f))
+last_year = max(r["last_fy"] for r in city_rows)
+n_cities = sum(r["last_fy"] == last_year for r in city_rows)
+ZERO = tuple(np.zeros(len(FYEARS)) for _ in range(3))
+
+
+def per_city(curve_):
+    """A (p10, p50, p90) statewide curve in dollars -> thousands of dollars per city."""
+    return tuple(np.asarray(v) / n_cities / 1e3 for v in curve_)
+
+
+def per_city_flat(value):
+    """A fixed yearly amount (dollars) -> the same, per city, as a flat (p10, p50, p90) curve."""
+    return tuple(np.full(len(FYEARS), value / n_cities / 1e3) for _ in range(3))
+
+
+def percity_panel(alts, unit="$K", ymax=None):
+    return {
+        "title": "Extra revenue per city, compared with doing nothing",
+        "note": f"The average of {n_cities} cities. Doing nothing adds $0 for every city.",
+        "years": FYEARS,
+        "base": ZERO,
+        "base_label": "Doing nothing",
+        "base_color": ov.INK_2,
+        "alts": alts,
+        "unit": unit,
+        "ymax": ymax,
+    }
+
+
+def who_gains(cities, schools=0.0, counties=0.0, districts=0.0, state=0.0):
+    """Change from doing nothing in year 10, $M a year, for each recipient: the same five rows for every
+    alternative (a loss is negative; the state row is what it spends less)."""
+    return [
+        ("Cities", cities / 1e6),
+        ("Schools", schools / 1e6),
+        ("Counties", counties / 1e6),
+        ("Special districts", districts / 1e6),
+        ("State budget (spends less)", state / 1e6),
+    ]
+
+
+hi_sc = by_scenario[HIGH]
+a2_year10 = float(a2_mid[-1])
+# One scale for the three "who gains" charts too (the largest bar of any alternative)
+GAIN_SCALE = max(
+    abs(v)
+    for _, v in who_gains(
+        float(mid["A4_local_revenue"]),
+        counties=-float(mid["A4_counties_forgo"]),
+        districts=-float(mid["A4_other_districts_forgo"]),
+    )
+)
+GAIN_NOTE = "Change from doing nothing in year 10. Doing nothing changes nothing for anyone."
+
+
+def percity_alt(label, curve_, key, strong=True, whatif=False):
+    return (label, curve_, ALT_COLORS[key], strong, whatif)
+
+
+def per_city_text(statewide: float) -> str:
+    """The statewide extra for cities, as the average per city (for the notes)."""
+    return f"Per city, on average: {ov.dollars(statewide / n_cities)} a year."
+
+
 charts = {
     "A2": {
         "title": "A2 (55% threshold) compared with doing nothing",
-        "subtitle": "What it adds for cities (left), and what the failed measures would have raised (right).",
+        "subtitle": "Who gains and who pays in year 10, and the extra revenue it gives cities each year. "
+        "A floor: it counts only the 15 measures with a city-reported amount.",
         "key": "A2",
         "panels": [
             {
-                "kind": "measures",
-                "title": "What the failed measures would have raised",
-                "note": "Doing nothing raises $0 from them: they failed at two-thirds.",
-                "measures": measures,
+                "kind": "gain_pay",
+                "title": "Who gains and who pays? (year 10)",
+                "note": GAIN_NOTE + " " + per_city_text(a2_year10) + " Schools are untouched.",
+                "rows": who_gains(a2_year10),
                 "color": ALT_COLORS["A2"],
+                "scale": GAIN_SCALE,
             }
         ],
     },
     "A3": {
         "title": "A3 (proportional reassessment, a what-if) compared with doing nothing",
-        "subtitle": "What it could add for cities (left), and what the state could save (right).",
+        "subtitle": "Who would gain and who would pay in year 10 at the higher BOE estimate, and the extra "
+        "revenue it could give cities. A what-if at BOE's estimates, not a forecast.",
         "key": "A3",
         "panels": [
             {
-                "kind": "bars",
-                "title": "What the state could save",
-                "note": "Doing nothing saves $0. Prop 98 Tests 2 and 3 shown; under Test 1 it saves nothing.",
-                "rows": save_rows,
-                "fmt": lambda v: money(v * 1e9) if v else "$0",
+                "kind": "gain_pay",
+                "title": "Who gains and who pays? (higher estimate, year 10)",
+                "note": GAIN_NOTE
+                + " The state spends less under Prop 98 Tests 2 and 3. "
+                + per_city_text(hi_sc["cities"]),
+                "rows": who_gains(
+                    *(hi_sc[k] for k in ("cities", "schools", "counties", "other", "state_savings"))
+                ),
                 "color": ALT_COLORS["A3"],
+                "whatif": True,
+                "scale": GAIN_SCALE,
             }
         ],
     },
     "A4": {
         "title": "A4 (housing growth allocation) compared with doing nothing",
-        "subtitle": "What it adds for cities (left); new homes, and who gains and who pays (right).",
+        "subtitle": "Who gains and who pays in year 10 (low case, no extra homes), and the extra revenue "
+        "it gives cities each year.",
         "key": "A4",
         "panels": [
             {
-                "title": "New homes a year: doing nothing and with A4",
-                "note": "Low case = no extra homes, same as doing nothing. High case = an upper bound.",
-                "years": FYEARS,
-                "base": thousands(curve("A4_new_homes_high", "base")),
-                "base_label": "Doing nothing",
-                "base_color": ov.GREEN,
-                "alts": [
-                    ("High case", thousands(curve("A4_new_homes_high", "with")), ALT_COLORS["A4"], True)
-                ],
-                "unit": "K",
-            },
-            {
                 "kind": "gain_pay",
-                "title": "Who gains and who pays?",
-                "note": "Change from doing nothing in year 10. Doing nothing changes nothing for anyone.",
-                "rows": gain_pay_rows,
+                "title": "Who gains and who pays? (low case, year 10)",
+                "note": GAIN_NOTE + " " + per_city_text(float(mid["A4_local_revenue"])),
+                "rows": who_gains(
+                    float(mid["A4_local_revenue"]),
+                    counties=-float(mid["A4_counties_forgo"]),
+                    districts=-float(mid["A4_other_districts_forgo"]),
+                ),
                 "color": ALT_COLORS["A4"],
-            },
+                "scale": GAIN_SCALE,
+            }
         ],
     },
 }

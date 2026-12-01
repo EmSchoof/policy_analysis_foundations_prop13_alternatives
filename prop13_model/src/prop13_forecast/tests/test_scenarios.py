@@ -67,13 +67,6 @@ def test_model_json_roundtrip_keeps_errors(tmp_path):
     assert json.loads((tmp_path / "m.json").read_text())["trained_through_fy"] == 2025
 
 
-def test_predict_with_driver():
-    m = GrowthForecaster(target="x", predictors=["d"]).calibrate(np.array([0.01, 0.5]), np.zeros(6), 2025)
-    out = m.predict(100.0, np.array([0.02]))
-    assert out["growth"] == pytest.approx(0.02)
-    assert out["lower"] == out["point"] == out["upper"]  # zero errors -> zero width
-
-
 def test_centered_errors_keep_the_model_forecast_in_the_middle():
     # A "no change" model must not drift at the average of its past errors.
     rng = np.random.default_rng(0)

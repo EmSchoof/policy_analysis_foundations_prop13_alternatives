@@ -54,8 +54,7 @@ JSON APIs to CSV or JSON), `csv_tables.py` (stream a large remote CSV and sum co
 
 `01_staging.sql` creates placeholder `raw` tables so the SQL runs before any source is loaded, then types each
 source. `02_marts.sql` builds `marts.ca_fy_panel` (one row per fiscal year: city property tax incl. VLF in-lieu,
-sales tax, other taxes, assessed value, statewide completions, real values and real log-growth) and
-
+sales tax, other taxes, assessed value, statewide completions, real values and real log-growth). Real dollars use the fiscal-year average CPI-U, expressed in October 2026 prices.
 
 ### A4. Data quality (`transform/checks.py`)
 
@@ -118,7 +117,7 @@ property value, how often partial transfers happen) is not public. Everything us
 | Alternative | Break-even target | Method |
 |---|---|---|
 | **A2** | Measures that must newly pass each year to add $100M a year | Forecast (B5) from the 15 city special taxes since 2018 that got 55% to under two-thirds yes and have a city-reported revenue |
-| **A3** | $10B of added taxable value per $100M a year; value that gives cities $100M a year | What-if at the documented revenue estimates: $26M (BOE, SB 259 (2016, failed)), $73M (BOE, AB 2372), $6.5B and $11.5B (LAO, Prop 15) → added taxable value at the 1% rate, then split in today's proportions (schools 53.5%, counties 14.1%, cities 12.2%, other 20.2%; A3 changes no one's share), with the state's savings under Tests 2/3 equal to the schools' part |
+| **A3** | $10B of added taxable value per $100M a year; value that gives cities $100M a year | What-if at the documented revenue estimates: $26M (BOE, SB 259 (2016, failed)), $73M (BOE, AB 2372), and the LAO's $6.5B and $11.5B for Prop 15 (kept in the tables, not charted: Prop 15 failed and covered full commercial reassessment, a broader policy) → added taxable value at the 1% rate, then split in today's proportions (schools 53.5%, counties 14.1%, cities 12.2%, other 20.2%; A3 changes no one's share), with the state's savings under Tests 2/3 equal to the schools' part |
 | **A4** | Home value completed per year that gives cities $100M a year at full scale | Forecast (B5): units per year are the Part 1 housing forecast; value is the Census median value of homes built 2020 or later; no state cost |
 
 **Government equity (A4):** the 0.1% is the same everywhere, so each city's share of the allocation equals its
@@ -135,8 +134,8 @@ A3 estimates from their own year, with the CPI-U (`modeling/prices.py`). A4 valu
 A2  new revenue_t   = sum over past years of (measures a year x city-reported revenue per measure)
     state cost_t    = 0
 A4  city revenue_t  = 0.1% x sum over the last 10 years of (net new units x median new-home value)
-                       net new units = the Part 1 status-quo housing forecast (analysis/02-03), year k after
-                       implementation = the forecast k years after the last data year
+                       net new units = the Part 1 status-quo housing forecast (analysis/02-03), year 1 is FY2026
+                       (observed: 115,165 homes, DOF calendar 2025), years 2 to 10 are the simulated FY2027 to FY2035
     counties give up_t  = city revenue_t x county share / (county share + other share)
     districts give up_t = city revenue_t x other share  / (county share + other share)
                        (carved from the new home's 1% in proportion; schools and ERAF are untouched)
@@ -147,6 +146,8 @@ A4  city revenue_t  = 0.1% x sum over the last 10 years of (net new units x medi
 ```
 
 A3 is not simulated; see B4.
+
+**Inputs with a range** (`impact_assumptions.csv`, low / mode / high). A2's measures per year are a triangular draw (0.5 / 1.78 / 2.5: 15 measures over the 8.41 years from June 2018 to November 2026; low and high from the two-year cycles). Each year, each draw gets a Poisson number of new measures at that rate, and every measure has its own revenue, resampled from the 15 sourced amounts ($0.13M to $22.5M, 2026 dollars). Resampling gives the sample mean of $5.2M per measure. A triangular distribution with the same low, mode and high has a mean of $8.2M, so it was not used. The tax shares, the 1% rate and A4's 0.1% are fixed, so they add no spread. A4's new-home value is triangular ($777K / $777K / $836K). The ranges are the sourced minimum, middle and maximum, not a fitted distribution.
 
 **A4 housing what-if** (`modeling/housing_what_if.py`, table `a4_housing_what_if.csv`). Two bounds on the extra homes the allocation might cause, on top of the Part 1 forecast: low = none; high = forecast × (r − 1), where r = homes permitted a year in the top third of Bay Area cities by property-tax share ÷ the bottom third (SPUR and California Forward, 2020: 7,636.5 ÷ 3,398.5 = 2.25). No middle level has a source, so none is shown. The allocation is proportional to homes built, so the high case scales it by r. The high case is an upper bound from a comparison across cities, not an effect.
 
@@ -166,17 +167,32 @@ from data. Run with `pnpm nx run prop13-forecast:cost_splits`; it writes
 
 **Shared draws** (`modeling/worlds.py`). `03_scenarios.py` saves the 20,000 simulated status-quo paths to `data/warehouse/status_quo_paths.npz` (not tracked); `04_impact.py` reads them, so draw *i* is one world. A4's housing paths are those paths. For each alternative `04_impact.py` writes `outputs/tables/impact_paired_by_year.csv`: the status quo, the status quo with the alternative, and the difference, each as P10 / P50 / P90, computed draw by draw (A2: all city taxes, with other taxes held at the latest year; A4: city property tax at the low and high housing cases, and new homes; A3: see B4, a fixed what-if amount added in every world, so its range is the status quo's only). Run 03 before 04.
 
-**Overview charts** (`analysis/07_overviews.py`, `reporting/overviews.py`). One page per part, in plain words, built only from the tables the other steps write. Each alternative's page compares it with doing nothing in year 10 using the paired table (bar = middle estimate, line = likely range).
+**Overview and comparison charts** (`analysis/07_overviews.py`, `reporting/overviews.py`). Built only from the tables the other steps write, in plain words.
+
+- **Overview page, one per alternative:** two panels. The revenue chart draws doing nothing and that alternative only (the status quo page draws all three). The scorecard holds five items: who must approve it, what it could add, cost to the state, how steady the money is, who gains and who pays.
+- **Comparison chart, one per alternative (used in the conclusions):** two panels: (1) who gains and who pays in year 10 and (2) the shared revenue chart (doing nothing and that alternative only). The per-city average is written in the note under panel 1; a per-city line would only repeat the statewide line divided by 483.
+- **Extra revenue per city** = the statewide extra for cities divided by 483, the cities in the State Controller's list (`data/reference/california_cities_sco.csv`, those whose last fiscal year is the latest). It is an average, not what a typical city would receive.
+- **Scales:** each chart's y-axis is sized to its own data, so small effects are not squashed by a larger alternative's axis. Compare the size of each alternative by its labels, not by the height of the lines across pages. The revenue chart sizes its y-axis to the alternative it shows.
+- **What the lines and shading mean:** the line is the 50th percentile of the 20,000 replays, and the shaded area is the 10th to 90th percentile, so 8 in 10 replays land inside it in each year. A3 has no shading: it is a fixed what-if, drawn dashed, with hatched bars.
+- **No one-city benchmark:** every line is a statewide total, so a single city's budget gap is not drawn on them (a different scale).
 
 ### B6. Known limitations
 
 - **Shared draws, but the three status-quo series are independent of each other.** Step 03 saves the simulated paths (property tax, sales tax, housing) and step 04 runs A2, A3 and A4 on those same draws, so what an alternative adds is measured within each simulated future. The saved model errors carry no year labels, so the model cannot say that a housing boom and a tax boom come together; property tax, sales tax and housing are drawn independently of each other.
 
+- **A2 rests on 15 measures.** Its revenue spread comes from resampling those 15 amounts, so the 10th to 90th percentile range is only as good as that sample: one or two large measures (Fresno, Pasadena) make up much of the total. Adding measures as they are reported would narrow it. Dropping the two largest would roughly halve the average amount per measure (from $5.2M to about $2.6M).
 - **A2** is a floor: 15 of the 30 measures since 2018 have no city-reported figure and add nothing. It counts only
   measures that reached the ballot; a lower threshold may also bring more measures forward. City estimates are used
   as stated and converted to 2026 dollars. Each measure is tagged by tax type (sales, parcel, hotel, cannabis).
-- **A3** is a what-if at estimates documented for similar policies (2014–2020); it is not a forecast of A3.
+- **A3** is a what-if at estimates documented for similar policies (2014–2020); it is not a forecast of A3. The charts show BOE's two estimates ($37M and $104M a year) and leave out the Prop 15 estimates, which are in the tables.
+- **A4's levy assumption.** The new homes' 1% (about $9.2B a year statewide by year 10) is the same in the status quo and under A4; only the split changes. The city's regular share of it (12.2%, about $1.1B a year) is therefore not counted as an A4 gain. The status-quo city property tax forecast is flat in real terms, which does not show the new levy growing, so the status quo may understate city property tax if housing growth continues. This is a known gap, not a modeled effect.
 - **A4**'s headline figures count only the homes in the Part 1 forecast. Extra homes the incentive might induce appear only in the low/high what-if (B5), whose high case is an upper bound from a cross-city comparison in the Bay Area, not a California-wide effect (LAO, 2016 and 2020 find limited evidence that fiscal incentives change land use). HCD completions (used only for by-city shares) are gross
   (demolitions not subtracted) and omit jurisdictions that did not file. New-home value is owner-reported for
   owner-occupied homes (Census ACS), not an assessor value.
+- **The shaded areas show only the spread the model puts in.** A4's is narrow because most of its inputs are fixed; the real unknowns (whether cities approve more homes, how the law works in practice) sit outside it, in the low/high cases.
+- **A2** adds each year's new measures on top of earlier ones with no growth and no end date, and assumes a lower threshold does not change how many measures reach the ballot. Its spread comes mostly from one wide input, the revenue per measure (15 data points).
+- **A3 is not comparable in size with A2 and A4.** It is a fixed amount in every year, taken from bills of a different design (SB 259, AB 2372), while A2 and A4 are simulated from public data. The state saving assumes Prop 98 passes the school share through dollar for dollar (Tests 2 and 3); under Test 1 it is $0, and which test applies is not known.
+- **Per-city figures are averages** (statewide extra / 483 cities). A4 follows each city's new homes (the 10 biggest builders get 36%, Los Angeles alone 17.7%) and A2 reaches only cities that pass a tax, so the typical city gets much less than the average.
+- **Timing:** every alternative starts in FY2026 and is fully in force; real approval and phase-in would delay it. Doing nothing is "same as last year", so it assumes no trend and no recession beyond what the replays contain.
+- **Approval paths** are reported, not modeled. A2 follows art. XVIII, § 1 and A3 art. XIII A, § 3. For A4 (art. IV, § 8, simple majority + Governor) the effect of art. XIII, § 25.5 (Prop 1A, 2004), which limits changes to how property tax is divided among local agencies, has not been checked.
 - `school_share` and `city_share` are statewide averages; the split of the 1% varies widely by county.

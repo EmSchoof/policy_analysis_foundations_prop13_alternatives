@@ -23,7 +23,7 @@ This document records *why* the model is built the way it is.
 
 | Part | What it gives | Is it a forecast? | Reported? |
 |---|---|---|---|
-| **1. Status-quo forecast** | Cities' property and sales tax revenue and statewide net new housing units *if nothing changes*; stability of each revenue source | **Yes.** Fitted to history, tested on years the model hadn't seen | Yes |
+| **1. Status-quo forecast** | Cities' property and sales tax revenue and statewide net new housing units *if nothing changes*; stability of each revenue source | **Yes.** Built from history and tested on years the model hadn't seen. The middle forecast is "same as last year" in real terms | Yes |
 | **2. Break-even targets** | What each alternative must achieve | **No.** Arithmetic from the 1% rate, the design and the memo's benchmarks | Yes |
 | **3. A3 what-if** | A3 at the revenue estimates documented for similar policies | **No.** Scenarios, not predictions | Yes |
 | **4. Impact simulation (A2, A4)** | Projected city revenue and state cost, from values read from public data | **Yes**, from observed history | Yes |
@@ -72,6 +72,7 @@ path (`config.APPROVAL_PATHS`) but does not score opposition.
 | A2 counts only measures that reached the ballot | No data exists on measures never placed on the ballot | Guessing a "discouraged measures" effect |
 | Results gated on sourced inputs | A result built on a placeholder reads as a finding | Reporting with a footnote |
 | **Part 1 feeds A4** | A4's homes per year are the same "if nothing changes" housing forecast as Part 1, so the parts agree; a separate range would make the two parts unrelated | A4 units as the lowest, latest and highest year of history (it put the 2005 boom, an outlier, at the high end) |
+| **A3 charts show BOE's two estimates only** | The LAO's Prop 15 estimates ($6.5B–$11.5B) stay in the tables and the what-if, but are not charted. Prop 15 (2020) failed and covered full commercial reassessment, a broader policy than A3, so charting it weakens credibility (group decision, 2026-11-29) | Charting Prop 15 as a ceiling for A3 |
 | **A4 housing what-if: low and high only** | No California study measures how much housing the allocation would induce. Low = no effect (LAO, as reported by CalMatters, 2020: scant evidence); high = the gap between Bay Area cities that keep the most and least property tax (SPUR and California Forward, 2020), as an upper bound. No middle level because none has a source (group decision, 2026-11-29) | England's New Homes Bonus levels (0 / 6 / 11%), and the NMHC (2025) take-up shares: neither is a California effect |
 | **One set of draws for the status quo and the alternatives** | Step 03 saves its simulated paths and step 04 runs A2, A3 and A4 on them, so each comparison is made within the same simulated futures and the added amount has its own range (group request, 2026-11-29). The status-quo series are still independent of each other because the saved errors carry no years. A3 stays a what-if: a fixed documented amount added to every world, not simulated | Separate simulations compared only at their middle estimates |
 | **Overviews for non-technical readers** | One plain-words page per part, each alternative compared with doing nothing; the technical charts they replace were removed | Separate fan, tornado and table charts |

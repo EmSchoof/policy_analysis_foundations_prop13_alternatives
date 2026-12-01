@@ -1,5 +1,8 @@
 import csv
+from dataclasses import replace
+from datetime import date
 
+import numpy as np
 import pytest
 
 from prop13_forecast import config
@@ -31,7 +34,9 @@ def test_derived_a2_inputs_match_the_data_by_hand():
     d = ii.derive()
     # measures per two-year cycle 2018-19 ... 2026-27 (counted by hand from the file): 3, 4, 1, 5, 2
     assert (d["a2_measures_per_year"]["low"], d["a2_measures_per_year"]["high"]) == (0.5, 2.5)
-    assert d["a2_measures_per_year"]["mode"] == pytest.approx(1.5)
+    # 15 measures over the 8.41 years from the first (June 2018) to the last (November 2026) election
+    window = (date(2026, 11, 3) - date(2018, 6, 5)).days / 365.25
+    assert d["a2_measures_per_year"]["mode"] == pytest.approx(15 / window)
     r = d["a2_revenue_per_measure"]
     assert r["low"] < r["mode"] < r["high"]
     assert r["low"] > 98_000  # Orange Cove 2020 ($98,000) is worth more in 2026 dollars
@@ -52,3 +57,14 @@ def test_the_assumptions_file_matches_the_derivation():
         for k in ("low", "mode", "high"):
             assert float(rows[key][k]) == pytest.approx(d[k], rel=1e-5), (key, k)
         assert rows[key]["source"] == d["source"] and rows[key]["unit"] == d["unit"]
+
+
+def test_a2_revenue_draws_match_the_sample_mean():
+    from prop13_forecast.modeling import impact
+
+    amounts = ii.a2_sample_amounts()
+    a = impact.load_assumptions(config.IMPACT_ASSUMPTIONS)["a2_revenue_per_measure"]
+    a = replace(a, sample=amounts)
+    draws = a.draw(200_000, np.random.default_rng(1))
+    assert set(np.unique(draws)).issubset(set(amounts))
+    assert draws.mean() == pytest.approx(np.mean(amounts), rel=0.02)

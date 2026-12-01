@@ -93,6 +93,7 @@
       "options": {
         "commands": [
           "uv run python -m prop13_forecast.ingest.run",
+          "uv run python -m prop13_forecast.transform.run",
           "pnpm nx run prop13-forecast:report"
         ],
         "parallel": false

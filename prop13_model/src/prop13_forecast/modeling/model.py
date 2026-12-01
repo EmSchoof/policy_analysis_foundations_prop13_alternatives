@@ -1,10 +1,9 @@
 """Deployable forecaster: numpy + json only.
 
-Training happens in analysis/02 (statsmodels OLS); this class only stores the fitted
-coefficients and out-of-sample errors and turns them into forecasts.
+Training happens in analysis/02; this class stores the fitted coefficients and out-of-sample errors. The
+forecasts themselves are simulated in analysis/03 (modeling/scenarios.py).
 
 Model: g_t = a + b' x_{t-1} + e_t   (g = real log-growth), level_t = level_{t-1} * exp(g_t)
-Interval: split-conformal half-width from out-of-sample backtest errors.
 """
 
 from __future__ import annotations
@@ -37,18 +36,6 @@ class GrowthForecaster:
         self.backtest_mae = mae(e)
         self.trained_through_fy = int(last_fy)
         return self
-
-    def predict(self, last_level: float, x_lag: np.ndarray | None = None) -> dict[str, float]:
-        b = np.asarray(self.coef)
-        g = b[0] + (float(b[1:] @ np.asarray(x_lag, float)) if self.predictors else 0.0)
-        h = self.interval_halfwidth
-        return {
-            "growth": g,
-            "point": last_level * np.exp(g),
-            "lower": last_level * np.exp(g - h),
-            "upper": last_level * np.exp(g + h),
-            "coverage": self.coverage,
-        }
 
     def save(self, path: Path) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)

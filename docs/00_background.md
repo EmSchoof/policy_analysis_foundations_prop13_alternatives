@@ -39,8 +39,8 @@ revenue.
 | Stakeholder | Role (from the group's outline) |
 |---|---|
 | **Client: Senator Jerry McNerney** | Chair of the Senate Revenue and Taxation Committee, which reviews state and local tax legislation. Works inside the limits of Propositions 13, 218 and 26 and cannot change constitutional limits without a two-thirds vote to place a measure on the ballot |
-| **Legislature** | Changes tax law by statute (two-thirds of each house for any tax increase) and passes constitutional amendments (two-thirds of each house, then voters); must weigh any new spending against LAO's deficits of more than $15B a year from 2028-29 |
-| **Governor** | Signs or vetoes bills; no formal role in constitutional amendments |
+| **Legislature** | Changes tax law by statute (two-thirds of each house for any tax increase) and passes constitutional amendments (two-thirds of the Legislature, then voters); must weigh any new spending against LAO's deficits of more than $15B a year from 2028-29 |
+| **Governor** | Signs or vetoes bills. A3 and A4 need the Governor's signature; A2, a constitutional amendment the Legislature proposes, goes straight to voters without it |
 | **Cities and counties** | Deliver local services and bear the revenue limits; represented by the League of California Cities and CSAC |
 | **Residents** | Approve new local taxes; long-time owners benefit most from Prop 13 and are represented by groups such as the Howard Jarvis Taxpayers Association |
 | **Businesses** | Commercial property is a large part of the property tax base; business groups (California Chamber of Commerce, CalTax) led the campaign against Prop 15 |
@@ -50,9 +50,9 @@ revenue.
 | Code | Alternative | Approval path |
 |---|---|---|
 | **A1** | Status quo: cities keep closing gaps through layoffs and service cuts | None |
-| **A2** | Constitutional amendment lowering the voter threshold for local special taxes from two-thirds to 55% | Constitutional amendment: two-thirds of each house, then a majority of voters |
-| **A3** | Proportional reassessment of company-owned property (amend Rev. & Tax. Code § 64): when X% of a company's ownership changes hands, X% of its property is reassessed | Statutory tax increase: two-thirds of each house and the Governor |
-| **A4** | Housing growth allocation (new section modeled on § 97.70): an incentive for new housing, which adds property tax above the base. Cities receive an extra 0.1% of each new home's assessed value for 10 years, through the channel the 2004 VLF swap already uses (county auditor-controllers). Counties and special districts fund it out of the new home's 1%, in proportion to their shares (14.1% and 20.2% of the levy), and still gain what is left of their shares of that new revenue; schools (ERAF) are untouched and the state pays nothing | Statutory change to state spending or revenue allocation: majority of each house and the Governor |
+| **A2** | Constitutional amendment lowering the voter threshold for local special taxes from two-thirds to 55% | Constitutional amendment proposed by the Legislature (art. XVIII, § 1): two-thirds of the Legislature + voter majority, with no Governor's signature |
+| **A3** | Proportional reassessment of company-owned property (amend Rev. & Tax. Code § 64): when X% of a company's ownership changes hands, X% of its property is reassessed | Ordinary tax law: Article XIII A, § 3 requires two-thirds of the Legislature for tax increases, plus the Governor's signature |
+| **A4** | Housing growth allocation (new section modeled on § 97.70): an incentive for new housing, which adds property tax above the base. Cities receive an extra 0.1% of each new home's assessed value for 10 years, through the channel the 2004 VLF swap already uses (county auditor-controllers). Counties and special districts fund it out of the new home's 1%, in proportion to their shares (14.1% and 20.2% of the levy), and still gain what is left of their shares of that new revenue; schools (ERAF) are untouched and the state pays nothing | Statutory change to state spending or revenue allocation: simple majority of the Legislature + Governor's signature |
 
 **Recommendation (memo):** prioritize A4 as a near-term step, while building support for A3 as the longer-term
 reform. TODO: confirm with the group.

@@ -34,7 +34,7 @@ pass; it is not the bill cited anywhere in this repo.
 |---|---|---|
 | ✓ Senate Appropriations (2016), [SB 259 (2016, failed) analysis](https://www.leginfo.ca.gov/pub/15-16/bill/sen/sb_0251-0300/sb_259_cfa_20160119_121215_sen_comm.html) | Legal entities owned property assessed at **$646 billion** (2014-15); BOE's effective assessment level for it **about 71%**; BOE assumed **1%** of entity properties reassessed a year; estimate **$26M a year**; Prop 98 savings "up to roughly 50 percent" | `a3_entity_av`, `a3_value_gap`, the low end of `a3_untaxed_transfer_rate`; the $26M is reproduced by the model as a check | A3 what-if level ($26M a year) 
 | ✓ Senate Governance and Finance (2014), AB 2372 analysis | BOE estimate **$73M a year** (method not stated); case examples only | A3 what-if level ($73M a year) |
-| ✓ LAO (2020), Proposition 15 ballot analysis | Full commercial reassessment: **$6.5B–$11.5B a year**, 60% local / 40% schools; property taxes overall: **about 60%** to cities, counties and special districts | A3 what-if levels (low and high) |
+| ✓ LAO (2020), Proposition 15 ballot analysis | Full commercial reassessment: **$6.5B–$11.5B a year**, 60% local / 40% schools; property taxes overall: **about 60%** to cities, counties and special districts | A3 what-if levels (low and high) in the tables; **not charted**, because Prop 15 (2020) failed and covered full commercial reassessment, a broader policy than A3 |
 | ✓ LAO (2024), Proposition 5 ballot analysis | **20%–50%** more local *bond* measures would have passed at 55%; "a couple billion dollars over many years" | Context (bonds, not special taxes) |
 | ✓ LAO (2017), Proposition 98 outlook | Test 2 or 3 operative in most years, with property tax increases "usually reducing General Fund costs dollar-for-dollar"; Test 1 in its recession scenario | The Prop 98 scenarios (`config.PROP98_SCENARIOS`) |
 | ✓ HCD (2007), Jobs-Housing Balance program report | **$25M** to **104** jurisdictions for **60,806** units, **$500–$1,300 per unit**; LA received the largest award (**$3.35M**); $110M (2000) cut to $60M (2001), then eliminated | A4 precedent (`config.PRECEDENTS`): per-unit size, who benefits, durability |
@@ -80,7 +80,7 @@ Each row carries its own `source`; the data checks fail on a row without one.
 
 ## 4. Model inputs (`impact_assumptions.csv`)
 
-Every input has a source. A2 and A4 are forecast from public data; A3's data is not public, so A3 is a what-if at the documented estimates ($26M, $73M, $6.5B, $11.5B a year), not an input range.
+Every input has a source. A2 and A4 are forecast from public data; A3's data is not public, so A3 is a what-if at the documented estimates ($26M, $73M, $6.5B and $11.5B a year; the charts show only the first two), not an input range.
 
 | Input key | Status today | Data to replace it with | Where |
 |---|---|---|---|
@@ -90,7 +90,7 @@ Every input has a source. A2 and A4 are forecast from public data; A3's data is 
 | `city_share` | **official** | 12.2% of general county property tax revenue, FY 2024-25 (BOE Publication 306, p. 17) | — |
 | `county_share` | **official** | 14.1% (same table); counties' proportion of A4's funding | — |
 | `other_share` | **official** | 20.2% (same table): special districts and other local agencies | — |
-| `a2_measures_per_year` | **published** | 0.5 / 1.5 / 2.5 city special taxes a year at 55% to under two-thirds yes with a city-reported revenue (15 measures, June 2018 to Nov 2026, per two-year cycle ÷ 2) | `a2/ballot_stated_revenue.csv` |
+| `a2_measures_per_year` | **published** | 0.5 / 1.78 / 2.5 city special taxes a year at 55% to under two-thirds yes with a city-reported revenue (15 measures over 8.4 years, June 2018 to Nov 2026; low and high = fewest and most in one two-year cycle ÷ 2) | `a2/ballot_stated_revenue.csv` |
 | `a2_revenue_per_measure` | **published** | $98,000 / $2.2M / $22.1M (lowest, median, highest of the 15 city-reported amounts) | `a2/ballot_stated_revenue.csv` |
 | `a4_new_unit_av` | **official** | $647,000 to $725,000 (latest $722,200): Census ACS B25107, California, homes built 2020 or later, survey years 2021–2024. Owner-reported market value of owner-occupied homes, not assessor value | — |
 
@@ -98,7 +98,7 @@ Every input has a source. A2 and A4 are forecast from public data; A3's data is 
 (2017); LAO (2026) shows Test 1 operative from 2024-25 through 2026-27. Both cases are always shown. It sets A3's state savings; A4's state cost does not depend on it.
 
 **Benchmarks (comparison only, `config.BENCHMARKS`):** LAO (2026) deficit, more than $15B a year; BOE estimates of
-$26M (SB 259 (2016, failed), verified) and $73M (AB 2372); Prop 15's $6.5B–$11.5B a year; counties' ($14.1B) and other local agencies' ($20.2B) property tax revenue (BOE Publication 306, FY 2024-25), the yardsticks for the A4 cost-split analysis. **Precedent:** the
+$26M (SB 259 (2016, failed), verified) and $73M (AB 2372); Prop 15's $6.5B–$11.5B a year (in the tables, not charted); counties' ($14.1B) and other local agencies' ($20.2B) property tax revenue (BOE Publication 306, FY 2024-25), the yardsticks for the A4 cost-split analysis. **Precedent:** the
 Jobs-Housing Balance program (HCD, 2007).
 
 ## 5. Outputs

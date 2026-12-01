@@ -15,12 +15,12 @@ Each part has one **overview** page written for non-technical readers. It shows:
 - who gains and who pays
 - how it compares with doing nothing
 
-Every page opens the same way:
+Each alternative's page has two panels:
 
-1. **The shared revenue chart:** the extra revenue each alternative gives cities each year, compared with doing nothing. It is identical on all four pages (the page's own alternative is drawn stronger), with the size of the problem for scale.
-2. **How the options compare in year 10:** one summary card each for doing nothing, A2, A3 and A4.
+1. **The revenue chart:** doing nothing and this alternative only, the extra revenue it gives cities each year. The status quo page shows all three alternatives on one chart for comparison. Every line is a statewide total, so all lines share one scale.
+2. **The scorecard:** who must approve it, what it could add, cost to the state, how steady the money is, who gains and pays.
 
-The page-specific charts come second, with the same titles and order on every alternative's page. Each alternative has its own color on every page.
+The charts for each alternative are in its `comparison.png`, the same three on every alternative. Each alternative has its own color on every page. A3 is dashed and hatched because it is a what-if, not a forecast.
 
 Built by `analysis/07_overviews.py`:
 
@@ -34,7 +34,7 @@ It is also part of `report`.
 
 ## The comparison charts (used in the conclusions)
 
-Each alternative also has a larger `comparison.png`: the shared revenue chart plus that alternative's side-by-side with doing nothing. These are the only charts the conclusions page uses.
+Each alternative also has a larger `comparison.png`: the same three charts for every alternative: extra revenue per city, who gains and who pays (both on one scale across the three), and the revenue chart (doing nothing and that alternative only). These are the only charts the conclusions page uses.
 
 <br />
 
@@ -46,18 +46,18 @@ Each alternative also has a larger `comparison.png`: the shared revenue chart pl
 
 **`a2_special_tax_threshold/`**
 
-- `overview.png`: after the shared top row: how much it adds each year, the failed measures, A2 against doing nothing, the scorecard
+- `overview.png`: the shared revenue chart and the scorecard
 - `comparison.png`: A2 against doing nothing (used in the conclusions)
 
 **`a3_reassessment/`**
 
-- `overview.png`: after the shared top row: the four documented estimates, A3 against doing nothing, state savings
+- `overview.png`: the shared revenue chart and the scorecard
 - `comparison.png`: A3 against doing nothing (used in the conclusions)
 
 **`a4_housing_allocation/`**
 
-- `overview.png`: after the shared top row: how much it adds each year, A4 against doing nothing (tax and new homes, low and high case), who gains and pays, which cities gain, the scorecard
-- `comparison.png`: A4 against doing nothing, tax and new homes (used in the conclusions)
+- `overview.png`: the shared revenue chart and the scorecard
+- `comparison.png`: A4 against doing nothing (used in the conclusions)
 - `cost_splits.png`: side analysis of who could bear the cost
 
 **`all_alternatives/`**

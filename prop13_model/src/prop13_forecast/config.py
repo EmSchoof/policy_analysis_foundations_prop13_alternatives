@@ -125,11 +125,17 @@ PROP98_SCENARIOS = {"Test 1": 0.0, "Test 2 or 3": 1.0}
 # Approval path per alternative (political feasibility; reported as a table, never modeled).
 APPROVAL_PATHS = {
     "A1": ("None", "No action"),
-    "A2": ("Constitutional amendment", "Two-thirds of each house, then a majority of voters (art. XVIII)"),
-    "A3": ("Statutory tax increase", "Two-thirds of each house and the Governor (art. XIII A, § 3)"),
+    "A2": (
+        "Constitutional amendment",
+        "Two-thirds of the Legislature + voter majority (art. XVIII, § 1; no Governor's signature)",
+    ),
+    "A3": (
+        "Ordinary tax law (statute)",
+        "Two-thirds of the Legislature for a tax increase (art. XIII A, § 3) + Governor's signature",
+    ),
     "A4": (
         "Statutory change to state spending or revenue allocation",
-        "Majority of each house and the Governor (art. IV, § 8)",
+        "Simple majority of the Legislature + Governor's signature (art. IV, § 8)",
     ),
 }
 
