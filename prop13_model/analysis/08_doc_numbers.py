@@ -1,8 +1,8 @@
 # %% [markdown]
 # # 08 - Fill the A4 model description in the conclusions from the model's outputs
 #
-# The A4 description in docs/03_conclusions.md sits between two markers. This step reads the tables the other
-# steps write and rewrites the text between them, so the numbers in the document are the run's numbers.
+# The A4 summary in docs/03_conclusions.md sits between two markers. This step reads the tables the other
+# steps write and fills in the numbers, so they are the run's numbers. The wording is fixed text in this script.
 #
 #   python analysis/08_doc_numbers.py      (after 04; run by the report target)
 

@@ -8,7 +8,7 @@
 
 > **Key:** **A1** Status quo · **A2** 55% threshold for local special taxes · **A3** Proportional reassessment · **A4** Housing growth allocation.
 >
-> Figures are the model's year-10 medians, in 2026 dollars. The A4 description is generated from the model run; the other figures were checked against the run's output tables. The written recommendation is the group's. Method and caveats are in the [methods page](02_methods.md) (sections B and C).
+> Figures are the model's year-10 medians, in 2026 dollars. The A4 figures are filled in from the model run. The A4 wording (including how the 0.1% burden is shared) is fixed text, written from the model's design. The other figures were checked against the run's output tables. The written recommendation is the group's. Method and caveats are in the [methods page](02_methods.md) (sections B and C).
 
 ## At a glance
 
