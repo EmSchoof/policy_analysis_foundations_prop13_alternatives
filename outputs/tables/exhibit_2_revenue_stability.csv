@@ -1,4 +1,4 @@
-revenue_source,latest_fy,latest_revenue_real,growth_years,yearly_swing_pts,worst_year_change_pct,worst_fy,recession_years_avg_change_pct
+revenue_source,latest_fy,latest_revenue_real,growth_years,yearly_swing_pct,worst_year_change_pct,worst_fy,recession_years_avg_change_pct
 Property tax (incl. VLF in-lieu),2025,17813305652.0,20,5.143654733768843,-10.158023677588595,2010,-2.077437304375529
 Sales tax,2025,10026416834.0,20,7.524151499390899,-15.421172239104658,2010,-11.538818519764018
 Other taxes,2025,19459932382.0,20,5.791311959326668,-8.503466165486797,2010,-6.863594203858531
