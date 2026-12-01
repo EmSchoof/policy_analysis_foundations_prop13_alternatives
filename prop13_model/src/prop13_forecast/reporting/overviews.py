@@ -385,7 +385,17 @@ def _doing_nothing_chart(ax, total: dict) -> None:
     ax.plot(fy, hist, color=INK_2, lw=2.6)
     _band(ax, years, p10, p50, p90, INK_2)
     ax.axvline(fy[-1], color=GRID, lw=1.2)
-    top = max(np.max(hist), np.max(p90))
+    # Reference only: the history's own growth rate (a log-linear trend), continued to the forecast's end.
+    # It is not the forecast: the forecast is "same as last year", the model chosen by the backtest.
+    b, a = np.polyfit(fy, np.log(hist), 1)
+    xs = np.arange(fy[0], years[-1] + 1)
+    trend = np.exp(a + b * xs)
+    ax.plot(xs, trend, color=INK_2, lw=1.6, ls=(0, (5, 3)), alpha=0.8)
+    ax.text(
+        years[-1] + 0.4, trend[-1], f"History's trend, {100 * (np.exp(b) - 1):.1f}% a year (reference only)",
+        fontsize=9, color=INK_2, va="center", ha="left",
+    )  # fmt: skip
+    top = max(np.max(hist), np.max(p90), np.max(trend))
     ax.set_ylim(0, top * 1.18)
     ax.set_xlim(fy[0], years[-1] + 6.0)
     _trim_x(ax, fy[0], years[-1], 5)
@@ -415,8 +425,9 @@ def status_quo_overview(d: dict):
     _panel(
         ax,
         "If nothing changes: city taxes, history and forecast",
-        "Line = middle result (half of the replays above it, half below). Shaded = where 8 in 10 replays "
-        "land each year. Doing nothing only: no alternative is drawn here.",
+        "Solid = the forecast's middle result (flat: same as last year). Shaded = where 8 in 10 replays "
+        "land. "
+        "Dashed = what the 2005 to 2025 history implies, for reference only.",
     )
     _doing_nothing_chart(ax, d["total"])
     ax = fig.add_subplot(gs[0, 1])

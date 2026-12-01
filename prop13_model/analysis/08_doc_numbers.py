@@ -66,17 +66,12 @@ high_city = city * ratio
 # ## The text
 
 # %%
-text = f"""**How A4 is put together (final model).** The numbers are the model run's year-10 middle results (`outputs/tables/impact_by_year.csv`, `impact_summary.csv`, `a4_allocation_by_city.csv`, `a4_housing_what_if.csv`).
+text = f"""**How A4 works.** Each new home's city gets an extra {extra:.1%} of the home's value a year for {years} years. Counties and special districts pay it in proportion to their shares of the 1%. Schools and the state pay nothing.
 
-1. **New homes.** The status-quo housing forecast gives {homes_2026:,.0f} new homes in fiscal 2026 (observed), then about {homes_later:,.0f} a year on average over 2027 to 2035 (forecast).
-2. **Value.** Each new home is valued at ${av:,.0f}: the Census median for homes built 2020 or later, in 2026 dollars.
-3. **Extra share to cities.** Each home's city receives an extra {extra:.1%} of its value a year for {years} years. Each year's homes add to the total, so the total grows for a decade.
-4. **Who pays.** Counties and special districts give up that {extra:.1%} in proportion to their shares of the 1% ({county_share:.1%} and {other_share:.1%}). Schools and the state pay nothing.
-5. **Result in year 10.** ${city / 1e6:,.1f}M a year to cities, funded by ${county / 1e6:,.1f}M from counties ({county / share_total:.1%}) and ${district / 1e6:,.1f}M from special districts ({district / share_total:.1%}).
-6. **Housing case.** The high case assumes the allocation adds homes, up to {ratio:.2f} times the forecast, which gives ${high_city / 1e9:,.2f}B a year. It is an upper bound, not a prediction.
-7. **Who receives it.** Because the {extra:.1%} is the same everywhere, each city's share equals its share of completed homes. The 10 biggest builders receive {top10:.1%} of the total, and {top_city} alone {top_city_share:.1%}.
-
-The new homes' 1% tax is paid whether or not A4 passes, so it is not an A4 gain. Only the split changes (see the known limitations in the methods page, section B6).
+- **Year 10:** ${city / 1e6:,.1f}M a year to cities. Counties pay ${county / 1e6:,.1f}M ({county / share_total:.1%}) and special districts ${district / 1e6:,.1f}M ({district / share_total:.1%}).
+- **Who receives it:** the 10 biggest builders get {top10:.1%}; {top_city} alone {top_city_share:.1%}.
+- **High case** (the allocation adds homes, up to {ratio:.2f} times the forecast): ${high_city / 1e9:,.2f}B a year. An upper bound.
+- The new homes' tax is paid whether or not A4 passes, so it is not counted as a gain.
 """
 
 # %% [markdown]
