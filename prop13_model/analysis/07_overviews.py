@@ -217,11 +217,6 @@ fig = ov.status_quo_overview(
         ),
         "revenue": revenue,
         "summary": summary,
-        "fy": fy,
-        "property": series["property_tax_real"],
-        "sales": series["sales_tax_real"],
-        "other": series["other_taxes_real"],
-        "forecast": {"years": fc_years, "property": prop_fc, "sales": sales_fc},
         "total": {
             "fy": fy,
             "history": series["property_tax_real"] + series["sales_tax_real"] + series["other_taxes_real"],

@@ -395,13 +395,11 @@ def _doing_nothing_chart(ax, total: dict) -> None:
 
 
 def status_quo_overview(d: dict):
-    """The status quo on one page: the shared revenue chart and the feasibility scorecard (one card per
-    alternative, with its approval path) on top, and city taxes by source, history and forecast, with their
-    least-squares trend lines, across the bottom.
+    """The status quo on one page, in two panels: doing nothing (city taxes, history and forecast) and the
+    feasibility scorecard (one card per alternative, with its approval path).
 
-    d: source, revenue (as in _revenue_chart), summary [{heading, big, small, color, key}], fy,
-    property/sales/other (history, 2026 dollars), forecast {years, property:(p10,p50,p90), sales:(...)}.
-    Years are fiscal years (July to June), labeled by the year they end.
+    d: source, total (history, forecast), summary [{heading, big, small, color, key}]. Years are fiscal years
+    (July to June), labeled by the year they end.
     """
     fig, gs = _page(
         "If nothing changes: California's city tax revenue",
@@ -410,8 +408,8 @@ def status_quo_overview(d: dict):
         "years. Each line is the middle result (half of the replays land above it, half below). Each shaded "
         "area is where 8 in 10 of the replays land in that year.",
         d["source"],
-        rows=2,
-        height=15.0,
+        rows=1,
+        height=10.5,
     )
     ax = fig.add_subplot(gs[0, 0])
     _panel(
@@ -428,51 +426,6 @@ def status_quo_overview(d: dict):
         title="Does it raise local revenue? (year 10), and who must approve it",
         colors=[r["color"] for r in d["summary"]],
     )
-    ax = fig.add_subplot(gs[1, :])
-    _panel(
-        ax,
-        "How much do cities collect each year?",
-        "Property tax and sales tax are forecast to 2035; other taxes are shown as they were.",
-    )
-    fy = np.asarray(d["fy"])
-    for key in ("property", "sales", "other"):
-        ax.plot(fy, np.asarray(d[key]) / 1e9, color=SOURCE_COLORS[key], lw=2.4)
-    fc = d["forecast"]
-    for key in ("property", "sales"):
-        p10, p50, p90 = (np.asarray(v) / 1e9 for v in fc[key])
-        _band(ax, fc["years"], p10, p50, p90, SOURCE_COLORS[key])
-    top = max(np.max(d[k]) for k in ("property", "sales", "other")) / 1e9
-    ax.set_ylim(0, top * 1.18)
-    ax.set_xlim(fy[0], fc["years"][-1] + 7)
-    _trim_x(ax, fy[0], fc["years"][-1], 5)
-    ax.yaxis.set_major_formatter(lambda v, _: f"${v:,.0f} B")
-    ax.xaxis.set_major_formatter(lambda v, _: _year(v))
-    names = {"property": "Property tax", "sales": "Sales tax", "other": "Other taxes"}
-    for k in ("property", "sales"):
-        _end_label(
-            ax, fc["years"][-1], fc[k][1][-1] / 1e9, f"{names[k]}  {short_dollars(fc[k][1][-1])}",
-            color=SOURCE_COLORS[k],
-        )  # fmt: skip
-    ax.annotate(
-        f"{names['other']}  {short_dollars(d['other'][-1])}", (fy[-1], d["other"][-1] / 1e9),
-        xytext=(0, 12), textcoords="offset points", ha="center", fontsize=10.5, color=INK_2,
-        fontweight="bold",
-    )  # fmt: skip
-    ax.axvline(fy[-1], color=GRID, lw=1.2)
-    ax.text(fy[-1] + 0.3, top * 0.30, "forecast →", fontsize=9.5, color=INK_2, va="bottom")
-    span = f"{int(fy[0])}-{int(fy[-1])}"
-    for i, key in enumerate(("other", "property", "sales")):
-        color = SOURCE_COLORS[key] if key != "other" else INK_2
-        _fit_line(
-            ax,
-            fy,
-            np.asarray(d[key]) / 1e9,
-            color,
-            f"{names[key].lower()} {span}",
-            _slope_b,
-            (0.03, 0.02 + 0.075 * i),
-        )
-
     return fig
 
 

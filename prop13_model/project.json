@@ -80,7 +80,8 @@
         "scenarios",
         "impact",
         "exhibits",
-        "overviews"
+        "overviews",
+        "doc_numbers"
       ]
     },
     "e2e": {
@@ -133,6 +134,16 @@
       ],
       "options": {
         "command": "uv run python analysis/06_cost_splits.py"
+      }
+    },
+    "doc_numbers": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "dependsOn": [
+        "impact"
+      ],
+      "options": {
+        "command": "uv run python analysis/08_doc_numbers.py"
       }
     }
   }
