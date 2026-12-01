@@ -21,12 +21,28 @@ Cities are short of money, and Prop 13 limits how they can raise it. Three optio
 
 *Monte Carlo: the model replays the next ten years 20,000 times and reports the median and the range that 8 in 10 replays fall in.*
 
-| Option | Data used | Forecast or what-if | Year-10 revenue for cities<br>(median, and 8 in 10 range); doing nothing is the base, options are extra |
-|---|---|---|---|
-| **Doing nothing (A1)** | State Controller city tax revenue (FY 2005 to 2025), BLS CPI, DOF housing counts | Forecast: Monte Carlo | Base: city taxes of $47.4B in year 10 (range $44.9B to $50.3B). Extra revenue: $0 |
-| **A2: 55% threshold** | 15 city special taxes with a city-reported amount (2018 to 2026) | Forecast: Monte Carlo | $79M a year extra (range $33M to $141M) |
-| **A3: proportional reassessment** | BOE estimates for two similar bills (2014, 2016) and BOE Publication 306 shares | What-if: fixed estimates, no range | $4.5M to $12.7M a year for cities ($36.6M to $104.1M for all local governments) |
-| **A4: housing growth allocation** | DOF housing forecast, Census home values, BOE shares, HCD completions, SPUR permits | Forecast: Monte Carlo (low case); what-if (high case) | Low case: $917M a year extra (range $794M to $1,078M). High case, if homes increase: $2.06B (range $1.78B to $2.42B) |
+Year-10 revenue for cities
+
+A1: Status quo  
+State Controller city tax revenue (FY 2005 to 2025), BLS CPI, DOF housing counts  
+Forecast: Monte Carlo  
+Base city revenue of $47.4B in year 10 (range $44.9B to $50.3B).
+
+A2: 55% threshold  
+15 city special taxes with a city-reported amount (2018 to 2026)  
+Forecast: Monte Carlo  
+$47.4B + $79M a year extra (range $33M to $141M)
+
+A3: proportional reassessment  
+BOE estimates for two similar bills (2014, 2016) and BOE Publication 306 shares  
+What-if: sourced, fixed estimates (no range)  
+$47.4B + $4.5M to $12.7M a year extra
+
+A4: housing growth allocation  
+DOF housing forecast, Census home values, BOE shares, HCD completions, SPUR permits  
+Forecast: Monte Carlo (low case); what-if: sourced, fixed estimates if development increases (high case)  
+Low case: $47.4B + $917M a year extra (range $794M to $1,078M)  
+High case: $47.4B + $2.06B a year extra (range $1.78B to $2.42B)
 
 ## How to read the charts
 
