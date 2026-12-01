@@ -47,6 +47,7 @@ def _page(
     rows: int = 2,
     cols: int = 2,
     height: float = FIG_SIZE[1],
+    top_in: float = 2.6,
     **grid,
 ):
     """A titled page with a grid of panels; returns (fig, gridspec). Sizes are set in inches so that panel
@@ -59,7 +60,7 @@ def _page(
         linespacing=1.35,
     )  # fmt: skip
     fig.text(0.04, 0.2 / height, _wrap(source, 175), fontsize=8, color=INK_2, ha="left", va="bottom")
-    top_in, bottom_in, gap_in = 2.6, 0.95, 1.25  # gap between panel rows holds the next panel's title
+    top_in, bottom_in, gap_in = top_in, 0.95, 1.25  # gap between panel rows holds the next panel's title
     axes_h = (height - top_in - bottom_in - (rows - 1) * gap_in) / rows
     gs = GridSpec(
         rows, cols, figure=fig, left=0.06, right=0.97, top=1 - top_in / height, bottom=bottom_in / height,
@@ -228,8 +229,7 @@ def _end_label(ax, x, y, text, color=INK, dy=0, ha="left") -> None:
 
 
 _SPREAD_NOTE = (
-    "Line = middle result (half of simulated futures above, half below). "
-    "Shaded = where 8 in 10 land each year."
+    "Line = median simulated future (half above, half below). Shaded = where 8 in 10 land each year."
 )
 
 
@@ -373,6 +373,11 @@ def _unit_label(v: float, unit: str, dec: int = 1) -> str:
     return f"\\${v:,.{dec}f} B" if unit == "B" else f"{v:,.{max(dec - 1, 0)}f} K"
 
 
+def top_label_y(ax, hist, p90) -> float:
+    """Height for a label at the top-left of the do-nothing chart (in $B)."""
+    return float(max(np.max(hist), np.max(p90))) * 1.10
+
+
 def _doing_nothing_chart(ax, total: dict) -> None:
     """City taxes if nothing changes (all three sources, 2026 dollars, in $B): history as a line, and the
     simulated forecast as a middle line with its 10th-to-90th percentile band.
@@ -392,8 +397,8 @@ def _doing_nothing_chart(ax, total: dict) -> None:
     trend = np.exp(a + b * xs)
     ax.plot(xs, trend, color=INK_2, lw=1.6, ls=(0, (5, 3)), alpha=0.8)
     ax.text(
-        years[-1] + 0.4, trend[-1], f"History's trend, {100 * (np.exp(b) - 1):.1f}% a year (reference only)",
-        fontsize=9, color=INK_2, va="center", ha="left",
+        fy[0], top_label_y(ax, hist, p90), f"Dashed: history's trend, {100 * (np.exp(b) - 1):.1f}% a year "
+        "(reference only)", fontsize=9, color=INK_2, va="bottom", ha="left",
     )  # fmt: skip
     top = max(np.max(hist), np.max(p90), np.max(trend))
     ax.set_ylim(0, top * 1.18)
@@ -413,19 +418,19 @@ def status_quo_overview(d: dict):
     """
     fig, gs = _page(
         "If nothing changes: California's city tax revenue",
-        "What cities collect in taxes, what each alternative would add, and who must approve it. All dollars "
-        "are in 2026 prices. The model replays the next ten years 20,000 times with realistic good and bad "
-        "years. Each line is the middle result (half of the replays land above it, half below). Each shaded "
-        "area is where 8 in 10 of the replays land in that year.",
+        "City taxes if nothing changes, in 2026 dollars, and who must approve each alternative. The model "
+        "replays the next ten years 20,000 times. The line is the median; the shaded area is where "
+        "8 in 10 land.",
         d["source"],
         rows=1,
         height=10.5,
+        top_in=2.5,
     )
     ax = fig.add_subplot(gs[0, 0])
     _panel(
         ax,
         "If nothing changes: city taxes, history and forecast",
-        "Solid = the forecast's middle result (flat: same as last year). Shaded = where 8 in 10 replays "
+        "Solid = the forecast's median (flat: same as last year). Shaded = where 8 in 10 replays "
         "land. "
         "Dashed = what the 2005 to 2025 history implies, for reference only.",
     )

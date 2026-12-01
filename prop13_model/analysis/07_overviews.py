@@ -508,17 +508,35 @@ def per_city_text(statewide: float) -> str:
     return f"Per city, on average: {dollars_words(statewide / n_cities)} a year."
 
 
+# Each payer's own property tax base (BOE Publication 306, FY 2024-25, in 2026 dollars), the same bases the
+# cost-split analysis uses, so a bar can be read as a share of what that payer collects.
+COUNTY_BASE = prices.to_2026(
+    config.BENCHMARKS["counties_property_tax_revenue"][1],
+    config.BENCHMARKS["counties_property_tax_revenue"][0],
+)
+DISTRICT_BASE = prices.to_2026(
+    config.BENCHMARKS["other_property_tax_revenue"][1], config.BENCHMARKS["other_property_tax_revenue"][0]
+)
+COUNTY_PCT = float(mid["A4_counties_forgo"]) / COUNTY_BASE
+DISTRICT_PCT = float(mid["A4_other_districts_forgo"]) / DISTRICT_BASE
+a4_rows = who_gains(
+    float(mid["A4_local_revenue"]),
+    counties=-float(mid["A4_counties_forgo"]),
+    districts=-float(mid["A4_other_districts_forgo"]),
+)
+a4_rows[2] = (f"Counties: −{COUNTY_PCT:.1%} of their property tax", a4_rows[2][1])
+a4_rows[3] = (f"Special districts: −{DISTRICT_PCT:.1%} of theirs", a4_rows[3][1])
+
 charts = {
     "A2": {
         "title": "A2 (55% threshold) compared with doing nothing",
-        "subtitle": "Who gains and who pays in year 10, and the extra revenue it gives cities each year. "
-        "A floor: it counts only the 15 measures with a city-reported amount.",
+        "subtitle": "Who gains and who pays in year 10. A floor: only the 15 measures with a city figure.",
         "key": "A2",
         "panels": [
             {
                 "kind": "gain_pay",
                 "title": "Who gains and who pays? (year 10)",
-                "note": GAIN_NOTE + " " + per_city_text(a2_year10) + " Schools are untouched.",
+                "note": GAIN_NOTE + " " + per_city_text(a2_year10),
                 "rows": who_gains(a2_year10),
                 "color": ALT_COLORS["A2"],
                 "scale": GAIN_SCALE,
@@ -527,16 +545,13 @@ charts = {
     },
     "A3": {
         "title": "A3 (proportional reassessment, a what-if) compared with doing nothing",
-        "subtitle": "Who would gain and who would pay in year 10 at the higher BOE estimate, and the extra "
-        "revenue it could give cities. A what-if at BOE's estimates, not a forecast.",
+        "subtitle": "Who gains and who pays in year 10 at BOE's higher estimate. A what-if, not a forecast.",
         "key": "A3",
         "panels": [
             {
                 "kind": "gain_pay",
                 "title": "Who gains and who pays? (higher estimate, year 10)",
-                "note": GAIN_NOTE
-                + " The state spends less under Prop 98 Tests 2 and 3. "
-                + per_city_text(hi_sc["cities"]),
+                "note": GAIN_NOTE + " " + per_city_text(hi_sc["cities"]),
                 "rows": who_gains(
                     *(hi_sc[k] for k in ("cities", "schools", "counties", "other", "state_savings"))
                 ),
@@ -556,11 +571,7 @@ charts = {
                 "kind": "gain_pay",
                 "title": "Who gains and who pays? (low case, year 10)",
                 "note": GAIN_NOTE + " " + per_city_text(float(mid["A4_local_revenue"])),
-                "rows": who_gains(
-                    float(mid["A4_local_revenue"]),
-                    counties=-float(mid["A4_counties_forgo"]),
-                    districts=-float(mid["A4_other_districts_forgo"]),
-                ),
+                "rows": a4_rows,
                 "color": ALT_COLORS["A4"],
                 "scale": GAIN_SCALE,
             }

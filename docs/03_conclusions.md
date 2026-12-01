@@ -4,7 +4,7 @@
 
 > **Key:** **A1** Status quo · **A2** 55% threshold for local special taxes · **A3** Proportional reassessment · **A4** Housing growth allocation.
 >
-> Figures are the model's year-10 middle results, in 2026 dollars. Sections 1–2 are generated from the model; the written recommendation is the group's. Method and caveats are in the [methods page](02_methods.md) (sections B and C).
+> Figures are the model's year-10 medians, in 2026 dollars. Sections 1–2 are generated from the model; the written recommendation is the group's. Method and caveats are in the [methods page](02_methods.md) (sections B and C).
 
 ## At a glance
 
@@ -17,11 +17,21 @@ Cities are short of money, and Prop 13 limits how they can raise it. Three optio
 | **A3: proportional reassessment** (what-if) | $37M to $104M | Saves $20M to $56M (Prop 98 Tests 2 and 3) | Two-thirds of the Legislature + Governor |
 | **A4: housing growth allocation** | About $0.92B for cities | $0 | Simple majority of the Legislature + Governor |
 
+## What was done, and the result
+
+| Option | Data used | Forecast or what-if | Revenue for cities in year 10 (median, and 8 in 10 range) |
+|---|---|---|---|
+| **Doing nothing (A1)** | State Controller city tax revenue (FY 2005 to 2025), BLS CPI, DOF housing counts | Forecast: Monte Carlo, 20,000 replays of the next ten years | City taxes $47.4B (range $44.9B to $50.3B). Extra revenue: $0 |
+| **A2: 55% threshold** | 15 city special taxes with a city-reported amount (2018 to 2026) | Forecast: Monte Carlo | $79M a year extra (range $33M to $141M) |
+| **A3: proportional reassessment** | BOE estimates for two similar bills (2014, 2016) and BOE Publication 306 shares | What-if: fixed estimates, no range | $4.5M to $12.7M a year for cities ($36.6M to $104.1M for all local governments) |
+| **A4: housing growth allocation** | DOF housing forecast, Census home values, BOE shares, HCD completions, SPUR permits | Forecast: Monte Carlo for the low case; what-if for the high case | Low case: $917M a year extra (range $794M to $1,078M). High case, if homes increase: $2.06B (range $1.78B to $2.42B) |
+
 ## How to read the charts
 
 - **Left:** who gains and who pays in year 10.
 - **Right:** the extra revenue for cities each year, against doing nothing.
-- **Line:** the middle result. **Shaded area:** where 8 in 10 simulated futures land.
+- **Line:** the median simulated future (half of the simulated futures above it, half below).
+- **Shaded area:** where 8 in 10 simulated futures land.
 
 ## Terms
 
@@ -30,7 +40,7 @@ Cities are short of money, and Prop 13 limits how they can raise it. Three optio
 | **Prop 13** | The 1978 measure that caps property tax at 1% of the purchase price and limits yearly increases to 2%. |
 | **Special tax** | A tax a city puts on the ballot for a stated purpose. Today it needs two-thirds of voters. |
 | **Prop 98** | The school funding minimum. It decides whether new school tax lets the state spend less on schools. |
-| **Middle result** | The middle of 20,000 simulated futures: half above, half below. |
+| **Median** | Half of the simulated futures land above it, half below. |
 | **Shaded area** | Where 8 in 10 simulated futures land each year. |
 | **What-if** | A result based on published estimates for similar policies, because the data is not public. Not a prediction. |
 
@@ -40,9 +50,7 @@ Cities are short of money, and Prop 13 limits how they can raise it. Three optio
 
 ![If nothing changes](../outputs/charts/a1_status_quo/overview.png)
 
-"Same as last year" was the best forecast for all three city revenue sources. Property tax moves about ±5% a year and sales tax about ±7.5%. In the recession years, property tax fell 2.1% on average and sales tax 11.5%. The dashed line on the chart shows the 2005 to 2025 history continued (about 2.2% a year). It is for reference only: the backtest chose the flat forecast, so it is not a forecast.
-
-**Feasibility, equity and cost:** no approval needed; no state cost.
+"Same as last year" was the best forecast for all three city revenue sources. Property tax moves about ±5% a year and sales tax about ±7.5%. In the recession years, property tax fell 2.1% on average and sales tax 11.5%. The dashed line on the chart shows the 2005 to 2025 history continued (about 2.5% a year). It is for reference only: the backtest chose the flat forecast, so it is not a forecast.
 
 <br />
 
@@ -54,13 +62,6 @@ Cities are short of money, and Prop 13 limits how they can raise it. Three optio
 
 ![A2 compared with doing nothing](../outputs/charts/a2_special_tax_threshold/comparison.png)
 
-**Feasibility, equity and cost:**
-- *Approval:* constitutional amendment (art. XVIII, § 1). Two-thirds of the Legislature and a voter majority. No Governor's signature.
-- *State cost:* none.
-- *Equity:* TODO: which cities place special-tax measures (`data/a2/city_tax_measures.csv`).
-
-<br />
-
 ### A3: proportional reassessment (what-if)
 
 **How it is shown.** A3's data is not public, so it is not forecast. It uses BOE's estimates for two similar bills: $26M a year (SB 259, 2016) and $73M (AB 2372, 2014). In 2026 dollars these are $37M and $104M. Each is converted to added taxable value at the 1% rate and split as today: cities 12.2%, schools 53.5%. The LAO's Prop 15 estimates are in the tables only, since that policy was broader.
@@ -68,13 +69,6 @@ Cities are short of money, and Prop 13 limits how they can raise it. Three optio
 TODO: weigh this against the memo's "new, stable revenue" claim.
 
 ![A3 compared with doing nothing](../outputs/charts/a3_reassessment/comparison.png)
-
-**Feasibility, equity and cost:**
-- *Approval:* ordinary tax law (art. XIII A, § 3). Two-thirds of the Legislature and the Governor's signature.
-- *State cost:* saves money under Prop 98 Tests 2 and 3.
-- *Equity:* TODO: where entity-held property sits.
-
-<br />
 
 ### A4: housing growth allocation
 
@@ -92,13 +86,6 @@ TODO: weigh this against the memo's "new, stable revenue" claim.
 ![A4 compared with doing nothing](../outputs/charts/a4_housing_allocation/comparison.png)
 
 **Precedent.** The Jobs-Housing Balance program paid $500–$1,300 per unit (HCD, 2007). A4 is about $780 a year per $777K home for 10 years.
-
-**Feasibility, equity and cost:**
-- *Approval:* statutory change to state spending or revenue allocation. Simple majority and the Governor.
-- *State cost:* none. Counties and special districts give up what cities gain.
-- *Equity:* the allocation follows completed homes, so the 10 biggest builders get 36% and Los Angeles 17.7%. The cost is about $540M (59%) on special districts and $377M (41%) on counties. Each one's burden is about 2.5% of its own property tax, but the dollars are not split evenly. How to split the cost is a policy choice (see the cost-split analysis in the methods).
-
-<br />
 
 ## 3. What the model can't estimate yet
 
