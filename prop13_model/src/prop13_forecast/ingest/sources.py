@@ -19,6 +19,8 @@ from prop13_forecast import config
 
 log = logging.getLogger(__name__)
 
+TEXT_COLUMNS = ("source", "city", "jurisdiction", "group")  # kept as text; every other column is numeric
+
 
 def _num(x: str | None) -> float | None:
     """Parse numbers; '.', '-' and '' mean missing."""
@@ -45,9 +47,6 @@ def read_reference(path: Path) -> list[dict]:
     return [
         {_snake(k): (v.strip() if _snake(k) in TEXT_COLUMNS else _num(v)) for k, v in r.items()} for r in rows
     ]
-
-
-TEXT_COLUMNS = ("source", "city", "jurisdiction", "group")
 
 
 def manual_resource(path: Path):

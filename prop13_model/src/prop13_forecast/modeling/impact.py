@@ -199,7 +199,9 @@ class _Collector:
 # ---------------------------------------------------------------------------
 # Part 2: break-even targets (sourced inputs only)
 # ---------------------------------------------------------------------------
-def break_even_targets(A: dict[str, Assumption], allocation_years: int) -> tuple[list[dict], list[dict]]:
+def break_even_targets(
+    A: dict[str, Assumption], allocation_years: int, impact_years: int
+) -> tuple[list[dict], list[dict]]:
     """What each alternative must achieve, from official rates, the design and the memo's benchmarks.
 
     Returns (rows, blocked). Steady state, real dollars. Each row: value, unit, compared_with.
@@ -209,9 +211,14 @@ def break_even_targets(A: dict[str, Assumption], allocation_years: int) -> tuple
 
     c.add(
         "A2",
-        "measures that must newly pass each year to add $100M a year of local revenue",
+        "measures that must newly pass each year to add $100M a year by the end",
         ("a2_revenue_per_measure",),
-        lambda: {"value": 100e6 / m("a2_revenue_per_measure"), "unit": "measures/yr", "compared_with": ""},
+        lambda: {
+            # A2 revenue accumulates: year N holds N cohorts, so n measures a year give n x N x revenue
+            "value": 100e6 / (m("a2_revenue_per_measure") * impact_years),
+            "unit": "measures/yr",
+            "compared_with": f"{impact_years}-year window",
+        },
     )
     c.add(
         "A3",

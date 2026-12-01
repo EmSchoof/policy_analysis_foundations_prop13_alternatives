@@ -19,8 +19,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-PAYERS = ("state", "counties", "other")
-
 
 @dataclass(frozen=True)
 class Bases:

@@ -116,7 +116,7 @@ property value, how often partial transfers happen) is not public. Everything us
 
 | Alternative | Break-even target | Method |
 |---|---|---|
-| **A2** | Measures that must newly pass each year to add $100M a year | Forecast (B5) from the 15 city special taxes since 2018 that got 55% to under two-thirds yes and have a city-reported revenue |
+| **A2** | Measures that must newly pass each year, for 10 years, to add $100M a year by year 10 (revenue accumulates, so this is about 3.4 a year) | Forecast (B5) from the 15 city special taxes since 2018 that got 55% to under two-thirds yes and have a city-reported revenue |
 | **A3** | $10B of added taxable value per $100M a year; value that gives cities $100M a year | What-if at the documented revenue estimates: $26M (BOE, SB 259 (2016, failed)), $73M (BOE, AB 2372), and the LAO's $6.5B and $11.5B for Prop 15 (kept in the tables, not charted: Prop 15 failed and covered full commercial reassessment, a broader policy) → added taxable value at the 1% rate, then split in today's proportions (schools 53.5%, counties 14.1%, cities 12.2%, other 20.2%; A3 changes no one's share), with the state's savings under Tests 2/3 equal to the schools' part |
 | **A4** | Home value completed per year that gives cities $100M a year at full scale | Forecast (B5): units per year are the Part 1 housing forecast; value is the Census median value of homes built 2020 or later; no state cost |
 

@@ -19,8 +19,6 @@ SURFACE = "#fcfcfb"
 INK = "#0b0b0b"
 INK_2 = "#52514e"
 GRID = "#e6e5e1"
-SERIES = "#2a78d6"  # categorical slot 1 / sequential 450
-SERIES_EDGE = "#6da7ec"  # sequential 300: band edges
 
 plt.rcParams.update(
     {
@@ -90,11 +88,6 @@ def _style_axes(
     if x_label is not None:
         ax.xaxis.set_major_locator(MaxNLocator(integer=True, nbins=12))
         ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: x_label(v)))
-
-
-def _forecast_divider(ax, x: float, text: str = "Forecast →") -> None:
-    ax.axvline(x, color=GRID, lw=1, zorder=0)
-    ax.text(x + 0.15, ax.get_ylim()[1], text, color=INK_2, fontsize=9, va="top")
 
 
 def _end_labels(ax, x: float, values: list[float], names: list[str], fmt) -> None:

@@ -23,7 +23,6 @@ SOURCE_COLORS = {"property": BLUE, "sales": AMBER, "other": GRAY}
 # One color per alternative, the same on every page and in the shared revenue chart. The other colors keep
 # their status-quo meaning (property tax blue, sales tax amber, other taxes gray, new homes green).
 ALT_COLORS = {"A2": PURPLE, "A3": ORANGE, "A4": "#c0398b"}
-ALT = PURPLE
 FIG_SIZE = (15, 10)
 
 
@@ -369,34 +368,6 @@ def _spread_labels(ax, x, items: list[tuple[float, str, str]]) -> None:
             text, xy=(x, items[i][0]), xytext=(6, (y - ys[i]) / px_per_pt), textcoords="offset points",
             fontsize=10.5, color=color, va="center", fontweight="bold", arrowprops=arrow,
         )  # fmt: skip
-
-
-def _compare_lines(
-    ax, years, base, base_label: str, base_color: str, alts: list[tuple], unit: str, ymax: float | None = None
-) -> None:
-    """The status quo and an alternative as lines with likely-range bands, in the status-quo chart's style.
-    base: (p10, p50, p90); alts: [(label, (p10, p50, p90), color, strong)]; unit: 'B' or 'K'."""
-    _band(ax, years, *base, base_color)
-    for _label, q, color, strong, *rest in alts:
-        if rest and rest[0]:  # a what-if: fixed estimates, drawn dashed with no likely-range band
-            ax.plot(years, q[1], color=color, lw=2.6 if strong else 2.0, ls=(0, (5, 3)),
-                    alpha=1.0 if strong else 0.65)  # fmt: skip
-            continue
-        ax.fill_between(years, q[0], q[2], color=color, alpha=0.13 if strong else 0.07, lw=0)
-        ax.plot(years, q[1], color=color, lw=2.6 if strong else 2.0, alpha=1.0 if strong else 0.65)
-    top = max([np.max(base[2])] + [np.max(a[1][2]) for a in alts])
-    ax.set_ylim(0, ymax if ymax else top * 1.18)
-    ax.set_xlim(years[0], years[-1] + 6.0)
-    _trim_x(ax, years[0], years[-1], 2)
-    ax.yaxis.set_major_formatter(lambda v, _: _axis_label(v, unit))
-    ax.xaxis.set_major_formatter(lambda v, _: _year(v))
-    ends = [base[1][-1]] + [a[1][1][-1] for a in alts]
-    start = 2 if unit in ("B", "$K", "$M") else 1  # dollar labels always carry two decimals
-    dec = next((d for d in (start, 3) if len({round(float(v), d) for v in ends}) == len(ends)), 3)
-    # and more only if needed for the labels to differ (a small gap must not read as no gap)
-    items = [(base[1][-1], f"{base_label}  {_unit_label(base[1][-1], unit, dec)}", base_color)]
-    items += [(a[1][1][-1], f"{a[0]}  {_unit_label(a[1][1][-1], unit, dec)}", a[2]) for a in alts]
-    _spread_labels(ax, years[-1], items)
 
 
 def _axis_label(v: float, unit: str) -> str:

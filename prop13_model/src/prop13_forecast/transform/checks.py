@@ -63,9 +63,9 @@ CHECKS: tuple[Check, ...] = (
         severity="warn",
     ),
     Check(
-        "annual real city property tax growth within +/-20% (review outliers)",
+        "annual real city property tax change within +/-20% (review outliers)",
         "select fy, dlog_city_property_tax_real from marts.ca_fy_panel "
-        "where abs(dlog_city_property_tax_real) > 0.18",
+        "where abs(exp(dlog_city_property_tax_real) - 1) > 0.20",
         severity="warn",
     ),
 )

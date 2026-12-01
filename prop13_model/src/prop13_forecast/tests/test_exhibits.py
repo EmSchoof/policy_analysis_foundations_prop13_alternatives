@@ -26,7 +26,7 @@ def test_stability_rows_cover_every_source_in_percent():
     series = {k: 100 * 1.03 ** np.arange(10) for k in ex.SOURCES}
     rows = ex.stability_rows(fy, series, (2009,))
     assert [r["revenue_source"] for r in rows] == list(ex.SOURCES.values())
-    assert rows[0]["yearly_swing_pts"] == pytest.approx(0, abs=1e-9)
+    assert rows[0]["yearly_swing_pct"] == pytest.approx(0, abs=1e-9)
     assert rows[0]["worst_year_change_pct"] == pytest.approx(3.0)
 
 
@@ -54,7 +54,7 @@ def test_cost_effectiveness_follows_the_model_equations():
 
 def test_cam_table_has_every_alternative_and_marks_unmeasured_cells():
     stab = [
-        {"revenue_source": label, "yearly_swing_pts": swing}
+        {"revenue_source": label, "yearly_swing_pct": swing}
         for label, swing in zip(ex.SOURCES.values(), (3.0, 7.0, 5.0), strict=True)
     ]
     rows = ex.cam_rows(
@@ -75,10 +75,7 @@ def test_cam_table_has_every_alternative_and_marks_unmeasured_cells():
     assert "3 failed city special taxes" in a2 and "$60M a year" in a2
     assert "parcel tax $10M (1); sales tax $50M (2)" in a2
     for alt in ("A3", "A4"):
-        assert (
-            "Adds to property tax (baseline $16.8B a year, yearly swing 3.0 points)"
-            in by[alt]["effectiveness"]
-        )
+        assert "Adds to property tax (baseline $16.8B a year, yearly swing ±3.0%)" in by[alt]["effectiveness"]
     assert all(r["equity"].startswith(ex.NOT_MEASURED) for r in rows)
     assert "$10.0B of added taxable value = $100M a year (1% rate)" in by["A3"]["effectiveness"]
     assert "$10.0B of new homes a year = $100M a year to cities" in by["A4"]["effectiveness"]

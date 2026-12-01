@@ -2,11 +2,13 @@
 
     python -m prop13_forecast.ingest.impact_inputs
 
-Nothing here is typed in by hand: each input's low / likely / high is read from a data file and every dollar
-amount is converted to 2026 dollars with the CPI-U (modeling/prices.py), using the year the amount refers to.
+Each input's low / likely / high is computed from a data file, and every dollar amount is converted to 2026
+dollars with the CPI-U (modeling/prices.py), using the year the amount refers to. The A2 file is compiled by
+hand from the documents it cites (its rows are checked against city_tax_measures.csv); the A4 file is pulled.
 
-  a2_measures_per_year    data/a2/ballot_stated_revenue.csv: measures with a city-reported revenue per
-                          two-year election cycle, divided by two (lowest / average / highest cycle)
+  a2_measures_per_year    data/a2/ballot_stated_revenue.csv: measures with a city-reported revenue, over the
+                          8.41 years from the first to the last election (mode); lowest and highest two-year
+                          cycle, divided by two (low and high)
   a2_revenue_per_measure  the same file: the city-reported annual amounts (lowest / median / highest)
   a4_new_unit_av          data/a4/acs_new_home_value.csv: median value of homes built 2020 or later
                           (lowest / latest / highest survey year)

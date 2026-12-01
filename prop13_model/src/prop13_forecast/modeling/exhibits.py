@@ -63,7 +63,7 @@ def stability_rows(fy: np.ndarray, series: dict[str, np.ndarray], recession_fys)
                 "latest_fy": int(fy[-1]),
                 "latest_revenue_real": float(series[key][-1]),
                 "growth_years": s["n_years"],
-                "yearly_swing_pts": 100 * s["volatility"],
+                "yearly_swing_pct": 100 * s["volatility"],
                 "worst_year_change_pct": 100 * float(np.expm1(s["worst_year"])),
                 "worst_fy": s["worst_fy"],
                 "recession_years_avg_change_pct": 100 * float(np.expm1(s["recession_mean"])),
@@ -129,10 +129,10 @@ def cam_rows(
     show that source's baseline and swing; A2 adds special taxes, shown by tax type from the city-reported
     revenues (`a2_reported`: (tax type, annual amount in 2026 dollars)). Anything else says NOT_MEASURED.
     """
-    swing = {r["revenue_source"]: r["yearly_swing_pts"] for r in stab}
+    swing = {r["revenue_source"]: r["yearly_swing_pct"] for r in stab}
     p, s, o = (swing[SOURCES[k]] for k in ("property_tax_real", "sales_tax_real", "other_taxes_real"))
     prop_base = money(baseline["property_tax_real"])
-    prop = f"Adds to property tax (baseline {prop_base} a year, yearly swing {p:.1f} points)"
+    prop = f"Adds to property tax (baseline {prop_base} a year, yearly swing ±{p:.1f}%)"
     by_type: dict[str, list[float]] = {}
     for kind, amount in a2_reported:
         by_type.setdefault(kind, []).append(amount)
@@ -140,7 +140,7 @@ def cam_rows(
     effectiveness = {
         "A1": f"Baseline (FY{latest_fy}, 2026 dollars): property tax {prop_base}, "
         f"sales tax {money(baseline['sales_tax_real'])}, other taxes {money(baseline['other_taxes_real'])}. "
-        f"Yearly swing, in points: property {p:.1f}, sales {s:.1f}, other {o:.1f}",
+        f"Typical yearly change (±%): property {p:.1f}, sales {s:.1f}, other {o:.1f}",
         "A2": f"Adds special taxes, by type. {len(a2_reported)} failed city special taxes since 2018 (55% to "
         f"under two-thirds yes) have a city-reported revenue: {money(sum(a for _, a in a2_reported))} a year "
         f"in 2026 dollars, a floor ({types})",

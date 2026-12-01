@@ -67,7 +67,7 @@ def test_an_unsourced_input_blocks_its_alternative(A):
 
 
 def test_break_even_uses_sourced_inputs(A):
-    rows, blocked = impact.break_even_targets(A, 10)
+    rows, blocked = impact.break_even_targets(A, 10, 10)
     by = {r["item"]: r["value"] for r in rows}
     assert not blocked
     assert by["added taxable value per $100M a year of new local property tax"] == pytest.approx(10e9)
@@ -76,9 +76,10 @@ def test_break_even_uses_sourced_inputs(A):
         10e9
     )
     assert not [k for k in by if "state cost" in k]  # A4 costs the state nothing: no state-cost target
-    assert by[
-        "measures that must newly pass each year to add $100M a year of local revenue"
-    ] == pytest.approx(100e6 / A["a2_revenue_per_measure"].mode)
+    a2_key = next(k for k in by if k.startswith("measures that must newly pass"))
+    assert by[a2_key] == pytest.approx(
+        100e6 / (A["a2_revenue_per_measure"].mode * 10)
+    )  # 10 years, cumulative
 
 
 # ---- Part 3: what-if --------------------------------------------------------------

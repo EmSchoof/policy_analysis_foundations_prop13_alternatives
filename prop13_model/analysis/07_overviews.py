@@ -20,7 +20,7 @@ matplotlib.use("Agg")
 
 from prop13_forecast import config
 from prop13_forecast.modeling import exhibits as ex
-from prop13_forecast.modeling import prices
+from prop13_forecast.modeling import impact, prices
 from prop13_forecast.reporting import overviews as ov
 from prop13_forecast.reporting.export import chart_key, export_figures, write_csv
 from prop13_forecast.reporting.overviews import ALT_COLORS, GRAY
@@ -99,6 +99,9 @@ ratio = float(read(T / "a4_housing_what_if.csv")[-1]["ratio_high"])
 a2_lo, a2_mid, a2_hi = a2 = band("A2_local_revenue")
 a4_low = band("A4_local_revenue")
 a4_high = tuple(v * ratio for v in a4_low)  # the allocation is proportional to the homes built
+# The city share of the 1% (BOE, FY 2024-25), from the shared inputs (used in the A3 text)
+CITY_SHARE = impact.load_assumptions(config.IMPACT_ASSUMPTIONS)["city_share"].mode
+
 names = {
     "BOE, SB 259 (2016, failed)": "Board of Equalization estimate for SB 259 (2016)",
     "BOE, AB 2372 (2014)": "Board of Equalization estimate for AB 2372 (2014)",
@@ -193,7 +196,7 @@ stability = [
     {
         "label": r["revenue_source"].split(" (")[0],
         "key": next(v for k, v in keys.items() if r["revenue_source"].startswith(k)),
-        "swing": float(r["yearly_swing_pts"]),
+        "swing": float(r["yearly_swing_pct"]),
         "worst_pct": float(r["worst_year_change_pct"]),
         "worst_pct_abs": abs(float(r["worst_year_change_pct"])),
         "worst_fy": int(r["worst_fy"]),
@@ -383,7 +386,7 @@ fig = ov.a3_overview(
                 "What it could add",
                 f"A what-if: {money(min(sc['total'] for sc in scenarios_a3))} to "
                 f"{money(max(sc['total'] for sc in scenarios_a3))} a year",
-                f"For all local governments; cities get 12.2% of it "
+                f"For all local governments; cities get {CITY_SHARE:.1%} of it "
                 f"({money(min(sc['cities'] for sc in scenarios_a3))} "
                 f"to {money(a3_hi)}). Shown at documented estimates, not forecast.",
             ),
@@ -503,31 +506,6 @@ with open(config.DATA_DIR / "reference" / "california_cities_sco.csv", newline="
     city_rows = list(csv.DictReader(f))
 last_year = max(r["last_fy"] for r in city_rows)
 n_cities = sum(r["last_fy"] == last_year for r in city_rows)
-ZERO = tuple(np.zeros(len(FYEARS)) for _ in range(3))
-
-
-def per_city(curve_):
-    """A (p10, p50, p90) statewide curve in dollars -> thousands of dollars per city."""
-    return tuple(np.asarray(v) / n_cities / 1e3 for v in curve_)
-
-
-def per_city_flat(value):
-    """A fixed yearly amount (dollars) -> the same, per city, as a flat (p10, p50, p90) curve."""
-    return tuple(np.full(len(FYEARS), value / n_cities / 1e3) for _ in range(3))
-
-
-def percity_panel(alts, unit="$K", ymax=None):
-    return {
-        "title": "Extra revenue per city, compared with doing nothing",
-        "note": f"The average of {n_cities} cities. Doing nothing adds $0 for every city.",
-        "years": FYEARS,
-        "base": ZERO,
-        "base_label": "Doing nothing",
-        "base_color": ov.INK_2,
-        "alts": alts,
-        "unit": unit,
-        "ymax": ymax,
-    }
 
 
 def who_gains(cities, schools=0.0, counties=0.0, districts=0.0, state=0.0):
@@ -554,10 +532,6 @@ GAIN_SCALE = max(
     )
 )
 GAIN_NOTE = "Change from doing nothing in year 10. Doing nothing changes nothing for anyone."
-
-
-def percity_alt(label, curve_, key, strong=True, whatif=False):
-    return (label, curve_, ALT_COLORS[key], strong, whatif)
 
 
 def per_city_text(statewide: float) -> str:

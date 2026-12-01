@@ -106,7 +106,6 @@ IMPACT_INPUT_FILES = (IMPACT_ASSUMPTIONS, SPUR_PERMITS)
 # Alternatives are projected as years since implementation (year 1 to 10), not calendar years: no start
 # date is assumed.
 IMPACT_YEARS = 10
-IMPACT_SIMS = 20_000
 IMPACT_SEED = 554
 
 # Housing growth allocation: each completed home earns the extra share for this many years.

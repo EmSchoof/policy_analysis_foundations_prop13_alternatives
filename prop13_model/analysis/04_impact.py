@@ -36,7 +36,6 @@ years = np.arange(1, config.IMPACT_YEARS + 1)  # years since implementation
 H = len(years)
 PROP98, BENCH = config.PROP98_SCENARIOS, config.BENCHMARKS
 SIM = dict(allocation_years=config.ALLOCATION_YEARS)
-DEFICIT = BENCH["state_deficit_per_year"][1]
 pages = []
 
 # %% [markdown]
@@ -78,7 +77,7 @@ def fmt_value(v: float, unit: str) -> str:
         return "never (no state cost under this test)"
     if unit.startswith("share"):
         return f"{v:.2%} a year"
-    return f"{v:,.0f} {unit}" if unit.startswith("measures") else usd(v)
+    return f"{v:,.1f} {unit}" if unit.startswith("measures") else usd(v)
 
 
 def waiting(b: dict) -> str:
@@ -98,7 +97,7 @@ def blocked_rows(blocked: list[dict]) -> list[dict]:
 # ## 3. Part 2: break-even targets (reported)
 
 # %%
-targets, blocked_t = impact.break_even_targets(A, config.ALLOCATION_YEARS)
+targets, blocked_t = impact.break_even_targets(A, config.ALLOCATION_YEARS, config.IMPACT_YEARS)
 write_csv(targets, config.TABLES_DIR / "impact_break_even_targets.csv")
 rows = [{"rec": t["alternative"][:2], "name": t["alternative"], "chain": t["item"],
          "kpi": fmt_value(t["value"], t["unit"]), "short": t["compared_with"], "long": t["inputs"]}

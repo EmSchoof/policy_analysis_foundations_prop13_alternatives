@@ -23,6 +23,7 @@ import re
 from collections import defaultdict
 
 from prop13_forecast import config
+from prop13_forecast.ingest.table_io import write_csv
 from prop13_forecast.modeling import prices
 
 SQ_DIR = config.STATUS_QUO_DIR
@@ -127,13 +128,6 @@ def warehouse_rows(rows: list[dict]) -> list[dict]:
         }
         for r in rows
     ]
-
-
-def write_csv(rows: list[dict], path) -> None:
-    with open(path, "w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=list(rows[0]))
-        w.writeheader()
-        w.writerows(rows)
 
 
 def main() -> None:

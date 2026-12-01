@@ -3,10 +3,10 @@ Charts go to config.CHARTS_DIR, tables to config.TABLES_DIR."""
 
 from __future__ import annotations
 
-import csv
 from pathlib import Path
 
 from prop13_forecast import config
+from prop13_forecast.ingest import table_io
 
 
 def chart_key(alt: str, name: str) -> str:
@@ -29,10 +29,5 @@ def write_csv(rows: list[dict], path: Path) -> None:
     if not rows:
         print(f"  ! nothing to write for {path.name}")
         return
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "w", newline="") as fh:
-        fields = list(dict.fromkeys(k for r in rows for k in r))  # rows may differ by alternative
-        w = csv.DictWriter(fh, fieldnames=fields)
-        w.writeheader()
-        w.writerows(rows)
+    table_io.write_csv(rows, path)
     print(f"  -> {path.relative_to(config.ROOT)} ({len(rows)} rows)")

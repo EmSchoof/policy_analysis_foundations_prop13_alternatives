@@ -44,7 +44,6 @@ CITIES_CSV = config.DATA_DIR / "reference" / "california_cities_sco.csv"
 COUNTIES_WITHOUT_CITIES = ("Alpine", "Mariposa", "Trinity")
 
 PCT = r"(\d{1,3}(?:\.\d)?)\s*%"
-OUTCOME = re.compile(r"\b(PASS|FAIL)\w*\s*$", re.I)
 HEADING = re.compile(r"(2/3|two.thirds|majority|maj\.?\s*vote|55\s*%\s*vote)", re.I)
 SUMMARY = re.compile(r"^City\s*(?:2/3\s*Vote|Special\s*Tax.*\(2/3\s*Vote\))\s+(\d+)\s+(\d+)\s+\d+%", re.I)
 
