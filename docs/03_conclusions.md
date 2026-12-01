@@ -2,6 +2,10 @@
 
 [← Methods](02_methods.md) · [README](../README.md) · Next: [Sources →](04_sources.md)
 
+**Client:** Senator Jerry McNerney, Chair of the California Senate Revenue and Taxation Committee.
+
+**Recommendation (memo):** A4 as a near-term step. Build support for A3 as the longer-term reform.
+
 > **Key:** **A1** Status quo · **A2** 55% threshold for local special taxes · **A3** Proportional reassessment · **A4** Housing growth allocation.
 >
 > Figures are the model's year-10 medians, in 2026 dollars. The A4 description is generated from the model run; the other figures were checked against the run's output tables. The written recommendation is the group's. Method and caveats are in the [methods page](02_methods.md) (sections B and C).

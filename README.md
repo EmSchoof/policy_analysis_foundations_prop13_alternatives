@@ -63,9 +63,8 @@
 | Part | What it gives | Is it a forecast? | Reported? |
 |---|---|---|---|
 | **1. Status-quo forecast** | City property and sales tax and new homes if nothing changes, with the range 8 in 10 simulated futures fall in; how steady each source is | **Yes.** Built from 20+ years of city data and tested on years it hadn't seen. The middle forecast is "same as last year" in real terms, with a range from past misses | Yes |
-| **2. Break-even targets** | What each alternative must achieve | **No.** Arithmetic from the 1% rate and the design | Yes |
-| **3. A3 what-if** | A3 at estimates documented for similar policies | **No.** Scenarios, not predictions | Yes |
-| **4. Impact simulation (A2, A4)** | Projected city revenue and state cost, from public data | **Yes**, from observed history | Yes |
+| **2. What-ifs (A3, part of A4)** | Scenarios built on estimates documented for similar policies | **No.** Scenarios sourced by economists, not predictions | Yes |
+| **3. Impact simulation (A2, part of A4)** | Projected city revenue and state cost, from public data | **Yes**, from observed history | Yes |
 
 <br />
 
