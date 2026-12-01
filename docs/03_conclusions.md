@@ -12,16 +12,16 @@ Cities are short of money, and Prop 13 limits how they can raise it. Three optio
 
 | Option | Adds per year | State cost | Who must approve |
 |---|---|---|---|
-| **Doing nothing (A1)** | No change; city taxes stay near $47.3B | None | None |
+| **Doing nothing (A1)** | Cities already collect about $47.3B a year in city taxes (FY2025). Each option below adds to this | N/A | N/A |
 | **A2: 55% threshold** | About $79M (a floor) | $0 | Two-thirds of the Legislature + voter majority |
 | **A3: proportional reassessment** (what-if) | $37M to $104M | Saves $20M to $56M (Prop 98 Tests 2 and 3) | Two-thirds of the Legislature + Governor |
-| **A4: housing growth allocation** | About $0.92B for cities | $0 | Simple majority of the Legislature + Governor |
+| **A4: housing growth allocation** | About $917M a year for cities | $0 | Simple majority of the Legislature + Governor |
 
 ## What was done, and the result
 
-| Option | Data used | Forecast or what-if | Revenue for cities in year 10 (median, and 8 in 10 range) |
+| Option | Data used | Forecast or what-if | Year-10 revenue for cities: doing nothing is the base; options are extra on top (median, 8-in-10 range) |
 |---|---|---|---|
-| **Doing nothing (A1)** | State Controller city tax revenue (FY 2005 to 2025), BLS CPI, DOF housing counts | Forecast: Monte Carlo, 20,000 replays of the next ten years | City taxes $47.4B (range $44.9B to $50.3B). Extra revenue: $0 |
+| **Doing nothing (A1)** | State Controller city tax revenue (FY 2005 to 2025), BLS CPI, DOF housing counts | Forecast: Monte Carlo, 20,000 replays of the next ten years | Base: city taxes of $47.4B in year 10 (range $44.9B to $50.3B). Extra revenue: $0 |
 | **A2: 55% threshold** | 15 city special taxes with a city-reported amount (2018 to 2026) | Forecast: Monte Carlo | $79M a year extra (range $33M to $141M) |
 | **A3: proportional reassessment** | BOE estimates for two similar bills (2014, 2016) and BOE Publication 306 shares | What-if: fixed estimates, no range | $4.5M to $12.7M a year for cities ($36.6M to $104.1M for all local governments) |
 | **A4: housing growth allocation** | DOF housing forecast, Census home values, BOE shares, HCD completions, SPUR permits | Forecast: Monte Carlo for the low case; what-if for the high case | Low case: $917M a year extra (range $794M to $1,078M). High case, if homes increase: $2.06B (range $1.78B to $2.42B) |
