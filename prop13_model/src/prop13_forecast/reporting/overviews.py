@@ -374,25 +374,35 @@ def _unit_label(v: float, unit: str, dec: int = 1) -> str:
 
 
 def status_quo_overview(d: dict):
-    """Everything about the status quo on one page.
+    """The status quo on one page: the shared revenue chart and the feasibility scorecard (one card per
+    alternative, with its approval path) on top, and city taxes by source, history and forecast, with their
+    least-squares trend lines, across the bottom.
 
-    d: fy, property/sales/other (history, 2026 dollars), forecast {years, property:(p10,p50,p90),
-    sales:(...)}, stability [{label, key, swing, worst_pct, worst_pct_abs, worst_fy}], housing {years, values,
-    forecast_years, forecast:(p10,p50,p90)}, facts [(heading, big text, small text)]. Years are fiscal years
-    (July to June), labeled by the year they end.
+    d: source, revenue (as in _revenue_chart), summary [{heading, big, small, color, key}], fy,
+    property/sales/other (history, 2026 dollars), forecast {years, property:(p10,p50,p90), sales:(...)}.
+    Years are fiscal years (July to June), labeled by the year they end.
     """
     fig, gs = _page(
         "If nothing changes: California's city tax revenue",
-        "What cities collect in taxes, how much it bounces around, and how many homes are built. All dollars "
+        "What cities collect in taxes, what each alternative would add, and who must approve it. All dollars "
         "are in 2026 prices. The model replays the next ten years 20,000 times with realistic good and bad "
         "years. Each line is the middle result (half of the replays land above it, half below). Each shaded "
         "area is where 8 in 10 of the replays land in that year.",
         d["source"],
-        rows=3,
-        height=16.0,
+        rows=2,
+        height=15.0,
     )
-    _shared_top(fig, gs, d["revenue"], d["summary"], None)
-    ax = fig.add_subplot(gs[1, 0])
+    ax = fig.add_subplot(gs[0, 0])
+    _panel(ax, "Extra revenue for cities, compared with doing nothing", revenue_note(None))
+    _revenue_chart(ax, d["revenue"], None)
+    ax = fig.add_subplot(gs[0, 1])
+    _tiles(
+        ax,
+        [(r["heading"], r["big"], r["small"]) for r in d["summary"]],
+        title="Does it raise local revenue? (year 10), and who must approve it",
+        colors=[r["color"] for r in d["summary"]],
+    )
+    ax = fig.add_subplot(gs[1, :])
     _panel(
         ax,
         "How much do cities collect each year?",
@@ -437,61 +447,6 @@ def status_quo_overview(d: dict):
             (0.03, 0.02 + 0.075 * i),
         )
 
-    ax = fig.add_subplot(gs[1, 1])
-    _panel(
-        ax,
-        "How much does each source bounce around?",
-        "Percent change in a typical year (dark bar), and in the worst recession year (light bar).",
-    )
-    st = d["stability"]
-    ypos = np.arange(len(st))[::-1] * 3.0
-    for yp, sv in zip(ypos, st, strict=True):
-        c = SOURCE_COLORS[sv["key"]]
-        ax.barh(yp + 0.45, sv["swing"], height=0.8, color=c)
-        ax.barh(yp - 0.45, -sv["worst_pct_abs"], height=0.8, color=c, alpha=0.45)
-        ax.text(sv["swing"] + 0.4, yp + 0.45, f"±{sv['swing']:.1f}% in a typical year", va="center",
-                fontsize=10.5, color=INK)  # fmt: skip
-        ax.text(0.4, yp - 0.45, f"{sv['worst_pct']:+.1f}% in {_year(sv['worst_fy'])}", va="center",
-                fontsize=10.5, color=INK)  # fmt: skip
-        ax.text(
-            -19, yp + 1.35, sv["label"], ha="left", va="center", fontsize=12, fontweight="bold", color=INK
-        )
-    ax.set_yticks([])
-    ax.set_xlim(-19, 21)
-    ax.set_ylim(-1.2, ypos[0] + 2.0)
-    ax.set_xticks([])
-    ax.spines["bottom"].set_visible(False)
-    ax.spines["left"].set_visible(False)
-
-    ax = fig.add_subplot(gs[2, 0])
-    h = d["housing"]
-    _panel(
-        ax,
-        "How many new homes are built each year?",
-        "Net new homes in California (new homes less lost ones).",
-    )
-    ax.plot(h["years"], np.asarray(h["values"]) / 1e3, color=GREEN, lw=2.6)
-    p10, p50, p90 = (np.asarray(v) / 1e3 for v in h["forecast"])
-    _band(ax, h["forecast_years"], p10, p50, p90, GREEN)
-    ax.set_ylim(0, max(h["values"]) / 1e3 * 1.12)
-    ax.yaxis.set_major_formatter(lambda v, _: f"{v:,.0f} K")
-    peak, low = int(np.argmax(h["values"])), int(np.argmin(h["values"]))
-    ax.annotate(f"peak {h['values'][peak] / 1e3:,.0f} K ({h['years'][peak]})",
-                (h["years"][peak], h["values"][peak] / 1e3), xytext=(10, 0), textcoords="offset points",
-                va="center", fontsize=10, color=INK_2)  # fmt: skip
-    ax.annotate(f"low {h['values'][low] / 1e3:,.0f} K ({h['years'][low]})",
-                (h["years"][low], h["values"][low] / 1e3), xytext=(0, -16), textcoords="offset points",
-                ha="center", va="top", fontsize=10, color=INK_2)  # fmt: skip
-    span = f"{int(h['years'][0])}-{int(h['years'][-1])}"
-    _fit_line(ax, h["years"], np.asarray(h["values"]) / 1e3, INK_2, span, _slope_k, (0.40, 0.04))
-    ax.axvline(h["years"][-1] + 0.5, color=GRID, lw=1.2)
-    ax.set_xlim(h["years"][0], h["forecast_years"][-1] + 5)
-    _trim_x(ax, h["years"][0], h["forecast_years"][-1], 5)
-    _end_label(ax, h["forecast_years"][-1], p50[-1], f"{p50[-1]:,.0f} K a year\nby {h['forecast_years'][-1]}",
-               color=GREEN)  # fmt: skip
-
-    ax = fig.add_subplot(gs[2, 1])
-    _tiles(ax, list(d["facts"]), title="Why it matters")
     return fig
 
 

@@ -222,39 +222,6 @@ fig = ov.status_quo_overview(
         "sales": series["sales_tax_real"],
         "other": series["other_taxes_real"],
         "forecast": {"years": fc_years, "property": prop_fc, "sales": sales_fc},
-        "stability": stability,
-        "housing": {
-            "years": [y for y, _ in dof],
-            "values": [v for _, v in dof],
-            "forecast_years": h_years,
-            "forecast": h_fc,
-        },
-        "facts": [
-            (
-                "What cities collect",
-                f"{money(total)} a year in taxes",
-                f"In {int(fy[-1])}: {money(series['property_tax_real'][-1])} property tax, "
-                f"{money(series['sales_tax_real'][-1])} sales tax, {money(series['other_taxes_real'][-1])} "
-                "other. The model forecasts no growth beyond inflation.",
-            ),
-            (
-                "The steadiest source",
-                "Property tax",
-                f"It moves {sq['property']['swing']:.1f}% in a typical year, against "
-                f"{sq['sales']['swing']:.1f}% "
-                f"for sales tax. In the 2010 recession it fell {sq['property']['worst_pct_abs']:.1f}% and "
-                f"sales "
-                f"tax fell {sq['sales']['worst_pct_abs']:.1f}%.",
-            ),
-            (
-                "The state cannot easily step in",
-                "Deficits over $15 billion a year",
-                "The Legislative Analyst projects state deficits of more than $15 billion a year from "
-                "2028-29. "
-                "In 2025 Los Angeles asked the state for help with a gap of nearly $1 billion and was "
-                "refused.",
-            ),
-        ],
     }
 )
 export_figures([(chart_key("A1", "overview"), fig)], config.CHARTS_DIR)
