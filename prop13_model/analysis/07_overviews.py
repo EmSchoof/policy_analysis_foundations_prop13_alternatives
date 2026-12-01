@@ -1,10 +1,10 @@
 # %% [markdown]
-# # 07 - One-page overview charts for a general audience
+# # 07 - Overview and comparison charts for a general audience
 #
-# One page for the status quo and one for each alternative (A2, A3, A4), in plain words. Every page opens with
-# the same revenue chart (what each alternative adds for cities, compared with doing nothing) and the same
-# summary, so all of them can be compared with the problem: raising local revenue. The page-specific
-# context comes second. Built from the tables the other steps write, so run those first.
+# Overview pages: the status quo (doing nothing, with the feasibility scorecard) and one per alternative
+# (A2, A3, A4): each has the revenue chart (doing nothing and that alternative only) and a scorecard.
+# Comparison charts (used in the conclusions): who gains and who pays, and the same revenue chart.
+# Built from the tables the other steps write, so run those first.
 #
 #   python analysis/07_overviews.py      (after 03, 04 and 05)
 
@@ -265,7 +265,7 @@ fig = ov.a2_overview(
             "converted "
             "to 2026 dollars); CaliforniaCityFinance.com election reports (2009-2026). Only 15 of the 30 "
             "measures since 2018 have a city-reported amount, so the total is a floor. "
-            "Status quo: Part 1 forecast, middle result."
+            "Status quo: Part 1 forecast, median."
         ),
         "revenue": revenue,
         "summary": summary,
@@ -334,7 +334,7 @@ fig = ov.a3_overview(
         "source": (
             "Sources: Board of Equalization on SB 259 (2016, failed) and AB 2372 (2014); BOE Publication 306 "
             "(FY 2024-25) for each recipient's share of the 1%; LAO (2017) on Prop 98. "
-            "Estimates are converted to 2026 dollars. Status quo: Part 1 forecast, middle result."
+            "Estimates are converted to 2026 dollars. Status quo: Part 1 forecast, median."
         ),
         "revenue": revenue,
         "summary": summary,
@@ -464,7 +464,7 @@ export_figures([(chart_key("A4", "overview"), fig)], config.CHARTS_DIR)
 # %%
 SRC_COMPARE = (
     "These charts come from the same simulated futures (20,000 replays of the next ten years). "
-    "Dollars are in 2026 prices. Status quo: Part 1 forecast, middle result."
+    "Dollars are in 2026 prices. Status quo: Part 1 forecast, median."
 )
 
 
@@ -524,8 +524,11 @@ a4_rows = who_gains(
     counties=-float(mid["A4_counties_forgo"]),
     districts=-float(mid["A4_other_districts_forgo"]),
 )
-a4_rows[2] = (f"Counties: −{COUNTY_PCT:.1%} of their property tax", a4_rows[2][1])
-a4_rows[3] = (f"Special districts: −{DISTRICT_PCT:.1%} of theirs", a4_rows[3][1])
+a4_rows[2] = (f"Counties: −{COUNTY_PCT:.1%} of their ${COUNTY_BASE / 1e9:.1f}B property tax", a4_rows[2][1])
+a4_rows[3] = (
+    f"Special districts: −{DISTRICT_PCT:.1%} of their ${DISTRICT_BASE / 1e9:.1f}B property tax",
+    a4_rows[3][1],
+)
 
 charts = {
     "A2": {

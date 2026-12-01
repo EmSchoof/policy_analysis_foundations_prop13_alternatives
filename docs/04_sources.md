@@ -91,7 +91,7 @@ Every input has a source. A2 and A4 are forecast from public data; A3's data is 
 | `county_share` | **official** | 14.1% (same table); counties' proportion of A4's funding | — |
 | `other_share` | **official** | 20.2% (same table): special districts and other local agencies | — |
 | `a2_measures_per_year` | **published** | 0.5 / 1.78 / 2.5 city special taxes a year at 55% to under two-thirds yes with a city-reported revenue (15 measures over 8.4 years, June 2018 to Nov 2026; low and high = fewest and most in one two-year cycle ÷ 2) | `a2/ballot_stated_revenue.csv` |
-| `a2_revenue_per_measure` | **published** | $98,000 / $2.2M / $22.1M (lowest, median, highest of the 15 city-reported amounts) | `a2/ballot_stated_revenue.csv` |
+| `a2_revenue_per_measure` | **published** | $128K / $2.96M / $22.5M in 2026 dollars (lowest, median, highest of the 15 city-reported amounts; nominal $98K / $2.2M / $22.1M) | `a2/ballot_stated_revenue.csv` |
 | `a4_new_unit_av` | **official** | $647,000 to $725,000 (latest $722,200): Census ACS B25107, California, homes built 2020 or later, survey years 2021–2024. Owner-reported market value of owner-occupied homes, not assessor value | — |
 
 **Not an input, a scenario:** the Prop 98 offset (`config.PROP98_SCENARIOS`: Test 1 = 0, Tests 2/3 = 1), per LAO

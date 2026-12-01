@@ -169,11 +169,11 @@ from data. Run with `pnpm nx run prop13-forecast:cost_splits`; it writes
 
 **Overview and comparison charts** (`analysis/07_overviews.py`, `reporting/overviews.py`). Built only from the tables the other steps write, in plain words.
 
-- **Overview page, one per alternative:** two panels. The revenue chart draws doing nothing and that alternative only (the status quo page draws all three). The scorecard holds five items: who must approve it, what it could add, cost to the state, how steady the money is, who gains and who pays.
-- **Comparison chart, one per alternative (used in the conclusions):** two panels: (1) who gains and who pays in year 10 and (2) the shared revenue chart (doing nothing and that alternative only). The per-city average is written in the note under panel 1; a per-city line would only repeat the statewide line divided by 483.
+- **Overview page, one per alternative:** two panels. The revenue chart draws doing nothing and that alternative only. The scorecard holds who must approve it, what it could add, cost to the state, how steady the money is, and who gains and who pays. The status-quo page shows doing nothing (city taxes, history and forecast, with the history's trend as a dashed reference line) and the scorecard for each alternative.
+- **Comparison chart, one per alternative (used in the conclusions):** two panels: (1) who gains and who pays in year 10, with each payer's share of its own property tax base where that applies, and (2) the revenue chart (doing nothing and that alternative only). The per-city average is in the note under panel 1.
 - **Extra revenue per city** = the statewide extra for cities divided by 483, the cities in the State Controller's list (`data/reference/california_cities_sco.csv`, those whose last fiscal year is the latest). It is an average, not what a typical city would receive.
 - **Scales:** each chart's y-axis is sized to its own data, so small effects are not squashed by a larger alternative's axis. Compare the size of each alternative by its labels, not by the height of the lines across pages. The revenue chart sizes its y-axis to the alternative it shows.
-- **What the lines and shading mean:** the line is the 50th percentile of the 20,000 replays, and the shaded area is the 10th to 90th percentile, so 8 in 10 replays land inside it in each year. A3 has no shading: it is a fixed what-if, drawn dashed, with hatched bars.
+- **What the lines and shading mean:** the line is the median (50th percentile) of the 20,000 simulated futures, and the shaded area is the 10th to 90th percentile, so 8 in 10 simulated futures land inside it in each year. A3 has no shading: it is a fixed what-if, drawn dashed, with hatched bars.
 - **No one-city benchmark:** every line is a statewide total, so a single city's budget gap is not drawn on them (a different scale).
 
 ### B6. Known limitations
@@ -184,7 +184,7 @@ from data. Run with `pnpm nx run prop13-forecast:cost_splits`; it writes
 - **A2** is a floor: 15 of the 30 measures since 2018 have no city-reported figure and add nothing. It counts only
   measures that reached the ballot; a lower threshold may also bring more measures forward. City estimates are used
   as stated and converted to 2026 dollars. Each measure is tagged by tax type (sales, parcel, hotel, cannabis).
-- **A3** is a what-if at estimates documented for similar policies (2014–2020); it is not a forecast of A3. The charts show BOE's two estimates ($37M and $104M a year) and leave out the Prop 15 estimates, which are in the tables.
+- **A3** is a what-if at estimates documented for similar policies (2014–2020); it is not a forecast of A3. The charts show BOE's two estimates in 2026 dollars: $36.6M and $104.1M for all local governments, with the cities' share of each ($4.5M and $12.7M a year). The Prop 15 estimates are in the tables only.
 - **A4 and the new homes' tax.** The new homes' 1% (about $9.2B a year statewide by year 10) is paid whether or not A4 passes, so it is not an A4 gain. A4 only changes how that tax is split: cities gain the 0.1% allocation, and counties and special districts give it up. The city's regular 12.2% share of the new tax (about $1.1B a year by year 10) is therefore left out of the A4 comparison. But the status-quo city property tax forecast is flat in real terms and does not include growth from new homes. Doing nothing therefore understates city property tax if the housing forecast holds. Adding that growth would raise the status-quo baseline, not the A4 gain.
 - **A4**'s headline figures count only the homes in the Part 1 forecast. Extra homes the incentive might induce appear only in the low/high what-if (B5), whose high case is an upper bound from a cross-city comparison in the Bay Area, not a California-wide effect (LAO, 2016 and 2020 find limited evidence that fiscal incentives change land use). HCD completions (used only for by-city shares) are gross
   (demolitions not subtracted) and omit jurisdictions that did not file. New-home value is owner-reported for
@@ -209,13 +209,11 @@ Each number comes from a short calculation on published data. Every input has a 
 
 **A2: 55% threshold.** Since 2018, 15 city special taxes got between 55% and two-thirds of the vote and had a city-reported yearly amount. The model assumes cities keep placing about that many measures a year (0.5 to 2.5, most likely 1.78) at amounts like those 15 (from $0.13M to $22.5M a year). Each year's new revenue stacks on the earlier years'.
 
-**A3: proportional reassessment (what-if).** There is no public data to forecast it. The model takes the Board of Equalization's two estimates for similar bills ($37M and $104M a year in 2026 dollars) and gives cities their 12.2% share. It is the same amount every year.
+**A3: proportional reassessment (what-if).** There is no public data to forecast it. The model takes the Board of Equalization's two estimates for similar bills ($36.6M and $104.1M a year for all local governments, in 2026 dollars) and gives cities their 12.2% share ($4.5M and $12.7M). It is the same amount every year.
 
 **A4: housing growth allocation.** For each new home built, a city gets 0.1% of the home's assessed value a year for 10 years. The model uses the forecast number of new homes (about 114,000 a year) and a median new-home value of $777K. The high case assumes the incentive adds homes, up to 2.2 times as many, based on a study of Bay Area cities.
 
 **Per city.** The statewide extra divided by 483 cities.
-
-<br />
 
 <br />
 

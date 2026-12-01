@@ -4,7 +4,7 @@
 
 > **Key:** **A1** Status quo · **A2** 55% threshold for local special taxes · **A3** Proportional reassessment · **A4** Housing growth allocation.
 >
-> Figures are the model's year-10 medians, in 2026 dollars. Sections 1–2 are generated from the model; the written recommendation is the group's. Method and caveats are in the [methods page](02_methods.md) (sections B and C).
+> Figures are the model's year-10 medians, in 2026 dollars. The A4 description is generated from the model run; the other figures were checked against the run's output tables. The written recommendation is the group's. Method and caveats are in the [methods page](02_methods.md) (sections B and C).
 
 ## At a glance
 
@@ -14,7 +14,7 @@ Cities are short of money, and Prop 13 limits how they can raise it. Three optio
 |---|---|---|---|
 | **Doing nothing (A1)** | Cities already collect about $47.3B a year in city taxes (FY2025). Each option below adds to this | N/A | N/A |
 | **A2: 55% threshold** | About $79M (a floor) | $0 | Two-thirds of the Legislature + voter majority |
-| **A3: proportional reassessment** (what-if) | $37M to $104M | Saves $20M to $56M (Prop 98 Tests 2 and 3) | Two-thirds of the Legislature + Governor |
+| **A3: proportional reassessment** (what-if) | $4.5M to $12.7M a year for cities | Saves the state $20M to $56M (Prop 98 Tests 2 and 3, all-local estimates) | Two-thirds of the Legislature + Governor |
 | **A4: housing growth allocation** | About $917M a year for cities | $0 | Simple majority of the Legislature + Governor |
 
 ## What was done, and the result
@@ -29,6 +29,8 @@ Cities are short of money, and Prop 13 limits how they can raise it. Three optio
 | A4: housing growth allocation | DOF housing forecast, Census home values, BOE shares, HCD completions, SPUR permits | Forecast: Monte Carlo (low case); what-if: sourced, fixed estimates if development increases (high case) | Low case: $47.4B + $917M a year extra (range $794M to $1,078M). High case: $47.4B + $2.06B a year extra (range $1.78B to $2.42B) |
 
 ## How to read the charts
+
+For the comparison charts:
 
 - **Left:** who gains and who pays in year 10.
 - **Right:** the extra revenue for cities each year, against doing nothing.
@@ -50,7 +52,7 @@ Cities are short of money, and Prop 13 limits how they can raise it. Three optio
 
 ## 1. If nothing changes (A1)
 
-"Same as last year" was the best forecast for all three city revenue sources. Property tax moves about ±5% a year and sales tax about ±7.5%. In the recession years, property tax fell 2.1% on average and sales tax 11.5%. The dashed line on the chart shows the 2005 to 2025 history continued (about 2.5% a year). It is for reference only: the backtest chose the flat forecast, so it is not a forecast.
+"Same as last year" was the best forecast for all three series: city property tax, city sales tax, and net new housing units. Property tax moves about ±5% a year and sales tax about ±7.5%. In the recession years, property tax fell 2.1% on average and sales tax 11.5%. The dashed line on the chart shows the 2005 to 2025 history continued (about 2.5% a year). It is for reference only: the backtest chose the flat forecast, so it is not a forecast.
 
 ![If nothing changes](../outputs/charts/a1_status_quo/overview.png)
 
@@ -66,7 +68,7 @@ Cities are short of money, and Prop 13 limits how they can raise it. Three optio
 
 ### A3: proportional reassessment (what-if)
 
-**How it is shown.** A3's data is not public, so it is not forecast. It uses BOE's estimates for two similar bills: $26M a year (SB 259, 2016) and $73M (AB 2372, 2014). In 2026 dollars these are $37M and $104M. Each is converted to added taxable value at the 1% rate and split as today: cities 12.2%, schools 53.5%. The LAO's Prop 15 estimates are in the tables only, since that policy was broader.
+**How it is shown.** A3's data is not public, so it is not forecast. It uses BOE's estimates for two similar bills: $26M a year (SB 259, 2016) and $73M (AB 2372, 2014). In 2026 dollars these are $36.6M and $104.1M for all local governments. Each is converted to added taxable value at the 1% rate and split as today: cities 12.2% ($4.5M and $12.7M), schools 53.5%. The LAO's Prop 15 estimates are in the tables only, since that policy was broader.
 
 TODO: weigh this against the memo's "new, stable revenue" claim.
 

@@ -34,7 +34,6 @@ if not PATH.exists():
 
 fy, series = ex.load_status_quo(PATH)
 first, last = int(fy[0]), int(fy[-1])
-fy_label = lambda v: f"FY{int(v) % 100:02d}"
 esc = lambda s: s.replace("$", "\\$")
 SRC = (
     "Source: California State Controller's Office (2026), City - Revenues; U.S. Bureau of Labor Statistics "

@@ -127,7 +127,7 @@ California's largest cities are projecting budget deficits. Revenue isn't keepin
 > **What is a "simulation" (Monte Carlo)?**
 > Nobody can predict next year's revenue exactly, so the model does not give one answer.
 > It replays the next ten years **20,000 times**. Each replay adds realistic good and bad years, based on how far the model's own past forecasts missed.
-> The **middle result** is the middle of those 20,000 replays: half land above it, half below. The **shaded area** on the charts is where 8 in 10 of them land in each year (1 in 10 above, 1 in 10 below).
+> The **median** (middle result) is the middle of those 20,000 replays: half land above it, half below. The **shaded area** on the charts is where 8 in 10 of them land in each year (1 in 10 above, 1 in 10 below).
 > "Doing nothing" and each alternative are run on the **same** replays, so the gap between them is what the alternative adds, in the same future.
 
 <br />
@@ -149,12 +149,12 @@ California's largest cities are projecting budget deficits. Revenue isn't keepin
 
 > The model's results are in `outputs/` and laid out in [Conclusions](docs/03_conclusions.md). The written findings are the group's.
 
-**Bottom line (the model's results, year 10, 2026 dollars):** A4 is the only alternative with a sized, state-cost-free result that needs only a majority vote. A3 has the largest possible payoff but a very wide range and the hardest approval path. A2 adds little.
+**Bottom line (the model's results, year 10, 2026 dollars):** A4 is the only alternative with a sized, state-cost-free result that needs only a majority vote. A3 is a what-if with small city estimates and the hardest approval path. A2 adds little.
 
 | Alternative | What it adds | Cost to the state | Who must approve |
 |---|---|---|---|
 | **A2** | About $79M a year (a floor; range $33M to $141M), +0.17% of city taxes | $0 | Two-thirds of the Legislature + voter majority |
-| **A3** (what-if) | $37M to $104M a year, depending on the estimate | Saves $20M to $56M under Prop 98 Tests 2 and 3 | Two-thirds of the Legislature + Governor's signature |
+| **A3** (what-if) | $4.5M to $12.7M a year for cities, from BOE's two estimates | Saves the state $20M to $56M a year under Prop 98 Tests 2 and 3 (from the all-local estimates) | Two-thirds of the Legislature + Governor's signature |
 | **A4** | About $917M a year more for cities (+1.9% of all city taxes; about 5% of city property tax) | $0 | Simple majority of the Legislature + Governor's signature |
 
 **Also worth knowing**
@@ -164,7 +164,7 @@ California's largest cities are projecting budget deficits. Revenue isn't keepin
 - **A4 and housing.** Whether it adds homes is unknown. It is shown as none (low) or up to 2.2 times the homes (high, an upper bound).
 - **Equity.** The 10 biggest builders would get 36% of A4's extra. A2 and A3 equity is not measured yet.
 
-**One-page charts.** The status quo page has the shared revenue chart plus context. Each alternative's page has two panels: the revenue chart (doing nothing and that alternative only, the same way on every page) and its scorecard: [Status quo](outputs/charts/a1_status_quo/overview.png) · [A2](outputs/charts/a2_special_tax_threshold/overview.png) · [A3](outputs/charts/a3_reassessment/overview.png) · [A4](outputs/charts/a4_housing_allocation/overview.png)
+**One-page charts.** Each alternative has an overview page with two panels: the revenue chart (doing nothing and that alternative only) and a scorecard of who must approve it and what it could add. The status-quo page shows doing nothing and the scorecard for each alternative. Overviews: [Status quo](outputs/charts/a1_status_quo/overview.png) · [A2](outputs/charts/a2_special_tax_threshold/overview.png) · [A3](outputs/charts/a3_reassessment/overview.png) · [A4](outputs/charts/a4_housing_allocation/overview.png)
 
 **Learn more:** [Conclusions](docs/03_conclusions.md) has every chart, number and a plain-language glossary.
 
@@ -240,10 +240,10 @@ policy_analysis_foundations_prop13_alternatives/
     │   ├── transform/            SQL staging → marts, data-quality checks
     │   ├── modeling/             features · evaluation · selection · model · scenarios · stability · stats ·
     │   │                         prices · status_quo_units · impact · housing_what_if · cost_splits · exhibits
-    │   ├── reporting/            charts · overviews · export
+    │   ├── reporting/            charts · overviews · export · formatting (dollar text)
     │   └── tests/                pytest
     ├── analysis/                 pipeline steps: 01 EDA → 02 selection → 03 scenarios · 04 impact · 05 exhibits ·
-    │                             07 overviews; 06 cost splits (side analysis, run on its own)
+    │                             07 overviews · 08 doc numbers; 06 cost splits (side analysis, run on its own)
     ├── tools/pipeline-plugin/    Nx generator for new analysis steps
     └── pyproject.toml · uv.lock · package.json · pnpm-workspace.yaml · nx.json · project.json
 ```
@@ -270,4 +270,4 @@ policy_analysis_foundations_prop13_alternatives/
 
 - [ ] Enter `boe_assessed_value.csv`, or wire the API sources in `ingest/sources.py`
 - [ ] Find city-reported revenue for the 15 measures since 2018 with no figure (raises the A2 floor)
-- [ ] Write the conclusions (the model results are ready; the written findings are the group's)
+- [ ] Finish the conclusions' open TODOs: A2 and A3 government equity, and the memo's recommendation summary (the written findings are the group's)

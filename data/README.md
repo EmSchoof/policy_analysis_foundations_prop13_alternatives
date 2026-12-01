@@ -1,6 +1,6 @@
 # Data
 
-Shared files sit here. Each part of the analysis has its own folder.
+Shared files sit here. Each part of the analysis has its own folder. A3 has no folder: its data is not public, so it is a what-if (see `docs/02_methods.md`).
 
 Paths are set in `prop13_model/src/prop13_forecast/config.py`. Every source is listed in `docs/04_sources.md`.
 
@@ -25,10 +25,6 @@ Paths are set in `prop13_model/src/prop13_forecast/config.py`. Every source is l
 
 - city tax measures from the election reports
 - each failed special tax's city-reported revenue and tax type
-
-**`a3/`** (proportional reassessment)
-
-- No data files. A3's data is not public, so it is a what-if (see `docs/02_methods.md`).
 
 **`a4/`** (housing growth allocation)
 

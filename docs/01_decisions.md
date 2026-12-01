@@ -86,25 +86,6 @@ path (`config.APPROVAL_PATHS`) but does not score opposition.
 Same stack as the final Ontario model: **uv** (environment), **dlt** (loading), **DuckDB + SQL** (`raw` → `staging`
 → `marts`, plus checks), **Nx + pnpm** (pipeline graph), **pytest + ruff + pre-commit**.
 
-## 6. What we removed to keep the repo lean
-
-Removed as unused or replaced (the code, tests and docs were updated together):
-
-| Removed | Why |
-|---|---|
-| `sco_city_revenue_lines` and `hcd_apr_completions` resources, and the `SCO_*` and `HCD_APR_URL` constants | Empty TODO placeholders; the State Controller and HCD data are pulled by `ingest/status_quo.py` and `ingest/hcd_completions.py` |
-| The `ingest-pums` target in `project.json` | Its module (`ingest/pums.py`) does not exist |
-| `impact.override` | Unused; derived inputs are written by `ingest/impact_inputs.py` |
-| `a4_net_new_units` (an input row) | A4's units now come from the Part 1 forecast |
-| `scenarios.share_paths`, `evaluation.rmse`, `stats.spearman`, `charts.pct` | Unused (left over from the template model) |
-| The unincorporated-county rows in A4's by-city table | A4's allocation goes to cities; counties' unincorporated areas were about 11% of 2025 completions |
-| `marts.hcd_completions_by_city` and `outputs/tables/hcd_completions_by_city.csv` | Nothing read them: A4's by-city table reads the HCD file directly, and the statewide series is DOF's |
-| The old `outputs/tables/impact_evidence_gaps.csv` | A stale file from when inputs were assumptions; the script now writes it only when an input lacks a source and deletes it otherwise |
-| SVG and PDF copies of every chart (16 files) and the code that wrote them | Only the PNGs are used; `export_figures` now writes PNGs only |
-| The fan charts, the exhibit 1–2 charts, the tornado charts, the A3 what-if table chart and `charts.fan_chart` / `charts.tornado_chart` / `impact.tornado` | Replaced by the one-page overviews (`analysis/07_overviews.py`); the tables behind them are kept |
-| 31 unused `noqa` markers, the "skeleton" comments, and the CEDA abbreviation | Left over from earlier designs; ruff's `RUF100` rule now flags any unused `noqa` |
-| Earlier: the chosen what-if levels, `impact_phases.csv`, the assumed A2 and A3 inputs, `av_annual_increase_cap` | Replaced by documented values (see the changes above) |
-
 Overlaps kept on purpose: the exhibits read `data/status_quo/city_tax_revenue_fy.csv` (a derived file) while the warehouse reads
 `sco_city_revenue_statewide.csv`; both come from the same State Controller pull, written together by `ingest/status_quo.py`.
 HCD completions are kept only for A4's by-city shares; the statewide housing series is DOF's.

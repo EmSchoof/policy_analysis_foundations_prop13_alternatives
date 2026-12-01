@@ -19,7 +19,6 @@ from matplotlib.patches import FancyBboxPatch
 from prop13_forecast.reporting.charts import GRID, INK, INK_2, SURFACE
 
 BLUE, AMBER, GRAY, GREEN, ORANGE, PURPLE = "#2a78d6", "#eda100", "#8a8985", "#1fa97a", "#ee6a35", "#7a5bd1"
-SOURCE_COLORS = {"property": BLUE, "sales": AMBER, "other": GRAY}
 # One color per alternative, the same on every page and in the shared revenue chart. The other colors keep
 # their status-quo meaning (property tax blue, sales tax amber, other taxes gray, new homes green).
 ALT_COLORS = {"A2": PURPLE, "A3": ORANGE, "A4": "#c0398b"}
@@ -152,14 +151,6 @@ def _tiles(
         top -= tile_h + gap
 
 
-def _slope_b(b: float) -> str:
-    return f"{'+' if b >= 0 else '−'}\\${abs(b):.2f} B"
-
-
-def _slope_k(b: float) -> str:
-    return f"{'+' if b >= 0 else '−'}{abs(b):,.1f} K"
-
-
 def _slope_m(b: float) -> str:
     return f"{'+' if b >= 0 else '−'}\\${abs(b):,.1f} M"
 
@@ -196,17 +187,6 @@ def regression_stats(x, y) -> dict[str, float]:
         "slope_ci_high": b + t * se,
         "p_value": p,
     }
-
-
-def _fit_line(ax, x, y, color, label: str, slope_fmt, xy: tuple[float, float]) -> None:
-    """Dashed least-squares line through (x, y) over the years shown, with its slope per year (and 95% range),
-    R squared and n written in the panel. The same numbers go to outputs/tables/status_quo_trend.csv."""
-    st = regression_stats(x, y)
-    xs = np.array([np.min(x), np.max(x)], float)
-    ax.plot(xs, st["intercept"] + st["slope"] * xs, color=color, lw=1.6, ls=(0, (5, 3)), alpha=0.95, zorder=3)
-    ax.text(xy[0], xy[1],
-            f"Best-fit line, {label}: {slope_fmt(st['slope'])} a year, R² = {st['r2']:.2f}, n = {st['n']}",
-            transform=ax.transAxes, fontsize=9, color=color, va="bottom", fontweight="bold")  # fmt: skip
 
 
 def _band(ax, x, p10, p50, p90, color, label: str | None = None) -> None:
@@ -309,22 +289,6 @@ def _revenue_chart(ax, rev: dict, highlight: str | None) -> None:
     )  # fmt: skip
 
 
-def _shared_top(fig, gs, rev: dict, summary: list[dict], highlight: str | None) -> None:
-    """The first row of every page: the shared revenue chart, and how the options compare in year 10."""
-    ax = fig.add_subplot(gs[0, 0])
-    _panel(
-        ax,
-        "Extra revenue for cities, compared with doing nothing",
-        revenue_note(highlight),
-    )
-    _revenue_chart(ax, rev, highlight)
-    ax = fig.add_subplot(gs[0, 1])
-    keys = [r["key"] for r in summary]
-    _tiles(ax, [(r["heading"], r["big"], r["small"]) for r in summary],
-           title="Does it raise local revenue? (year 10)", colors=[r["color"] for r in summary],
-           highlight=keys.index(highlight) if highlight in keys else None)  # fmt: skip
-
-
 def _trim_x(ax, first: float, last: float, step: int) -> None:
     """End the x-axis at the last year of data. The blank space to its right only holds the end labels."""
     ax.spines["bottom"].set_bounds(first, last)
@@ -353,24 +317,6 @@ def _spread_labels(ax, x, items: list[tuple[float, str, str]]) -> None:
             text, xy=(x, items[i][0]), xytext=(6, (y - ys[i]) / px_per_pt), textcoords="offset points",
             fontsize=10.5, color=color, va="center", fontweight="bold", arrowprops=arrow,
         )  # fmt: skip
-
-
-def _axis_label(v: float, unit: str) -> str:
-    if unit == "$K":
-        return f"\\${v:,.0f} K"
-    if unit == "$M":
-        return f"\\${v:,.1f} M"
-    return f"\\${v:,.0f} B" if unit == "B" else f"{v:,.0f} K"
-
-
-def _unit_label(v: float, unit: str, dec: int = 1) -> str:
-    if v == 0:
-        return "\\$0"
-    if unit == "$K":
-        return f"\\${v:,.{dec}f} K"
-    if unit == "$M":
-        return f"\\${v:,.{dec}f} M"
-    return f"\\${v:,.{dec}f} B" if unit == "B" else f"{v:,.{max(dec - 1, 0)}f} K"
 
 
 def top_label_y(ax, hist, p90) -> float:

@@ -30,7 +30,7 @@ if missing or not DOC.exists():
     sys.exit(0)
 
 # %% [markdown]
-# ## The numbers (year-10 middle results, and the shares from the shared inputs)
+# ## The numbers (year-10 medians, and the shares from the shared inputs)
 
 # %%
 by = read("impact_by_year.csv")
@@ -50,13 +50,10 @@ top10 = sum(float(r["share_of_allocation"]) for r in alloc[:10])
 top_city, top_city_share = alloc[0]["jurisdiction"].title(), float(alloc[0]["share_of_allocation"])
 what_if = read("a4_housing_what_if.csv")
 ratio = float(what_if[-1]["ratio_high"])
-homes_2026 = float(what_if[0]["base_p50"])
 later = [float(r["base_p50"]) for r in what_if[1:]]
-homes_later = sum(later) / len(later)
 inputs = {
     r["key"]: r for r in csv.DictReader(open(config.IMPACT_ASSUMPTIONS, newline="", encoding="utf-8-sig"))
 }
-av = float(inputs["a4_new_unit_av"]["mode"])
 extra = float(inputs["a4_extra_share"]["mode"])
 years = config.ALLOCATION_YEARS
 county_share, other_share = float(inputs["county_share"]["mode"]), float(inputs["other_share"]["mode"])

@@ -61,7 +61,7 @@ CaliforniaCityFinance.com, *Local Revenue Measure Results*, one report per elect
 
 - **City rows only:** "City of X …", or a city name followed by its county or "Measure". County, special district and school rows that begin with a city's name are left out.
 
-- **Vote needed:** printed in some 2010 rows. Otherwise, a city measure that **failed with more than 50% yes must have needed two-thirds**, since cities have no 55% threshold. Passed measures and failures at 50% or less are left blank, not guessed.
+- **Vote needed:** printed in the 2009–2014 reports. From 2016 on it is not printed, so a city measure that **failed with more than 50% yes must have needed two-thirds**, since cities have no 55% threshold. Passed measures and failures at 50% or less are left blank, not guessed.
 
 - **Would pass at 55%:** two-thirds, failed, with 55% to under 66.7% yes. That is 80 measures: 61 special taxes and 19 bonds.
 
@@ -77,7 +77,7 @@ CaliforniaCityFinance.com, *Local Revenue Measure Results*, one report per elect
 
 <br />
 
-## Missed funding: what the data supports so far
+## What the data supports so far
 
 Measures that failed with 55% to under 66.7% (June 2009 to Nov 2026):
 
@@ -86,9 +86,9 @@ Measures that failed with 55% to under 66.7% (June 2009 to Nov 2026):
 | City special taxes | 61 | None in the reports: each row prints a rate only ("½ cent", "$95/parcel") |
 | of which on the ballot from June 2018 on | 30 | City-reported annual estimates from official documents, collected in `ballot_stated_revenue.csv` (see below) |
 | of which before 2018 | 31 | No official dollar figure exists; counts only |
-| City bonds | 19 | $3.16 billion in total, as printed |
+| City bonds | 19 | Printed amounts use mixed units ("$900m", "$30.33"), so no total is given yet |
 
-**About the bonds:** the $3.16 billion is borrowing authority (a one-time total repaid over decades), not annual revenue. The memo's A2 covers special taxes, so bonds count only if the amendment includes them.
+**About the bonds:** the printed amounts are borrowing authority (one-time totals repaid over decades), not annual revenue. The memo's A2 covers special taxes, so bonds count only if the amendment includes them.
 
 <br />
 
@@ -97,7 +97,7 @@ Measures that failed with 55% to under 66.7% (June 2009 to Nov 2026):
 **Sources**
 
 - County voter information guides and sample ballots, and city council documents.
-- Official documents only. Search results, news articles and aggregator sites are not used as the source of a figure.
+- Official documents are preferred. Where only a city web page, newsletter, draft or non-government copy is available, the row says so and is flagged in the list below. Search results, news articles and aggregator sites are not used as the source of a figure.
 
 **What the amounts are**
 
@@ -107,7 +107,7 @@ Measures that failed with 55% to under 66.7% (June 2009 to Nov 2026):
 
 <br />
 
-**2022–2026 (14 measures)**
+**2022–2026 (13 measures; 14 rows, one excluded)**
 
 - 8 have a city-reported estimate, together about $58.2 million a year: Gilroy, Red Bluff, Williams, Fresno, Orange Cove, Firebaugh, San Clemente, Pasadena.
 - Huntington Beach's official analysis states none.
