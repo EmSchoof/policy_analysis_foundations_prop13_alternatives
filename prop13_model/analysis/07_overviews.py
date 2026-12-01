@@ -23,6 +23,7 @@ from prop13_forecast.modeling import exhibits as ex
 from prop13_forecast.modeling import impact, prices
 from prop13_forecast.reporting import overviews as ov
 from prop13_forecast.reporting.export import chart_key, export_figures, write_csv
+from prop13_forecast.reporting.formatting import dollars_words
 from prop13_forecast.reporting.overviews import ALT_COLORS, GRAY
 
 T = config.TABLES_DIR
@@ -69,7 +70,7 @@ def band(series):
 
 
 def money(v):
-    return ov.dollars(v)
+    return dollars_words(v)
 
 
 # %% [markdown]
@@ -536,7 +537,7 @@ GAIN_NOTE = "Change from doing nothing in year 10. Doing nothing changes nothing
 
 def per_city_text(statewide: float) -> str:
     """The statewide extra for cities, as the average per city (for the notes)."""
-    return f"Per city, on average: {ov.dollars(statewide / n_cities)} a year."
+    return f"Per city, on average: {dollars_words(statewide / n_cities)} a year."
 
 
 charts = {

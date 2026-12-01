@@ -49,3 +49,16 @@ def test_json_rows_reads_the_top_level_list_or_the_list_under_a_key(monkeypatch)
     assert at.json_rows("u", rows_key="data") == [{"a": 1}]
     monkeypatch.setattr(at, "get_json", lambda url, params=None: [{"a": 2}])
     assert at.json_rows("u") == [{"a": 2}]
+
+
+def test_odata_stops_on_an_empty_page_even_with_a_next_link(monkeypatch):
+    # A server that keeps sending a nextLink with no rows must not make the loop run forever.
+    calls = []
+
+    def fake(url, params):
+        calls.append(params["$skip"])
+        return {"value": [{"i": 0}] if len(calls) == 1 else [], "@odata.nextLink": "more"}
+
+    monkeypatch.setattr(at, "get_json", fake)
+    assert at.odata_rows("u", page_size=2) == [{"i": 0}]
+    assert calls == [0, 1]

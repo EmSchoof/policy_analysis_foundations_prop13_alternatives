@@ -35,20 +35,6 @@ plt.rcParams.update(
 )
 
 
-def usd(v: float) -> str:
-    """'$1.3M', '$85K', '−$0.2M'. The $ is escaped: matplotlib reads text between two
-    unescaped $ signs as a math formula (it rendered '−0.2*M*(' on the pathway page)."""
-    sign = "−" if v < 0 else ""
-    a = abs(v)
-    if a == 0:
-        return "\\$0"
-    for scale, suffix, digits in ((1e12, "T", 1), (1e9, "B", 1), (1e6, "M", 1), (0, "K", 0)):
-        if a >= scale:
-            body = f"{a / max(scale, 1e3):,.{digits}f}{suffix}"
-            break
-    return f"{sign}\\${body}"
-
-
 def _spread(ys: list[float], gap: float) -> list[float]:
     """Nudge label y-positions apart (top to bottom) so they never overlap."""
     order = np.argsort(ys)[::-1]

@@ -26,21 +26,6 @@ ALT_COLORS = {"A2": PURPLE, "A3": ORANGE, "A4": "#c0398b"}
 FIG_SIZE = (15, 10)
 
 
-def dollars(v: float) -> str:
-    """'$913 million', '$1.10 billion', '$37 million' in plain words (billions: two decimals; $ escaped)."""
-    a = abs(v)
-    sign = "−" if v < 0 else ""
-    if a >= 1e9:
-        body = f"{a / 1e9:,.2f} billion"
-    elif a >= 1e6:
-        body = f"{a / 1e6:,.0f} million" if a >= 1e7 else f"{a / 1e6:,.1f} million"
-    elif a >= 1e3:
-        body = f"{a / 1e3:,.0f} thousand"
-    else:
-        body = f"{a:,.0f}"
-    return f"{sign}\\${body}"
-
-
 def short_dollars(v: float) -> str:
     """'$17.81B', '$913M' for tight spaces (billions carry two decimals)."""
     a = abs(v)

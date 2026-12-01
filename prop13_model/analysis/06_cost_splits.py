@@ -23,8 +23,9 @@ matplotlib.use("Agg")
 from prop13_forecast import config
 from prop13_forecast.modeling import cost_splits as cs
 from prop13_forecast.modeling import impact, prices, worlds
-from prop13_forecast.reporting.charts import BASELINE, lines_chart, usd
+from prop13_forecast.reporting.charts import BASELINE, lines_chart
 from prop13_forecast.reporting.export import chart_key, export_figures, write_csv
+from prop13_forecast.reporting.formatting import dollars_chart
 
 A = impact.load_assumptions(config.IMPACT_ASSUMPTIONS)
 if not config.STATUS_QUO_PATHS.exists():
@@ -82,7 +83,8 @@ fig = lines_chart(
         ),
     },  # fmt: skip
     title="A4: who bears the cost depends on the split",
-    subtitle=f"Year-10 allocation of {usd(allocation)} a year. Across: the state's share of the cost. "
+    subtitle=f"Year-10 allocation of {dollars_chart(allocation)} a year. "
+    "Across: the state's share of the cost. "
     "Up: the state's burden as a share of the deficit; counties' and districts' as a share of their own "
     "revenue. The lines cross where the burdens are equal. "
     "Burdens only; this does not score political feasibility.",

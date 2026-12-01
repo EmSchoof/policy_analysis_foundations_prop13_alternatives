@@ -96,6 +96,7 @@ Each number comes from a short calculation on published data. Every input has a 
 ### What could make these numbers wrong
 
 - **The shaded areas show only the uncertainty the model includes.** They do not cover whether cities would really approve more homes, or how a law would work in practice.
+- **Doing nothing may be understated.** The status-quo forecast is flat in real terms and does not add growth from new homes. If housing keeps growing, cities' regular share of the new homes' tax (about $0.11B a year, about $1.1B by year 10 in the middle case) would be extra baseline revenue. That would raise the baseline, not the A4 gain. The model does not separate it from the historical trend, so it is not added.
 - **A3 is not directly comparable with A2 and A4.** A2 and A4 are built from public data. A3 is a fixed what-if from earlier bills, so its small size reflects the estimate used, not proof that it is a weaker policy.
 - **A2 is a floor and rests on 15 measures.** One large measure changes the answer a lot.
 - **A4 depends on how many homes get built and what they are worth.** Net new homes fell from 205,000 a year (fiscal 2006) to about 40,000 (fiscal 2012), and A4 would fall with it. The home value is a Census median, which is probably high for apartments.

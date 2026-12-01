@@ -26,8 +26,9 @@ from prop13_forecast import config
 from prop13_forecast.ingest import impact_inputs as ii
 from prop13_forecast.ingest.sources import read_reference
 from prop13_forecast.modeling import exhibits, housing_what_if, impact, status_quo_units, worlds
-from prop13_forecast.reporting.charts import pathway_chart, usd
+from prop13_forecast.reporting.charts import pathway_chart
 from prop13_forecast.reporting.export import chart_key, export_figures, write_csv
+from prop13_forecast.reporting.formatting import dollars_chart
 
 A = impact.load_assumptions(config.IMPACT_ASSUMPTIONS)
 # A2 revenue per measure is resampled from the 15 sourced amounts (see impact.Assumption.sample)
@@ -77,7 +78,7 @@ def fmt_value(v: float, unit: str) -> str:
         return "never (no state cost under this test)"
     if unit.startswith("share"):
         return f"{v:.2%} a year"
-    return f"{v:,.1f} {unit}" if unit.startswith("measures") else usd(v)
+    return f"{v:,.1f} {unit}" if unit.startswith("measures") else dollars_chart(v)
 
 
 def waiting(b: dict) -> str:

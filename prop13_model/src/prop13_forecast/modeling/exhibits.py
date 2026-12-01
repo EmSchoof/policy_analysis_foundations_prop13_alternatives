@@ -14,6 +14,7 @@ import numpy as np
 
 from prop13_forecast.modeling import impact
 from prop13_forecast.modeling.stability import stability
+from prop13_forecast.reporting.formatting import dollars_table as money
 
 # City revenue sources in the status-quo file (real dollars) and their display names.
 SOURCES = {
@@ -38,18 +39,6 @@ def load_status_quo(path: Path) -> tuple[np.ndarray, dict[str, np.ndarray]]:
         rows = list(csv.DictReader(f))
     fy = np.array([int(r["fy"]) for r in rows])
     return fy, {k: np.array([float(r[k]) for r in rows]) for k in SOURCES}
-
-
-def money(v: float) -> str:
-    """'$44.5B', '$100M', '$850K' as plain text (charts escape the $ themselves)."""
-    a = abs(v)
-    if a >= 1e12:
-        return f"${v / 1e12:,.1f}T"
-    if a >= 1e9:
-        return f"${v / 1e9:,.1f}B"
-    if a >= 1e6:
-        return f"${v / 1e6:,.0f}M"
-    return f"${v / 1e3:,.0f}K"
 
 
 def stability_rows(fy: np.ndarray, series: dict[str, np.ndarray], recession_fys) -> list[dict]:

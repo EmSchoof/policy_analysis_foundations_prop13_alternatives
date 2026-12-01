@@ -52,6 +52,8 @@ def odata_rows(url: str, params: dict | None = None, page_size: int = 5000) -> l
     while True:
         page = get_json(url, {**params, "$top": page_size, "$skip": skip})
         batch = page.get("value", [])
+        if not batch:  # an empty page ends the feed, even if the server still sends a nextLink
+            return rows
         rows += batch
         if page.get("@odata.nextLink"):
             skip += len(batch)

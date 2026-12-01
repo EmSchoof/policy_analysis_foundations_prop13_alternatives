@@ -5,12 +5,13 @@ from prop13_forecast import config
 from prop13_forecast.modeling import exhibits as ex
 from prop13_forecast.modeling import impact
 from prop13_forecast.modeling.stability import stability
+from prop13_forecast.reporting.formatting import dollars_table
 
 PROP98 = config.PROP98_SCENARIOS
 
 
 def test_money_formats():
-    assert [ex.money(v) for v in (4.45e10, 1e8, 85_000, 2e12)] == ["$44.5B", "$100M", "$85K", "$2.0T"]
+    assert [dollars_table(v) for v in (4.45e10, 1e8, 85_000, 2e12)] == ["$44.5B", "$100M", "$85K", "$2.0T"]
 
 
 def test_stability_reports_the_worst_fiscal_year():
