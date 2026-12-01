@@ -148,6 +148,9 @@ The sections below give the detail behind each comparison.
 
 ## 1. If nothing changes (status quo, A1)
 
+![If nothing changes: the status-quo page](../outputs/charts/a1_status_quo/overview.png)
+
+
 The model forecasts three things. For each, "same as last year" (naive) was the best model:
 
 | Target | Selected model | Out-of-sample result |
@@ -173,11 +176,15 @@ The memo's claim to test: property tax swings less than sales tax, especially in
 
 ### A2: 55% threshold
 
+![A2 one-page overview](../outputs/charts/a2_special_tax_threshold/overview.png)
+
 ![A2 compared with doing nothing](../outputs/charts/a2_special_tax_threshold/comparison.png)
 
 <br />
 
 ### A3: proportional reassessment (what-if, not a prediction)
+
+![A3 one-page overview](../outputs/charts/a3_reassessment/overview.png)
 
 ![A3 compared with doing nothing](../outputs/charts/a3_reassessment/comparison.png)
 
@@ -198,6 +205,8 @@ TODO: weigh this against the memo's "new, stable revenue" claim.
 <br />
 
 ### A4: housing growth allocation
+
+![A4 one-page overview](../outputs/charts/a4_housing_allocation/overview.png)
 
 ![A4 compared with doing nothing](../outputs/charts/a4_housing_allocation/comparison.png)
 
