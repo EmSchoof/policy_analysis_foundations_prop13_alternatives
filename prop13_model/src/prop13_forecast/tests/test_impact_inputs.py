@@ -32,11 +32,13 @@ def test_a2_file_is_well_formed_and_every_figure_is_documented():
 
 def test_derived_a2_inputs_match_the_data_by_hand():
     d = ii.derive()
-    # measures per two-year cycle 2018-19 ... 2026-27 (counted by hand from the file): 3, 4, 1, 5, 2
-    assert (d["a2_measures_per_year"]["low"], d["a2_measures_per_year"]["high"]) == (0.5, 2.5)
-    # 15 measures over the 8.41 years from the first (June 2018) to the last (November 2026) election
+    # measures per two-year cycle 2018-19 ... 2026-27 (counted by hand from the file, renewal excluded):
+    # 3, 4, 1, 4, 2
+    assert (d["a2_measures_per_year"]["low"], d["a2_measures_per_year"]["high"]) == (0.5, 2.0)
+    # 14 new-revenue measures over the 8.41 years from the first (June 2018) to the last (November 2026)
     window = (date(2026, 11, 3) - date(2018, 6, 5)).days / 365.25
-    assert d["a2_measures_per_year"]["mode"] == pytest.approx(15 / window)
+    assert d["a2_measures_per_year"]["mode"] == pytest.approx(14 / window)
+    assert len(ii.a2_reported()) == 14  # 15 figures in the file, minus the Orange Cove 2024 renewal
     r = d["a2_revenue_per_measure"]
     assert r["low"] < r["mode"] < r["high"]
     assert r["low"] > 98_000  # Orange Cove 2020 ($98,000) is worth more in 2026 dollars

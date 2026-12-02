@@ -92,7 +92,7 @@ MIN_TRAIN_YEARS = 8  # expanding-window backtest starts after this many years
 SHOCK_FYS = (2009, 2010, 2020, 2021, 2022)
 RECESSION_FYS = (2009, 2010, 2020)  # stability: growth in downturn years
 
-SCENARIO_HORIZON = 10  # fiscal years ahead
+SCENARIO_HORIZON = 11  # fiscal years ahead: taxes FY2026-FY2036, housing FY2027-FY2037 (years 1-10 use FY2027-FY2036)
 SCENARIO_SIMS = 20_000
 SCENARIO_SEED = 554
 SCENARIO_QUANTILES = (0.10, 0.50, 0.90)

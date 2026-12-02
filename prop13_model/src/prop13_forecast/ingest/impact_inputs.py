@@ -35,12 +35,22 @@ def _rows(path) -> list[dict]:
         return list(csv.DictReader(f))
 
 
+# Rows with a city-reported figure that are NOT new revenue under A2, keyed (election, city, measure).
+# A renewal keeps a tax that is already collected; it adds revenue only if the tax would otherwise lapse,
+# and the file gives no basis for that, so it is excluded (the source row is kept, unchanged).
+NOT_NEW_REVENUE = {
+    ("2024-03-05", "Orange Cove", "O"): "renewal of an existing parcel tax (ballot fact sheet)",
+}
+
+
 def a2_reported(path=A2_FILE) -> list[tuple[int, float, str]]:
-    """(election year, city-reported annual revenue in that year's dollars, tax type), where reported."""
+    """(election year, city-reported annual revenue in that year's dollars, tax type), where reported
+    and new under A2 (see NOT_NEW_REVENUE)."""
     return [
         (int(r["election"][:4]), float(r["stated_annual_revenue_usd"]), r["tax_type"])
         for r in _rows(path)
         if r["stated_annual_revenue_usd"]
+        and (r["election"], r["city"], r["measure"]) not in NOT_NEW_REVENUE
     ]
 
 

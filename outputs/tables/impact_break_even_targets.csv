@@ -1,5 +1,5 @@
 alternative,item,value,unit,compared_with,inputs
-A2 55% threshold for local special taxes,measures that must newly pass each year to add $100M a year by the end,3.3817944477698756,measures/yr,10-year window,a2_revenue_per_measure
+A2 55% threshold for local special taxes,measures that must newly pass each year to add $100M a year by the end,2.8386591309728937,measures/yr,10-year window,a2_revenue_per_measure
 A3 Proportional reassessment,added taxable value per $100M a year of new local property tax,10000000000.0,USD,,prop_tax_rate
 A3 Proportional reassessment,added taxable value that gives cities $100M a year,81967213114.7541,USD,,"prop_tax_rate, city_share"
 A4 Housing growth allocation,home value completed per year that gives cities $100M a year at full scale,10000000000.0,USD/yr,10-year allocation,a4_extra_share

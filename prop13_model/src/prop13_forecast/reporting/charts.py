@@ -49,7 +49,7 @@ def _spread(ys: list[float], gap: float) -> list[float]:
 # Shared chart scaffolding (every chart below uses these)
 # ---------------------------------------------------------------------------
 # Categorical slots 1-4 (validated order), one per alternative; never cycled.
-REC_COLORS = {"A2": "#2a78d6", "A3": "#eb6834", "A4": "#1baf7a", "A5": "#eda100"}
+REC_COLORS = {"A2": "#dc143c", "A3": "#2b0f6b", "A4": "#1f3f7a", "A5": "#eda100"}  # crimson, deep indigo, twilight blue
 BASELINE = "#8a8984"  # neutral gray for the status quo
 DIVERGE_LOW, DIVERGE_HIGH = "#e34948", "#2a78d6"  # red <-> blue poles
 
