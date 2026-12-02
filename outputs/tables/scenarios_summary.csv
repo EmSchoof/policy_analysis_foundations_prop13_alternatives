@@ -3,89 +3,98 @@ city_property_tax,2026,0.1,17433187246.0,2026 dollars,city_property_tax_real,5
 city_property_tax,2027,0.1,17066002964.0,2026 dollars,city_property_tax_real,5
 city_property_tax,2028,0.1,16771393395.0,2026 dollars,city_property_tax_real,5
 city_property_tax,2029,0.1,16481869657.0,2026 dollars,city_property_tax_real,5
-city_property_tax,2030,0.1,16676931219.0,2026 dollars,city_property_tax_real,5
+city_property_tax,2030,0.1,16626547247.0,2026 dollars,city_property_tax_real,5
 city_property_tax,2031,0.1,16393670949.0,2026 dollars,city_property_tax_real,5
-city_property_tax,2032,0.1,16433369797.0,2026 dollars,city_property_tax_real,5
-city_property_tax,2033,0.1,16221527931.0,2026 dollars,city_property_tax_real,5
-city_property_tax,2034,0.1,16086649113.0,2026 dollars,city_property_tax_real,5
+city_property_tax,2032,0.1,16428725806.0,2026 dollars,city_property_tax_real,5
+city_property_tax,2033,0.1,16216943805.0,2026 dollars,city_property_tax_real,5
+city_property_tax,2034,0.1,16033516213.0,2026 dollars,city_property_tax_real,5
 city_property_tax,2035,0.1,16072342911.0,2026 dollars,city_property_tax_real,5
+city_property_tax,2036,0.1,15917730001.0,2026 dollars,city_property_tax_real,5
 city_property_tax,2026,0.5,17505795434.0,2026 dollars,city_property_tax_real,5
 city_property_tax,2027,0.5,17722990522.0,2026 dollars,city_property_tax_real,5
 city_property_tax,2028,0.5,17839902396.0,2026 dollars,city_property_tax_real,5
-city_property_tax,2029,0.5,17633133298.0,2026 dollars,city_property_tax_real,5
+city_property_tax,2029,0.5,17668285897.0,2026 dollars,city_property_tax_real,5
 city_property_tax,2030,0.5,17813305652.0,2026 dollars,city_property_tax_real,5
-city_property_tax,2031,0.5,17856442282.0,2026 dollars,city_property_tax_real,5
+city_property_tax,2031,0.5,17846351418.0,2026 dollars,city_property_tax_real,5
 city_property_tax,2032,0.5,17722990522.0,2026 dollars,city_property_tax_real,5
 city_property_tax,2033,0.5,17834860925.0,2026 dollars,city_property_tax_real,5
-city_property_tax,2034,0.5,17696568077.0,2026 dollars,city_property_tax_real,5
+city_property_tax,2034,0.5,17701570456.0,2026 dollars,city_property_tax_real,5
 city_property_tax,2035,0.5,17808271698.0,2026 dollars,city_property_tax_real,5
+city_property_tax,2036,0.5,17790820381.0,2026 dollars,city_property_tax_real,5
 city_property_tax,2026,0.9,18615831112.0,2026 dollars,city_property_tax_real,5
 city_property_tax,2027,0.9,18919946053.0,2026 dollars,city_property_tax_real,5
 city_property_tax,2028,0.9,19044753791.0,2026 dollars,city_property_tax_real,5
 city_property_tax,2029,0.9,19350405890.0,2026 dollars,city_property_tax_real,5
-city_property_tax,2030,0.9,19131536144.0,2026 dollars,city_property_tax_real,5
+city_property_tax,2030,0.9,19205788856.0,2026 dollars,city_property_tax_real,5
 city_property_tax,2031,0.9,19332482191.0,2026 dollars,city_property_tax_real,5
 city_property_tax,2032,0.9,19535538853.0,2026 dollars,city_property_tax_real,5
 city_property_tax,2033,0.9,19701452394.0,2026 dollars,city_property_tax_real,5
-city_property_tax,2034,0.9,19891511222.0,2026 dollars,city_property_tax_real,5
-city_property_tax,2035,0.9,19793394077.0,2026 dollars,city_property_tax_real,5
+city_property_tax,2034,0.9,19825811171.0,2026 dollars,city_property_tax_real,5
+city_property_tax,2035,0.9,19754013389.0,2026 dollars,city_property_tax_real,5
+city_property_tax,2036,0.9,19955856536.0,2026 dollars,city_property_tax_real,5
 city_sales_tax,2026,0.1,9587406620.0,2026 dollars,city_sales_tax_real,5
 city_sales_tax,2027,0.1,9230794338.0,2026 dollars,city_sales_tax_real,5
 city_sales_tax,2028,0.1,8984994958.0,2026 dollars,city_sales_tax_real,5
 city_sales_tax,2029,0.1,8745740773.0,2026 dollars,city_sales_tax_real,5
-city_sales_tax,2030,0.1,8855591736.0,2026 dollars,city_sales_tax_real,5
+city_sales_tax,2030,0.1,8880590103.0,2026 dollars,city_sales_tax_real,5
 city_sales_tax,2031,0.1,8679183805.0,2026 dollars,city_sales_tax_real,5
 city_sales_tax,2032,0.1,8563476472.0,2026 dollars,city_sales_tax_real,5
 city_sales_tax,2033,0.1,8485199120.0,2026 dollars,city_sales_tax_real,5
 city_sales_tax,2034,0.1,8440144021.0,2026 dollars,city_sales_tax_real,5
 city_sales_tax,2035,0.1,8306959024.0,2026 dollars,city_sales_tax_real,5
+city_sales_tax,2036,0.1,8262898570.0,2026 dollars,city_sales_tax_real,5
 city_sales_tax,2026,0.5,9759431464.0,2026 dollars,city_sales_tax_real,5
 city_sales_tax,2027,0.5,10018681674.0,2026 dollars,city_sales_tax_real,5
 city_sales_tax,2028,0.5,9925219016.0,2026 dollars,city_sales_tax_real,5
 city_sales_tax,2029,0.5,9942437352.0,2026 dollars,city_sales_tax_real,5
 city_sales_tax,2030,0.5,10026416834.0,2026 dollars,city_sales_tax_real,5
-city_sales_tax,2031,0.5,10001331297.0,2026 dollars,city_sales_tax_real,5
+city_sales_tax,2031,0.5,9934766980.0,2026 dollars,city_sales_tax_real,5
 city_sales_tax,2032,0.5,10018681674.0,2026 dollars,city_sales_tax_real,5
-city_sales_tax,2033,0.5,10034157966.0,2026 dollars,city_sales_tax_real,5
+city_sales_tax,2033,0.5,9993615490.0,2026 dollars,city_sales_tax_real,5
 city_sales_tax,2034,0.5,10009053062.0,2026 dollars,city_sales_tax_real,5
-city_sales_tax,2035,0.5,10026416834.0,2026 dollars,city_sales_tax_real,5
+city_sales_tax,2035,0.5,9985905636.0,2026 dollars,city_sales_tax_real,5
+city_sales_tax,2036,0.5,10001331297.0,2026 dollars,city_sales_tax_real,5
 city_sales_tax,2026,0.9,10780695505.0,2026 dollars,city_sales_tax_real,5
 city_sales_tax,2027,0.9,11188546570.0,2026 dollars,city_sales_tax_real,5
 city_sales_tax,2028,0.9,11160553450.0,2026 dollars,city_sales_tax_real,5
 city_sales_tax,2029,0.9,11503502443.0,2026 dollars,city_sales_tax_real,5
 city_sales_tax,2030,0.9,11523458795.0,2026 dollars,city_sales_tax_real,5
-city_sales_tax,2031,0.9,11700873460.0,2026 dollars,city_sales_tax_real,5
-city_sales_tax,2032,0.9,11847842396.0,2026 dollars,city_sales_tax_real,5
+city_sales_tax,2031,0.9,11620792483.0,2026 dollars,city_sales_tax_real,5
+city_sales_tax,2032,0.9,11799705693.0,2026 dollars,city_sales_tax_real,5
 city_sales_tax,2033,0.9,11949913849.0,2026 dollars,city_sales_tax_real,5
 city_sales_tax,2034,0.9,12051121416.0,2026 dollars,city_sales_tax_real,5
-city_sales_tax,2035,0.9,12152912043.0,2026 dollars,city_sales_tax_real,5
+city_sales_tax,2035,0.9,12184906054.0,2026 dollars,city_sales_tax_real,5
+city_sales_tax,2036,0.9,12257888191.0,2026 dollars,city_sales_tax_real,5
 completed_units,2027,0.1,107435.0,units,completed_units,6
 completed_units,2028,0.1,101270.0,units,completed_units,6
 completed_units,2029,0.1,98145.0,units,completed_units,6
 completed_units,2030,0.1,95389.0,units,completed_units,6
-completed_units,2031,0.1,93193.0,units,completed_units,6
-completed_units,2032,0.1,93872.0,units,completed_units,6
+completed_units,2031,0.1,93145.0,units,completed_units,6
+completed_units,2032,0.1,93829.0,units,completed_units,6
 completed_units,2033,0.1,91574.0,units,completed_units,6
-completed_units,2034,0.1,89433.0,units,completed_units,6
-completed_units,2035,0.1,87611.0,units,completed_units,6
-completed_units,2036,0.1,87674.0,units,completed_units,6
-completed_units,2027,0.5,112193.0,units,completed_units,6
+completed_units,2034,0.1,89466.0,units,completed_units,6
+completed_units,2035,0.1,87579.0,units,completed_units,6
+completed_units,2036,0.1,87559.0,units,completed_units,6
+completed_units,2037,0.1,85933.0,units,completed_units,6
+completed_units,2027,0.5,111931.0,units,completed_units,6
 completed_units,2028,0.5,118194.0,units,completed_units,6
 completed_units,2029,0.5,115144.0,units,completed_units,6
 completed_units,2030,0.5,112477.0,units,completed_units,6
-completed_units,2031,0.5,116677.0,units,completed_units,6
+completed_units,2031,0.5,114963.0,units,completed_units,6
 completed_units,2032,0.5,114895.0,units,completed_units,6
-completed_units,2033,0.5,113083.0,units,completed_units,6
-completed_units,2034,0.5,114673.0,units,completed_units,6
-completed_units,2035,0.5,114875.0,units,completed_units,6
-completed_units,2036,0.5,114212.0,units,completed_units,6
+completed_units,2033,0.5,112819.0,units,completed_units,6
+completed_units,2034,0.5,114347.0,units,completed_units,6
+completed_units,2035,0.5,114606.0,units,completed_units,6
+completed_units,2036,0.5,113693.0,units,completed_units,6
+completed_units,2037,0.5,114367.0,units,completed_units,6
 completed_units,2027,0.9,127042.0,units,completed_units,6
 completed_units,2028,0.9,137947.0,units,completed_units,6
 completed_units,2029,0.9,135136.0,units,completed_units,6
 completed_units,2030,0.9,141959.0,units,completed_units,6
 completed_units,2031,0.9,140119.0,units,completed_units,6
-completed_units,2032,0.9,145693.0,units,completed_units,6
-completed_units,2033,0.9,147527.0,units,completed_units,6
-completed_units,2034,0.9,147168.0,units,completed_units,6
-completed_units,2035,0.9,152174.0,units,completed_units,6
-completed_units,2036,0.9,153076.0,units,completed_units,6
+completed_units,2032,0.9,144546.0,units,completed_units,6
+completed_units,2033,0.9,147452.0,units,completed_units,6
+completed_units,2034,0.9,148154.0,units,completed_units,6
+completed_units,2035,0.9,152531.0,units,completed_units,6
+completed_units,2036,0.9,153235.0,units,completed_units,6
+completed_units,2037,0.9,156599.0,units,completed_units,6

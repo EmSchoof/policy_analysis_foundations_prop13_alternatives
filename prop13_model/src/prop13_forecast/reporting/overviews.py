@@ -515,20 +515,21 @@ def _gain_pay_bars(
     n = len(rows)
     yy = np.arange(n)[::-1]
     top = scale or max(abs(v) for _, v in rows) or 1.0
+    left, right = -top * 1.25, top * 1.7  # the zero line sits near the left third: room for gains, and losses
     for yi, (name, v) in zip(yy, rows, strict=True):
         c = color if v >= 0 else GRAY
         if whatif:
-            ax.barh(yi, v, facecolor="none", edgecolor=c, hatch="////", lw=1.6, height=0.46)
+            ax.barh(yi, v, facecolor="none", edgecolor=c, hatch="////", lw=1.6, height=0.42)
         else:
-            ax.barh(yi, v, color=c, height=0.46)
-        ax.text(0, yi + 0.3, name, va="bottom", fontsize=10, color=INK_2)
+            ax.barh(yi, v, color=c, height=0.42)
+        ax.text(left, yi + 0.27, name, va="bottom", ha="left", fontsize=10.5, color=INK_2)  # names at the left edge
         sign = "no change" if v == 0 else f"{'+' if v > 0 else '−'}\\${abs(v):,.0f} M a year"
-        ax.text(v + (top * 0.02 if v >= 0 else -top * 0.02), yi, sign, va="center", fontsize=10.5,
+        ax.text(v + (top * 0.02 if v >= 0 else -top * 0.02), yi, sign, va="center", fontsize=11,
                 fontweight="bold", color=INK, ha="left" if v >= 0 else "right")  # fmt: skip
     ax.axvline(0, color=GRID, lw=1.2)
     ax.set_yticks([])
     ax.set_ylim(-0.5, n - 0.1)
-    ax.set_xlim(-top * 2.0, top * 2.0)
+    ax.set_xlim(left, right)
     ax.set_xticks([])
     ax.spines["bottom"].set_visible(False)
     ax.spines["left"].set_visible(False)

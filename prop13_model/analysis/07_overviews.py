@@ -84,7 +84,7 @@ ACTUAL_TOTAL = sum(float(series[k][-1]) for k in ex.SOURCES)
 fc_years, prop_fc = fan("city_property_tax")
 _, sales_fc = fan("city_sales_tax")
 h_years, h_fc = fan("completed_units")
-FYEARS = np.asarray(fc_years)[: len(YEARS)]  # forecast year 1 is the first forecast fiscal year
+FYEARS = np.asarray(fc_years)[1 : len(YEARS) + 1]  # implementation year 1 is FY2027 (taxes are stored from FY2026)
 paired = {(r["series"], int(r["year"])): r for r in read(T / "impact_paired_by_year.csv")}
 
 
@@ -346,7 +346,7 @@ a4_rows[3] = (
     f"Special districts: −{DISTRICT_PCT:.1%} of their ${DISTRICT_BASE / 1e9:.1f}B property tax",
     a4_rows[3][1],
 )
-a4_rows.append(("Cities' usual share of new homes' tax (not from A4)", REGULAR_CITY / 1e6))
+a4_rows.append(("Cities' usual share (not from A4)", REGULAR_CITY / 1e6))
 
 charts = {
     "A2": {

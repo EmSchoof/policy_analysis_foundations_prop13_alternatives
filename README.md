@@ -154,7 +154,7 @@ California's largest cities are projecting budget deficits. Revenue isn't keepin
 |---|---|---|---|
 | **A2** | About $74M a year (a floor; range $30M to $130M), +0.16% of city taxes | $0 | Two-thirds of the Legislature + voter majority |
 | **A3** (what-if) | $4.5M to $12.7M a year for cities, from BOE's two estimates | Saves the state $20M to $56M a year under Prop 98 Tests 2 and 3 (from the all-local estimates) | Two-thirds of the Legislature + Governor's signature |
-| **A4** | About $917M a year more for cities (+1.9% of all city taxes; about 5% of city property tax) | $0 | Simple majority of the Legislature + Governor's signature |
+| **A4** | About $915M a year more for cities (+1.9% of all city taxes; about 5% of city property tax) | $0 | Simple majority of the Legislature + Governor's signature |
 
 **Also worth knowing**
 

@@ -134,8 +134,7 @@ A3 estimates from their own year, with the CPI-U (`modeling/prices.py`). A4 valu
 A2  new revenue_t   = sum over past years of (measures a year x city-reported revenue per measure)
     state cost_t    = 0
 A4  city revenue_t  = 0.1% x sum over the last 10 years of (net new units x median new-home value)
-                       net new units = the Part 1 status-quo housing forecast (analysis/02-03), year 1 is FY2026
-                       (observed: 115,165 homes, DOF calendar 2025), years 2 to 10 are the simulated FY2027 to FY2035
+                       net new units = the Part 1 status-quo housing forecast (analysis/02-03), years 1 to 10 are FY2027 to FY2036
     counties give up_t  = city revenue_t x county share / (county share + other share)
     districts give up_t = city revenue_t x other share  / (county share + other share)
                        (carved from the new home's 1% in proportion; schools and ERAF are untouched)
@@ -193,7 +192,7 @@ from data. Run with `pnpm nx run prop13-forecast:cost_splits`; it writes
 - **A2** adds each year's new measures on top of earlier ones with no growth and no end date, and assumes a lower threshold does not change how many measures reach the ballot. Its spread comes mostly from one wide input, the revenue per measure (14 data points).
 - **A3 is not comparable in size with A2 and A4.** It is a fixed amount in every year, taken from bills of a different design (SB 259, AB 2372), while A2 and A4 are simulated from public data. The state saving assumes Prop 98 passes the school share through dollar for dollar (Tests 2 and 3); under Test 1 it is $0, and which test applies is not known.
 - **Per-city figures are averages** (statewide extra / 483 cities). A4 follows each city's new homes (the 10 biggest builders get 36%, Los Angeles alone 17.7%) and A2 reaches only cities that pass a tax, so the typical city gets much less than the average.
-- **Timing:** every alternative starts in FY2026 and is fully in force; real approval and phase-in would delay it. Doing nothing is "same as last year", so it assumes no trend and no recession beyond what the replays contain.
+- **Timing:** every alternative starts in FY2027 and is fully in force; real approval and phase-in would delay it. Doing nothing is "same as last year", so it assumes no trend and no recession beyond what the replays contain.
 - **Approval paths** are reported, not modeled. A2 follows art. XVIII, § 1 and A3 art. XIII A, § 3. For A4 (art. IV, § 8, simple majority + Governor) the effect of art. XIII, § 25.5 (Prop 1A, 2004), which limits changes to how property tax is divided among local agencies, has not been checked.
 - `school_share` and `city_share` are statewide averages; the split of the 1% varies widely by county.
 
@@ -225,6 +224,6 @@ Each number comes from a short calculation on published data. Every input has a 
 - **A2 is a floor and rests on 14 measures.** One large measure changes the answer a lot.
 - **A4 depends on how many homes get built and what they are worth.** Net new homes fell from 205,000 a year (fiscal 2006) to about 40,000 (fiscal 2012), and A4 would fall with it. The home value is a Census median, which is probably high for apartments.
 - **Per-city numbers are averages.** A few cities (Los Angeles alone receives 17.7% of A4) get most of the money, and A2 helps only cities that pass a tax.
-- **Everything starts in FY2026 and takes full effect at once.** Real approval and phase-in would take longer.
+- **Everything starts in FY2027 and takes full effect at once.** Real approval and phase-in would take longer.
 - **How each alternative gets approved is reported, not modeled.** One check on A4's path is still open.
 
