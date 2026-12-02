@@ -97,8 +97,8 @@ TODO: weigh this against the memo's "new, stable revenue" claim.
 
 ## 3. What the model can't estimate yet
 
-- **A2:** no city figures for 15 of the 30 measures since 2018. Measures before 2018 have no source.
 - **Status quo:** the forecast ranges for city property tax, city sales tax and housing rest on only 5 to 6 backtest years each. The model cannot yet tell whether a better forecast exists, so the ranges are indicative, not precise.
+- **A2:** no city figures for 15 of the 30 measures since 2018. Measures before 2018 have no source.
 - **A3:** not forecastable. Company-owned property values and transfer frequency are not public.
 - **A4:** Census values are owner-reported, not assessor values. HCD completions are gross.
 

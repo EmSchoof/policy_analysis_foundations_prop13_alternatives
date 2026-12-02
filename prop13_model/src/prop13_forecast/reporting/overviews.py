@@ -513,7 +513,8 @@ def _gain_pay_bars(
 ) -> None:
     """Change from doing nothing for each recipient, in $M a year: gains in its color, losses gray."""
     n = len(rows)
-    yy = np.arange(n)[::-1]
+    step = 1.45  # space between rows, so two-line names clear the value labels above them
+    yy = np.arange(n)[::-1] * step
     top = scale or max(abs(v) for _, v in rows) or 1.0
     left, right = -top * 1.25, top * 1.7  # the zero line sits near the left third: room for gains, and losses
     for yi, (name, v) in zip(yy, rows, strict=True):
@@ -523,12 +524,14 @@ def _gain_pay_bars(
         else:
             ax.barh(yi, v, color=c, height=0.42)
         ax.text(left, yi + 0.27, name, va="bottom", ha="left", fontsize=10.5, color=INK_2)  # names at the left edge
+        if name.startswith("Cities:"):  # its name line already states the amounts: no separate value label
+            continue
         sign = "no change" if v == 0 else f"{'+' if v > 0 else '−'}\\${abs(v):,.0f} M a year"
         ax.text(v + (top * 0.02 if v >= 0 else -top * 0.02), yi, sign, va="center", fontsize=11,
                 fontweight="bold", color=INK, ha="left" if v >= 0 else "right")  # fmt: skip
     ax.axvline(0, color=GRID, lw=1.2)
     ax.set_yticks([])
-    ax.set_ylim(-0.5, n - 0.1)
+    ax.set_ylim(-0.6, (n - 1) * step + 0.5)
     ax.set_xlim(left, right)
     ax.set_xticks([])
     ax.spines["bottom"].set_visible(False)
@@ -548,10 +551,11 @@ def comparison_chart(d: dict):
     d: title, subtitle, source, key ('A2', 'A3' or 'A4'), revenue (as in _revenue_chart), one gain_pay
     panel, and optionally stability."""
     pn = d["panels"][0]
-    height = 9.5
     stab = d.get("stability")
-    ncols = 3 if stab else 2
-    fig = plt.figure(figsize=(21.0 if stab else 16.0, height))
+    # Top row: the revenue line across the full width. Bottom row: who gains and who pays, beside the worst year
+    # for each city source (when stability rows are given).
+    height = 14.0 if stab else 10.5
+    fig = plt.figure(figsize=(16.0, height))
     fig.patch.set_facecolor(SURFACE)
     fig.text(
         0.03, 1 - 0.3 / height, d["title"], fontsize=21, fontweight="bold", color=INK, ha="left", va="top"
@@ -560,19 +564,20 @@ def comparison_chart(d: dict):
         0.03, 1 - 0.95 / height, _esc(_wrap(d["subtitle"], 140)), fontsize=12, color=INK_2, ha="left", va="top"
     )
     fig.text(0.03, 0.2 / height, _esc(_wrap(d["source"], 190)), fontsize=8, color=INK_2, ha="left", va="bottom")
-    top_in, bottom_in = 3.1, 0.9  # room for the panel title and its note above the bars
+    top_in, bottom_in, gap_in = 3.1, 0.9, 2.3  # gap holds the top row's year labels and the bottom row's title and note
+    axes_h = (height - top_in - bottom_in - gap_in) / 2
     gs = GridSpec(
-        1, ncols, figure=fig, left=0.05, right=0.98, top=1 - top_in / height,
-        bottom=bottom_in / height, wspace=0.32 if stab else 0.26,
+        2, 2, figure=fig, left=0.05, right=0.98, top=1 - top_in / height, bottom=bottom_in / height,
+        hspace=gap_in / axes_h, wspace=0.3,
     )  # fmt: skip
-    ax = fig.add_subplot(gs[0, 0])
-    _panel(ax, pn["title"], pn["note"])
-    _gain_pay_bars(ax, pn["rows"], pn["color"], pn.get("whatif", False), pn.get("scale"))
-    ax = fig.add_subplot(gs[0, 1])
+    ax = fig.add_subplot(gs[0, :])
     _panel(ax, "Extra revenue for cities, compared with doing nothing", revenue_note(d["key"]))
     _revenue_chart(ax, d["revenue"], d["key"])
+    ax = fig.add_subplot(gs[1, 0] if stab else gs[1, :])
+    _panel(ax, pn["title"], pn["note"])
+    _gain_pay_bars(ax, pn["rows"], pn["color"], pn.get("whatif", False), pn.get("scale"))
     if stab:
-        ax = fig.add_subplot(gs[0, 2])
+        ax = fig.add_subplot(gs[1, 1])
         _panel(ax, "Worst single year", STABILITY_NOTE)
         _stability_bars(ax, stab)
     return fig
