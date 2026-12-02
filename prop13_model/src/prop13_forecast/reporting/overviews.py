@@ -516,16 +516,14 @@ def _gain_pay_bars(
     step = 1.45  # space between rows, so two-line names clear the value labels above them
     yy = np.arange(n)[::-1] * step
     top = scale or max(abs(v) for _, v in rows) or 1.0
-    left, right = -top * 1.25, top * 1.7  # the zero line sits near the left third: room for gains, and losses
+    left, right = -top * 1.95, top * 1.75  # room left of zero for names and losses' value labels  # the zero line sits near the left third: room for gains, and losses
     for yi, (name, v) in zip(yy, rows, strict=True):
         c = color if v >= 0 else GRAY
         if whatif:
             ax.barh(yi, v, facecolor="none", edgecolor=c, hatch="////", lw=1.6, height=0.42)
         else:
             ax.barh(yi, v, color=c, height=0.42)
-        ax.text(left, yi + 0.27, name, va="bottom", ha="left", fontsize=10.5, color=INK_2)  # names at the left edge
-        if name.startswith("Cities:"):  # its name line already states the amounts: no separate value label
-            continue
+        ax.text(left, yi, name, va="center", ha="left", fontsize=10.5, color=INK_2, linespacing=1.3)  # level with the bar
         sign = "no change" if v == 0 else f"{'+' if v > 0 else '−'}\\${abs(v):,.0f} M a year"
         ax.text(v + (top * 0.02 if v >= 0 else -top * 0.02), yi, sign, va="center", fontsize=11,
                 fontweight="bold", color=INK, ha="left" if v >= 0 else "right")  # fmt: skip

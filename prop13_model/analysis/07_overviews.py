@@ -316,7 +316,7 @@ GAIN_SCALE = max(
 )
 # Cities' regular share of the new homes' 1% tax: they get it anyway from new housing, so it is shown, not counted
 REGULAR_CITY = float(mid["A4_cities_new_tax"]) - float(mid["A4_local_revenue"])
-GAIN_SCALE = max(GAIN_SCALE, REGULAR_CITY)
+GAIN_SCALE = max(GAIN_SCALE, REGULAR_CITY / 1e6)  # the who-gains rows are in $M a year
 GAIN_NOTE = "Change from doing nothing, year 10."
 
 
@@ -341,8 +341,7 @@ a4_rows = who_gains(
     counties=-float(mid["A4_counties_forgo"]),
     districts=-float(mid["A4_other_districts_forgo"]),
 )
-a4_rows[0] = (f"Cities: +\\${REGULAR_CITY / 1e9:.3f}B a year (normal 12.2%) + "
-              f"\\${float(mid['A4_local_revenue']) / 1e6:,.0f}M a year (extra 0.1%)", a4_rows[0][1])
+a4_rows[0] = ("Cities", a4_rows[0][1])
 a4_rows[2] = (f"Counties\n−{COUNTY_PCT:.1%}", a4_rows[2][1])
 a4_rows[3] = (f"Special districts\n−{DISTRICT_PCT:.1%}", a4_rows[3][1])
 a4_rows.append(("Cities' usual share (not from A4)", REGULAR_CITY / 1e6))
