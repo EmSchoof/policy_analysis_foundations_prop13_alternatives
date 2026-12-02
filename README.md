@@ -152,18 +152,20 @@ California's largest cities are projecting budget deficits. Revenue isn't keepin
 
 | Alternative | What it adds | Cost to the state | Who must approve |
 |---|---|---|---|
-| **A2** | About $79M a year (a floor; range $33M to $141M), +0.17% of city taxes | $0 | Two-thirds of the Legislature + voter majority |
+| **A2** | About $74M a year (a floor; range $30M to $130M), +0.16% of city taxes | $0 | Two-thirds of the Legislature + voter majority |
 | **A3** (what-if) | $4.5M to $12.7M a year for cities, from BOE's two estimates | Saves the state $20M to $56M a year under Prop 98 Tests 2 and 3 (from the all-local estimates) | Two-thirds of the Legislature + Governor's signature |
 | **A4** | About $917M a year more for cities (+1.9% of all city taxes; about 5% of city property tax) | $0 | Simple majority of the Legislature + Governor's signature |
 
 **Also worth knowing**
 
-- **A2 is a floor.** 15 of the 30 measures since 2018 have no city-reported amount.
+- **A2 is a floor.** 15 of the 30 measures since 2018 have no city-reported amount, and a 2024 renewal is excluded because it adds no new revenue.
 - **A3 is not forecast.** Company-owned property value and partial-transfer counts are not public.
 - **A4 and housing.** Whether it adds homes is unknown. It is shown as none (low) or up to 2.2 times the homes (high, an upper bound).
 - **Equity.** The 10 biggest builders would get 36% of A4's extra. A2 and A3 equity is not measured yet.
 
-**One-page charts.** Each alternative has an overview page with two panels: the revenue chart (doing nothing and that alternative only) and a scorecard of who must approve it and what it could add. The status-quo page shows doing nothing and the scorecard for each alternative. Overviews: [Status quo](outputs/charts/a1_status_quo/overview.png) · [A2](outputs/charts/a2_special_tax_threshold/overview.png) · [A3](outputs/charts/a3_reassessment/overview.png) · [A4](outputs/charts/a4_housing_allocation/overview.png)
+**One-page charts.** Each alternative has an overview page with two panels: the revenue chart (doing nothing and that alternative only) and who gains and who pays in year 10. The status-quo page shows doing nothing and the scorecard of who must approve each alternative. Overviews: [Status quo](outputs/charts/a1_status_quo/overview.png) · [A2](outputs/charts/a2_special_tax_threshold/overview.png) · [A3](outputs/charts/a3_reassessment/overview.png) · [A4](outputs/charts/a4_housing_allocation/overview.png)
+
+**Housing.** The status-quo housing forecast, and the A4 high case on top of it: [Housing if nothing changes](outputs/charts/a4_housing_allocation/housing_status_quo.png) · [Housing with A4](outputs/charts/a4_housing_allocation/housing_status_quo_vs_a4.png)
 
 **Learn more:** [Conclusions](docs/03_conclusions.md) has every chart, number and a plain-language glossary.
 

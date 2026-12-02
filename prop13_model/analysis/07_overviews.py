@@ -19,6 +19,7 @@ import numpy as np
 matplotlib.use("Agg")
 
 from prop13_forecast import config
+from prop13_forecast.ingest import impact_inputs as ii
 from prop13_forecast.modeling import exhibits as ex
 from prop13_forecast.modeling import impact, prices
 from prop13_forecast.reporting import overviews as ov
@@ -102,6 +103,30 @@ a4_low = band("A4_local_revenue")
 a4_high = tuple(v * ratio for v in a4_low)  # the allocation is proportional to the homes built
 # The city share of the 1% (BOE, FY 2024-25), from the shared inputs (used in the A3 text)
 CITY_SHARE = impact.load_assumptions(config.IMPACT_ASSUMPTIONS)["city_share"].mode
+# The assumption values behind each chart, read from the assumptions file (sources in data/ and docs/04_sources.md)
+A_IN = impact.load_assumptions(config.IMPACT_ASSUMPTIONS)
+_a2_amounts = ii.a2_sample_amounts()
+INPUTS = {
+    "A2": (
+        f"Inputs: {A_IN['a2_measures_per_year'].mode:.1f} measures a year pass at 55% (city special taxes, "
+        f"2018 to 2026); median ${A_IN['a2_revenue_per_measure'].mode / 1e6:.1f}M a year each, average "
+        f"${np.mean(_a2_amounts) / 1e6:.1f}M (city estimates, 2026 dollars)."
+    ),
+    "A3": (
+        "Inputs: BOE estimates for two similar bills, $26M (SB 259, 2016) and $73M (AB 2372, 2014), in 2026 "
+        f"dollars; 1% rate; cities get {CITY_SHARE:.1%} of the tax (BOE Publication 306)."
+    ),
+    "A4": (
+        f"Inputs: {A_IN['a4_extra_share'].mode:.1%} of each new home's value a year for 10 years; "
+        f"${A_IN['a4_new_unit_av'].mode / 1e3:,.0f}K per home (Census ACS, 2026 dollars); new homes from the "
+        f"status-quo forecast. Shares of the 1%: cities {CITY_SHARE:.1%}, counties "
+        f"{A_IN['county_share'].mode:.1%}, districts {A_IN['other_share'].mode:.1%} (BOE Publication 306)."
+    ),
+    "HOUSING": (
+        f"Inputs: net new homes (DOF E-5 and E-8); high case {ratio:.2f} times the homes (SPUR and "
+        "California Forward, 2020)."
+    ),
+}
 
 names = {
     "BOE, SB 259 (2016, failed)": "Board of Equalization estimate for SB 259 (2016)",
@@ -244,222 +269,10 @@ for name, x, y, unit in (
     })  # fmt: skip
 write_csv(trend_rows, config.TABLES_DIR / "status_quo_trend.csv")
 
-# %% [markdown]
-# ## A2: 55% threshold
-
-# %%
-measures = []
-for r in read(config.A2_DIR / "ballot_stated_revenue.csv"):
-    if r["stated_annual_revenue_usd"]:
-        year = int(r["election"][:4])
-        amount = prices.to_2026(float(r["stated_annual_revenue_usd"]), year)
-        measures.append({"label": f"{r['city']}, {year}", "amount": amount, "tax_type": r["tax_type"]})
-counts = defaultdict(int)
-for m in measures:
-    counts[m["tax_type"]] += 1
-APPROVE = "Who must approve it"
-fig = ov.a2_overview(
-    {
-        "source": (
-            "Sources: county voter information guides and city documents (each city's own estimate, "
-            "converted "
-            "to 2026 dollars); CaliforniaCityFinance.com election reports (2009-2026). Only 15 of the 30 "
-            "measures since 2018 have a city-reported amount, so the total is a floor. "
-            "Status quo: Part 1 forecast, median."
-        ),
-        "revenue": revenue,
-        "summary": summary,
-        "fyears": FYEARS,
-        "measures": measures,
-        "adds": a2,
-        "base": curve("A2_city_taxes", "base"),
-        "with_a2": curve("A2_city_taxes", "with"),
-        "tiles": [
-            (
-                APPROVE,
-                "Two-thirds of the Legislature + voter majority",
-                "The Legislature proposes the amendment (Article XVIII, section 1), so it goes straight to "
-                "voters. No Governor's signature.",
-            ),
-            (
-                "What it could add",
-                f"About {money(a2_mid[-1])} a year by year 10",
-                f"8 in 10 replays land at {money(a2_lo[-1])} to {money(a2_hi[-1])}. "
-                f"A floor: it counts only measures "
-                f"with "
-                "a city amount.",
-            ),
-            (
-                "Cost to the state",
-                "$0",
-                "The money goes to the cities that pass the taxes. No state money is involved.",
-            ),
-            (
-                "How steady the money is",
-                "Depends on the tax",
-                f"Of the 15 measures, {counts['sales tax']} are sales taxes, {counts['parcel tax']} parcel "
-                f"taxes, {counts['hotel tax']} hotel taxes and {counts['cannabis business tax']} cannabis "
-                f"tax. "
-                f"Sales taxes swing more ({sq['sales']['swing']:.1f}% in a typical year).",
-            ),
-            (
-                "Who gains and who pays",
-                "Cities gain; their own taxpayers pay",
-                "A city special tax is paid by that city's voters and businesses. Which cities would place "
-                "measures is not measured yet.",
-            ),
-        ],
-    }
-)
-export_figures([(chart_key("A2", "overview"), fig)], config.CHARTS_DIR)
-
-# %% [markdown]
-# ## A3: proportional reassessment (what-if)
-
-# %%
-first = scenarios_a3[0]
-share_parts = [
-    ("schools", "schools"),
-    ("counties", "counties"),
-    ("cities", "cities"),
-    ("special districts", "other"),
-]
-shares_note = (
-    "Split as today: "
-    + ", ".join(f"{n} {first[k] / first['total'] * 100:.1f}%" for n, k in share_parts)
-    + "."
-)
-fig = ov.a3_overview(
-    {
-        "source": (
-            "Sources: Board of Equalization on SB 259 (2016, failed) and AB 2372 (2014); BOE Publication 306 "
-            "(FY 2024-25) for each recipient's share of the 1%; LAO (2017) on Prop 98. "
-            "Estimates are converted to 2026 dollars. Status quo: Part 1 forecast, median."
-        ),
-        "revenue": revenue,
-        "summary": summary,
-        "fyears": FYEARS,
-        "scenarios": scenarios_a3,
-        "shares_note": shares_note,
-        "base": curve(f"A3_city_property_tax:{LOW}", "base"),
-        "low": curve(f"A3_city_property_tax:{LOW}", "with"),
-        "high": curve(f"A3_city_property_tax:{HIGH}", "with"),
-        "tiles": [
-            (
-                APPROVE,
-                "Two-thirds of the Legislature + Governor's signature",
-                "It is an ordinary tax law. Article XIII A, section 3 requires two-thirds of the Legislature "
-                "for tax increases, plus the Governor's signature. Similar bills (AB 2372, SB 259) died.",
-            ),
-            (
-                "What it could add",
-                f"A what-if: {money(min(sc['total'] for sc in scenarios_a3))} to "
-                f"{money(max(sc['total'] for sc in scenarios_a3))} a year",
-                f"For all local governments; cities get {CITY_SHARE:.1%} of it "
-                f"({money(min(sc['cities'] for sc in scenarios_a3))} "
-                f"to {money(a3_hi)}). Shown at documented estimates, not forecast.",
-            ),
-            (
-                "Cost to the state",
-                f"Saves {money(min(save))} to {money(max(save))} a year",
-                "In years when Prop 98 counts the schools' share toward the school minimum (Tests 2 and 3), "
-                "the state spends less on schools. Under Test 1 it saves nothing.",
-            ),
-            (
-                "How steady the money is",
-                "Property tax, the steadiest source",
-                f"It moves {sq['property']['swing']:.1f}% in a typical year, against "
-                f"{sq['sales']['swing']:.1f}% for sales tax.",
-            ),
-            (
-                "Who gains and who pays",
-                "Every local government gains; owners of reassessed property pay",
-                "Today, buying a company can avoid the reassessment that buying a building triggers. The "
-                "model does not measure who owns the property that would be reassessed.",
-            ),
-        ],
-    }
-)
-export_figures([(chart_key("A3", "overview"), fig)], config.CHARTS_DIR)
-
-# %% [markdown]
-# ## A4: housing growth allocation, with the low/high housing what-if
-
-# %%
 mid = {k: float(np.array(by_year[k][0.5])[-1]) for k in by_year}
-top_cities = [
-    (r["jurisdiction"], float(r["share_of_allocation"])) for r in read(T / "a4_allocation_by_city.csv")
-]
-top_share = sum(sh for _, sh in top_cities)
-fig = ov.a4_overview(
-    {
-        "source": (
-            "Sources: California Department of Finance (E-5, E-8) and the Part 1 forecast for new homes; "
-            "Census ACS (home values); BOE Publication 306 (FY 2024-25) for each recipient's share of the "
-            "1%; "
-            "HCD housing reports (cities, 2025); high case: SPUR and California "
-            "Forward (2020), Bay Area permits 2015-2018. The high case is an upper bound from a comparison "
-            "across cities, not a prediction."
-        ),
-        "revenue": revenue,
-        "summary": summary,
-        "fyears": FYEARS,
-        "adds": a4_low,
-        "tax_base": curve("A4_city_property_tax_low", "base"),
-        "tax_low": curve("A4_city_property_tax_low", "with"),
-        "tax_high": curve("A4_city_property_tax_high", "with"),
-        "homes_base": curve("A4_new_homes_high", "base"),
-        "homes_high": curve("A4_new_homes_high", "with"),
-        "recipients": [
-            {"name": "Schools", "extra_or_lost": 0.0},
-            {"name": "Counties", "extra_or_lost": -mid["A4_counties_forgo"]},
-            {"name": "Special districts", "extra_or_lost": -mid["A4_other_districts_forgo"]},
-            {"name": "Cities", "extra_or_lost": mid["A4_local_revenue"]},
-        ],
-        "cities": top_cities,
-        "tiles": [
-            (
-                APPROVE,
-                "Simple majority of the Legislature + Governor's signature",
-                "It changes how property tax is shared; it does not raise any tax.",
-            ),
-            (
-                "What it could add",
-                f"About {money(a4_low[1][-1])} a year for cities",
-                f"8 in 10 replays land at {money(a4_low[0][-1])} to {money(a4_low[2][-1])} "
-                f"with no extra homes. Whether it "
-                f"adds "
-                f"homes is unknown: shown as none (low) or up to {ratio:.1f}x the homes (high, an upper "
-                f"bound; "
-                "SPUR, 2020).",
-            ),
-            (
-                "Cost to the state",
-                "$0",
-                f"Counties pay {money(mid['A4_counties_forgo'])} and special districts "
-                f"{money(mid['A4_other_districts_forgo'])} a year by year 10, in proportion to their shares. "
-                "Schools are untouched.",
-            ),
-            (
-                "How steady the money is",
-                "Follows new construction",
-                f"Net new homes fell from {peak_units / 1e3:,.0f} K ({peak_fy}) to {low_units / 1e3:,.0f} K "
-                f"({low_fy}).",
-            ),
-            (
-                "Who gains and who pays",
-                "Cities gain; counties and districts give up part of the new tax",
-                f"The 10 biggest builders get {top_share * 100:.0f}% ({top_cities[0][0].title()} alone "
-                f"{top_cities[0][1] * 100:.1f}%). Counties and districts still end up with more than before "
-                "the homes were built.",
-            ),
-        ],
-    }
-)
-export_figures([(chart_key("A4", "overview"), fig)], config.CHARTS_DIR)
 
 # %% [markdown]
-# ## The conclusions' charts: one per alternative, only what compares it with the status quo
+# ## Each alternative's panels (the who-gains-and-who-pays chart, used on the overview pages and in the conclusions): one per alternative, only what compares it with the status quo
 
 # %%
 SRC_COMPARE = (
@@ -500,6 +313,9 @@ GAIN_SCALE = max(
         districts=-float(mid["A4_other_districts_forgo"]),
     )
 )
+# Cities' regular share of the new homes' 1% tax: they get it anyway from new housing, so it is shown, not counted
+REGULAR_CITY = float(mid["A4_cities_new_tax"]) - float(mid["A4_local_revenue"])
+GAIN_SCALE = max(GAIN_SCALE, REGULAR_CITY)
 GAIN_NOTE = "Change from doing nothing in year 10. Doing nothing changes nothing for anyone."
 
 
@@ -529,11 +345,12 @@ a4_rows[3] = (
     f"Special districts: −{DISTRICT_PCT:.1%} of their ${DISTRICT_BASE / 1e9:.1f}B property tax",
     a4_rows[3][1],
 )
+a4_rows.append(("Cities' usual share of new homes' tax (not from A4)", REGULAR_CITY / 1e6))
 
 charts = {
     "A2": {
         "title": "A2 (55% threshold) compared with doing nothing",
-        "subtitle": "Who gains and who pays in year 10. A floor: only the 15 measures with a city figure.",
+        "subtitle": "Who gains and who pays in year 10. A floor: only the 14 measures with a city figure (a 2024 renewal is excluded).",
         "key": "A2",
         "panels": [
             {
@@ -581,6 +398,237 @@ charts = {
         ],
     },
 }
+# %% [markdown]
+# ## A2: 55% threshold
+
+# %%
+measures = []
+for r in read(config.A2_DIR / "ballot_stated_revenue.csv"):
+    if r["stated_annual_revenue_usd"]:
+        year = int(r["election"][:4])
+        amount = prices.to_2026(float(r["stated_annual_revenue_usd"]), year)
+        measures.append({"label": f"{r['city']}, {year}", "amount": amount, "tax_type": r["tax_type"]})
+counts = defaultdict(int)
+for m in measures:
+    counts[m["tax_type"]] += 1
+APPROVE = "Who must approve it"
+fig = ov.a2_overview(
+    {
+        "panels": charts["A2"]["panels"],
+        "inputs": INPUTS["A2"],
+        "source": (
+            "Sources: county voter information guides and city documents (each city's own estimate, "
+            "converted "
+            "to 2026 dollars); CaliforniaCityFinance.com election reports (2009-2026). Only 14 of the 30 "
+            "measures since 2018 count (15 have a city-reported amount; a 2024 renewal is excluded), so the total is a floor. "
+            "Status quo: Part 1 forecast, median."
+        ),
+        "revenue": revenue,
+        "summary": summary,
+        "fyears": FYEARS,
+        "measures": measures,
+        "adds": a2,
+        "base": curve("A2_city_taxes", "base"),
+        "with_a2": curve("A2_city_taxes", "with"),
+        "tiles": [
+            (
+                APPROVE,
+                "Two-thirds of the Legislature + voter majority",
+                "The Legislature proposes it; voters decide. No Governor's signature.",
+            ),
+            (
+                "What it could add",
+                f"About {money(a2_mid[-1])} a year by year 10",
+                f"8 in 10 replays: {money(a2_lo[-1])} to {money(a2_hi[-1])}. A floor.",
+            ),
+            (
+                "Cost to the state",
+                "$0",
+                "The money stays with the cities that pass the taxes.",
+            ),
+            (
+                "How steady the money is",
+                "Depends on the tax",
+                f"Sales taxes swing more ({sq['sales']['swing']:.1f}% in a typical year).",
+            ),
+            (
+                "Who gains and who pays",
+                "Cities gain; their own taxpayers pay",
+                "Which cities would pass a tax is not measured yet.",
+            ),
+        ],
+    }
+)
+export_figures([(chart_key("A2", "overview"), fig)], config.CHARTS_DIR)
+
+# %% [markdown]
+# ## A3: proportional reassessment (what-if)
+
+# %%
+first = scenarios_a3[0]
+share_parts = [
+    ("schools", "schools"),
+    ("counties", "counties"),
+    ("cities", "cities"),
+    ("special districts", "other"),
+]
+shares_note = (
+    "Split as today: "
+    + ", ".join(f"{n} {first[k] / first['total'] * 100:.1f}%" for n, k in share_parts)
+    + "."
+)
+fig = ov.a3_overview(
+    {
+        "panels": charts["A3"]["panels"],
+        "inputs": INPUTS["A3"],
+        "source": (
+            "Sources: Board of Equalization on SB 259 (2016, failed) and AB 2372 (2014); BOE Publication 306 "
+            "(FY 2024-25) for each recipient's share of the 1%; LAO (2017) on Prop 98. "
+            "Estimates are converted to 2026 dollars. Status quo: Part 1 forecast, median."
+        ),
+        "revenue": revenue,
+        "summary": summary,
+        "fyears": FYEARS,
+        "scenarios": scenarios_a3,
+        "shares_note": shares_note,
+        "base": curve(f"A3_city_property_tax:{LOW}", "base"),
+        "low": curve(f"A3_city_property_tax:{LOW}", "with"),
+        "high": curve(f"A3_city_property_tax:{HIGH}", "with"),
+        "tiles": [
+            (
+                APPROVE,
+                "Two-thirds of the Legislature + Governor's signature",
+                "An ordinary tax law. Similar bills (AB 2372, SB 259) died.",
+            ),
+            (
+                "What it could add",
+                f"A what-if: {money(min(sc['total'] for sc in scenarios_a3))} to "
+                f"{money(max(sc['total'] for sc in scenarios_a3))} a year",
+                f"Cities get {CITY_SHARE:.1%}: {money(min(sc['cities'] for sc in scenarios_a3))} "
+                f"to {money(a3_hi)}.",
+            ),
+            (
+                "Cost to the state",
+                f"Saves {money(min(save))} to {money(max(save))} a year",
+                "Only where Prop 98 counts the schools' share (Tests 2 and 3).",
+            ),
+            (
+                "How steady the money is",
+                "Property tax, the steadiest source",
+                f"Moves {sq['property']['swing']:.1f}% a year; sales tax {sq['sales']['swing']:.1f}%.",
+            ),
+            (
+                "Who gains and who pays",
+                "Every local government gains; owners of reassessed property pay",
+                "The model does not measure who owns that property.",
+            ),
+        ],
+    }
+)
+export_figures([(chart_key("A3", "overview"), fig)], config.CHARTS_DIR)
+
+# %% [markdown]
+# ## A4: housing growth allocation, with the low/high housing what-if
+
+# %%
+top_cities = [
+    (r["jurisdiction"], float(r["share_of_allocation"])) for r in read(T / "a4_allocation_by_city.csv")
+]
+top_share = sum(sh for _, sh in top_cities)
+fig = ov.a4_overview(
+    {
+        "panels": charts["A4"]["panels"],
+        "inputs": INPUTS["A4"],
+        "source": (
+            "Sources: California Department of Finance (E-5, E-8) and the Part 1 forecast for new homes; "
+            "Census ACS (home values); BOE Publication 306 (FY 2024-25) for each recipient's share of the "
+            "1%; "
+            "HCD housing reports (cities, 2025); high case: SPUR and California "
+            "Forward (2020), Bay Area permits 2015-2018. The high case is an upper bound from a comparison "
+            "across cities, not a prediction."
+        ),
+        "revenue": revenue,
+        "summary": summary,
+        "fyears": FYEARS,
+        "adds": a4_low,
+        "tax_base": curve("A4_city_property_tax_low", "base"),
+        "tax_low": curve("A4_city_property_tax_low", "with"),
+        "tax_high": curve("A4_city_property_tax_high", "with"),
+        "homes_base": curve("A4_new_homes_high", "base"),
+        "homes_high": curve("A4_new_homes_high", "with"),
+        "recipients": [
+            {"name": "Schools", "extra_or_lost": 0.0},
+            {"name": "Counties", "extra_or_lost": -mid["A4_counties_forgo"]},
+            {"name": "Special districts", "extra_or_lost": -mid["A4_other_districts_forgo"]},
+            {"name": "Cities", "extra_or_lost": mid["A4_local_revenue"]},
+        ],
+        "cities": top_cities,
+        "tiles": [
+            (
+                APPROVE,
+                "Simple majority of the Legislature + Governor's signature",
+                "It shares property tax differently; it raises no new tax.",
+            ),
+            (
+                "What it could add",
+                f"About {money(a4_low[1][-1])} a year for cities",
+                f"8 in 10 replays: {money(a4_low[0][-1])} to {money(a4_low[2][-1])} with no extra homes. "
+                f"Up to {ratio:.1f}x more if it adds homes.",
+            ),
+            (
+                "Cost to the state",
+                "$0",
+                f"Counties pay {money(mid['A4_counties_forgo'])}; special districts "
+                f"{money(mid['A4_other_districts_forgo'])}, by year 10.",
+            ),
+            (
+                "How steady the money is",
+                "Follows new construction",
+                f"Net new homes fell from {peak_units / 1e3:,.0f} K ({peak_fy}) to {low_units / 1e3:,.0f} K "
+                f"({low_fy}).",
+            ),
+            (
+                "Who gains and who pays",
+                "Cities gain; counties and districts give up part",
+                f"The 10 biggest builders get {top_share * 100:.0f}% of it.",
+            ),
+        ],
+    }
+)
+export_figures([(chart_key("A4", "overview"), fig)], config.CHARTS_DIR)
+
 for key, spec in charts.items():
-    fig = ov.comparison_chart({**common, **spec})
+    fig = ov.comparison_chart({**common, **spec, "source": common["source"] + " " + INPUTS[key]})
     export_figures([(chart_key(key, "comparison"), fig)], config.CHARTS_DIR)
+
+# %% [markdown]
+# ## Housing: the status-quo forecast, and the A4 high case on top of it
+
+# %%
+SRC_HOUSING = (
+    "Sources: California Department of Finance, E-5 and E-8 housing estimates; the Part 1 status-quo forecast "
+    "(same simulated futures as the other pages); A4 high case: SPUR and California Forward (2020), Bay Area "
+    "permits 2015-2018, an upper bound from a comparison across cities. Fiscal years (July to June). "
+    + INPUTS["HOUSING"]
+)
+fig = ov.housing_chart(
+    "Housing if nothing changes",
+    "Net new homes a year: history, and the status-quo forecast (the range 8 in 10 replays fall in).",
+    SRC_HOUSING,
+    (np.asarray(h_hist_years), np.asarray(h_hist_values)),
+    (h_years, h_fc),
+)
+export_figures([(chart_key("A4", "housing_status_quo"), fig)], config.CHARTS_DIR)
+
+hw = read(T / "a4_housing_what_if.csv")
+a4_fy = np.array([int(r["fiscal_year"]) for r in hw])
+a4_homes = np.array([float(r["base_p50"]) + float(r["extra_high_p50"]) for r in hw])
+fig = ov.housing_chart(
+    "Housing with A4, compared with doing nothing",
+    "The same forecast, with the A4 high case (cities approve more homes). Median only.",
+    SRC_HOUSING,
+    (np.asarray(h_hist_years), np.asarray(h_hist_values)),
+    (h_years, h_fc),
+    a4=(a4_fy, a4_homes),
+)
+export_figures([(chart_key("A4", "housing_status_quo_vs_a4"), fig)], config.CHARTS_DIR)

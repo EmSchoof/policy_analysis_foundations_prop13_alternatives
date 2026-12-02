@@ -32,8 +32,8 @@ stability); cost = change in state General Fund spending (positive = cost to the
                                  government ends up with more than before, and A4 tilts the split to cities.
 
 The Prop 98 offset (config.PROP98_SCENARIOS, a named scenario, not a range) matters only for A3's state
-savings, which are not simulated. Outputs are in dollars as
-reported by their sources (A2 amounts are each city's own nominal estimate; A4 values are held at their
+savings, which are not simulated. Outputs are in 2026 dollars
+(A2 amounts are each city's own estimate, converted with the CPI-U; A4 values are held at their
 value at completion: the 2% cap would raise them at most 2% a year, which is not modeled). Not modeled
 (stated, not hidden): deals restructured to avoid A3; measures that would not be placed on the ballot at
 all under today's threshold; homes built because of A4 beyond those completed.
@@ -321,16 +321,28 @@ def allocation_shares(units_by_city: dict[str, float], top: int = 10) -> tuple[l
 STATE_COST_SIGN = {"A2": "zero", "A3": "savings", "A4": "zero"}
 
 
+BASIS = {
+    "A2": "by design: a city measure's revenue is local; the state budget is not touched",
+    "A3": "by design: the new school property tax offsets state General Fund spending",
+    "A4": "by design: counties and special districts fund the whole allocation",
+}
+
+
 def self_funding(prop98: dict[str, float]) -> list[dict]:
-    """One row per alternative and Prop 98 case: is the state's General Fund cost zero or less?"""
+    """One row per alternative and Prop 98 case: is the state's General Fund cost zero or less?
+
+    This is a design property, not a simulated result: `funded` follows from STATE_COST_SIGN, which
+    encodes each alternative's state-cost equation, and `basis` states why. Changing a design
+    (e.g. a state-funded A4) requires changing STATE_COST_SIGN and BASIS together.
+    """
     rows = []
     for alt in ALTS:
+        sign = STATE_COST_SIGN[alt]
+        funded = sign in ("zero", "savings")  # cost <= 0 to the state
         for case, offset in prop98.items():
-            sign = STATE_COST_SIGN[alt]
-            funded = True  # no alternative raises state General Fund spending
             effect = "state saves" if sign == "savings" and offset else "no state cost"
             rows.append({"alternative": label(alt), "prop98_case": case, "self_funded": funded,
-                         "state_general_fund_effect": effect})  # fmt: skip
+                         "state_general_fund_effect": effect, "basis": BASIS[alt]})  # fmt: skip
     return rows
 
 
@@ -433,7 +445,13 @@ HEADLINES = [
         "last",
         "A4 new property tax from the new homes (above base), final year ($/yr)",
     ),
-    ("A4", "A4_cities_new_tax", "last", "A4 of which cities receive, final year ($/yr)"),
+    (
+        "A4",
+        "A4_cities_new_tax",
+        "last",
+        "A4 cities' total from new homes, final year ($/yr): the allocation plus their regular share, "
+        "which they would get anyway",
+    ),
     ("A4", "A4_local_revenue", "last", "A4 city revenue from the allocation alone, final year ($/yr)"),
     ("A4", "A4_counties_forgo", "last", "A4 new-home revenue counties give up, final year ($/yr)"),
     (

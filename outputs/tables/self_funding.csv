@@ -1,7 +1,7 @@
-alternative,prop98_case,self_funded,state_general_fund_effect
-A2 55% threshold for local special taxes,Test 1,True,no state cost
-A2 55% threshold for local special taxes,Test 2 or 3,True,no state cost
-A3 Proportional reassessment,Test 1,True,no state cost
-A3 Proportional reassessment,Test 2 or 3,True,state saves
-A4 Housing growth allocation,Test 1,True,no state cost
-A4 Housing growth allocation,Test 2 or 3,True,no state cost
+alternative,prop98_case,self_funded,state_general_fund_effect,basis
+A2 55% threshold for local special taxes,Test 1,True,no state cost,by design: a city measure's revenue is local; the state budget is not touched
+A2 55% threshold for local special taxes,Test 2 or 3,True,no state cost,by design: a city measure's revenue is local; the state budget is not touched
+A3 Proportional reassessment,Test 1,True,no state cost,by design: the new school property tax offsets state General Fund spending
+A3 Proportional reassessment,Test 2 or 3,True,state saves,by design: the new school property tax offsets state General Fund spending
+A4 Housing growth allocation,Test 1,True,no state cost,by design: counties and special districts fund the whole allocation
+A4 Housing growth allocation,Test 2 or 3,True,no state cost,by design: counties and special districts fund the whole allocation

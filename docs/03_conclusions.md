@@ -17,7 +17,7 @@ Cities are short of money, and Prop 13 limits how they can raise it. Three optio
 | Option | Adds per year | State cost | Who must approve |
 |---|---|---|---|
 | **Doing nothing (A1)** | Cities already collect about $47.3B a year in city taxes (FY2025). Each option below adds to this | N/A | N/A |
-| **A2: 55% threshold** | About $79M (a floor) | $0 | Two-thirds of the Legislature + voter majority |
+| **A2: 55% threshold** | About $74M (a floor) | $0 | Two-thirds of the Legislature + voter majority |
 | **A3: proportional reassessment** (what-if) | $4.5M to $12.7M a year for cities | Saves the state $20M to $56M (Prop 98 Tests 2 and 3, all-local estimates) | Two-thirds of the Legislature + Governor |
 | **A4: housing growth allocation** | About $917M a year for cities | $0 | Simple majority of the Legislature + Governor |
 
@@ -28,7 +28,7 @@ Cities are short of money, and Prop 13 limits how they can raise it. Three optio
 | Option | Data used | Forecast or what-if | Year-10 revenue for cities |
 |---|---|---|---|
 | A1: Status quo | State Controller city tax revenue (FY 2005 to 2025), BLS CPI, DOF housing counts | Forecast: Monte Carlo | Base city revenue of $47.4B (range $44.9B to $50.3B) |
-| A2: 55% threshold | 15 city special taxes with a city-reported amount (2018 to 2026) | Forecast: Monte Carlo | $47.4B + $79M a year extra (range $33M to $141M) |
+| A2: 55% threshold | 14 city special taxes with a city-reported amount (2018 to 2026; a renewal is excluded) | Forecast: Monte Carlo | $47.4B + $74M a year extra (range $30M to $130M) |
 | A3: proportional reassessment | BOE estimates for two similar bills (2014, 2016) and BOE Publication 306 shares | What-if: sourced, fixed estimates (no range) | $47.4B + $4.5M to $12.7M a year extra |
 | A4: housing growth allocation | DOF housing forecast, Census home values, BOE shares, HCD completions, SPUR permits | Forecast: Monte Carlo (low case); what-if: sourced, fixed estimates if development increases (high case) | Low case: $47.4B + $917M a year extra (range $794M to $1,078M). High case: $47.4B + $2.06B a year extra (range $1.78B to $2.42B) |
 
@@ -56,7 +56,7 @@ For the comparison charts:
 
 ## 1. If nothing changes (A1)
 
-"Same as last year" was the best forecast for all three series: city property tax, city sales tax, and net new housing units. Property tax moves about ±5% a year and sales tax about ±7.5%. In the recession years, property tax fell 2.1% on average and sales tax 11.5%. The dashed line on the chart shows the 2005 to 2025 history continued (about 2.5% a year). It is for reference only: the backtest chose the flat forecast, so it is not a forecast.
+"Same as last year" was the best forecast for all three series: city property tax, city sales tax, and net new housing units. Property tax moves about ±5% a year and sales tax about ±7.5%. In the recession years, property tax fell 2.1% on average and sales tax 11.5%. The dashed line on the chart shows the 2005 to 2025 history continued (about 2.5% a year). It is for reference only: the backtest chose the flat forecast, so it is not a forecast. The ranges rest on only 5 to 6 out-of-sample years per series, so treat them as rough.
 
 ![If nothing changes](../outputs/charts/a1_status_quo/overview.png)
 
@@ -66,7 +66,7 @@ For the comparison charts:
 
 ### A2: 55% threshold
 
-**How it is forecast.** Since 2018, 15 city special taxes got 55% to under two-thirds of the vote and had a city figure (from $0.13M to $22.5M a year). The model assumes about 1.8 such measures a year, and each one keeps paying. It is a floor: measures without a figure add nothing.
+**How it is forecast.** Since 2018, 14 city special taxes got 55% to under two-thirds of the vote and had a city figure (from $0.13M to $22.5M a year; a 2024 renewal is excluded, since it adds no new revenue). The model assumes about 1.7 such measures a year, and each one keeps paying. It is a floor: measures without a figure add nothing.
 
 ![A2 compared with doing nothing](../outputs/charts/a2_special_tax_threshold/comparison.png)
 
@@ -98,6 +98,7 @@ TODO: weigh this against the memo's "new, stable revenue" claim.
 ## 3. What the model can't estimate yet
 
 - **A2:** no city figures for 15 of the 30 measures since 2018. Measures before 2018 have no source.
+- **Status quo:** the forecast ranges for city property tax, city sales tax and housing rest on only 5 to 6 backtest years each. The model cannot yet tell whether a better forecast exists, so the ranges are indicative, not precise.
 - **A3:** not forecastable. Company-owned property values and transfer frequency are not public.
 - **A4:** Census values are owner-reported, not assessor values. HCD completions are gross.
 

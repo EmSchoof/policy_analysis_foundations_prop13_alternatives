@@ -116,7 +116,7 @@ property value, how often partial transfers happen) is not public. Everything us
 
 | Alternative | Break-even target | Method |
 |---|---|---|
-| **A2** | Measures that must newly pass each year, for 10 years, to add $100M a year by year 10 (revenue accumulates, so this is about 3.4 a year) | Forecast (B5) from the 15 city special taxes since 2018 that got 55% to under two-thirds yes and have a city-reported revenue |
+| **A2** | Measures that must newly pass each year, for 10 years, to add $100M a year by year 10 (revenue accumulates, so this is about 2.8 a year) | Forecast (B5) from the 14 city special taxes since 2018 that got 55% to under two-thirds yes and have a city-reported revenue |
 | **A3** | $10B of added taxable value per $100M a year; value that gives cities $100M a year | What-if at the documented revenue estimates: $26M (BOE, SB 259 (2016, failed)), $73M (BOE, AB 2372), and the LAO's $6.5B and $11.5B for Prop 15 (kept in the tables, not charted: Prop 15 failed and covered full commercial reassessment, a broader policy) → added taxable value at the 1% rate, then split in today's proportions (schools 53.5%, counties 14.1%, cities 12.2%, other 20.2%; A3 changes no one's share), with the state's savings under Tests 2/3 equal to the schools' part |
 | **A4** | Home value completed per year that gives cities $100M a year at full scale | Forecast (B5): units per year are the Part 1 housing forecast; value is the Census median value of homes built 2020 or later; no state cost |
 
@@ -147,7 +147,7 @@ A4  city revenue_t  = 0.1% x sum over the last 10 years of (net new units x medi
 
 A3 is not simulated; see B4.
 
-**Inputs with a range** (`impact_assumptions.csv`, low / mode / high). A2's measures per year are a triangular draw (0.5 / 1.78 / 2.5: 15 measures over the 8.41 years from June 2018 to November 2026; low and high from the two-year cycles). Each year, each draw gets a Poisson number of new measures at that rate, and every measure has its own revenue, resampled from the 15 sourced amounts ($0.13M to $22.5M, 2026 dollars). Resampling gives the sample mean of $5.2M per measure. A triangular distribution with the same low, mode and high has a mean of $8.2M, so it was not used. The tax shares, the 1% rate and A4's 0.1% are fixed, so they add no spread. A4's new-home value is triangular ($777K / $777K / $836K). The ranges are the sourced minimum, middle and maximum, not a fitted distribution.
+**Inputs with a range** (`impact_assumptions.csv`, low / mode / high). A2's measures per year are a triangular draw (0.5 / 1.66 / 2.0: 14 measures over the 8.41 years from June 2018 to November 2026; low and high from the two-year cycles). Each year, each draw gets a Poisson number of new measures at that rate, and every measure has its own revenue, resampled from the 14 sourced amounts ($0.13M to $22.5M, 2026 dollars). Resampling gives the sample mean of $5.6M per measure. A triangular distribution with the same low, mode and high has a mean of $8.7M, so it was not used. The tax shares, the 1% rate and A4's 0.1% are fixed, so they add no spread. A4's new-home value is triangular ($777K / $777K / $836K). The ranges are the sourced minimum, middle and maximum, not a fitted distribution.
 
 **A4 housing what-if** (`modeling/housing_what_if.py`, table `a4_housing_what_if.csv`). Two bounds on the extra homes the allocation might cause, on top of the Part 1 forecast: low = none; high = forecast × (r − 1), where r = homes permitted a year in the top third of Bay Area cities by property-tax share ÷ the bottom third (SPUR and California Forward, 2020: 7,636.5 ÷ 3,398.5 = 2.25). No middle level has a source, so none is shown. The allocation is proportional to homes built, so the high case scales it by r. The high case is an upper bound from a comparison across cities, not an effect.
 
@@ -180,8 +180,8 @@ from data. Run with `pnpm nx run prop13-forecast:cost_splits`; it writes
 
 - **Shared draws, but the three status-quo series are independent of each other.** Step 03 saves the simulated paths (property tax, sales tax, housing) and step 04 runs A2, A3 and A4 on those same draws, so what an alternative adds is measured within each simulated future. The saved model errors carry no year labels, so the model cannot say that a housing boom and a tax boom come together; property tax, sales tax and housing are drawn independently of each other.
 
-- **A2 rests on 15 measures.** Its revenue spread comes from resampling those 15 amounts, so the 10th to 90th percentile range is only as good as that sample: one or two large measures (Fresno, Pasadena) make up much of the total. Adding measures as they are reported would narrow it. Dropping the two largest would roughly halve the average amount per measure (from $5.2M to about $2.6M).
-- **A2** is a floor: 15 of the 30 measures since 2018 have no city-reported figure and add nothing. It counts only
+- **A2 rests on 14 measures.** Its revenue spread comes from resampling those 14 amounts, so the 10th to 90th percentile range is only as good as that sample: one or two large measures (Fresno, Pasadena) make up much of the total. Adding measures as they are reported would narrow it. Dropping the two largest would roughly halve the average amount per measure (from $5.6M to about $2.8M).
+- **A2** is a floor: 16 of the 30 measures since 2018 add nothing: 15 have no city-reported figure, and a 2024 renewal is excluded. It counts only
   measures that reached the ballot; a lower threshold may also bring more measures forward. City estimates are used
   as stated and converted to 2026 dollars. Each measure is tagged by tax type (sales, parcel, hotel, cannabis).
 - **A3** is a what-if at estimates documented for similar policies (2014–2020); it is not a forecast of A3. The charts show BOE's two estimates in 2026 dollars: $36.6M and $104.1M for all local governments, with the cities' share of each ($4.5M and $12.7M a year). The Prop 15 estimates are in the tables only.
@@ -190,7 +190,7 @@ from data. Run with `pnpm nx run prop13-forecast:cost_splits`; it writes
   (demolitions not subtracted) and omit jurisdictions that did not file. New-home value is owner-reported for
   owner-occupied homes (Census ACS), not an assessor value.
 - **The shaded areas show only the spread the model puts in.** A4's is narrow because most of its inputs are fixed; the real unknowns (whether cities approve more homes, how the law works in practice) sit outside it, in the low/high cases.
-- **A2** adds each year's new measures on top of earlier ones with no growth and no end date, and assumes a lower threshold does not change how many measures reach the ballot. Its spread comes mostly from one wide input, the revenue per measure (15 data points).
+- **A2** adds each year's new measures on top of earlier ones with no growth and no end date, and assumes a lower threshold does not change how many measures reach the ballot. Its spread comes mostly from one wide input, the revenue per measure (14 data points).
 - **A3 is not comparable in size with A2 and A4.** It is a fixed amount in every year, taken from bills of a different design (SB 259, AB 2372), while A2 and A4 are simulated from public data. The state saving assumes Prop 98 passes the school share through dollar for dollar (Tests 2 and 3); under Test 1 it is $0, and which test applies is not known.
 - **Per-city figures are averages** (statewide extra / 483 cities). A4 follows each city's new homes (the 10 biggest builders get 36%, Los Angeles alone 17.7%) and A2 reaches only cities that pass a tax, so the typical city gets much less than the average.
 - **Timing:** every alternative starts in FY2026 and is fully in force; real approval and phase-in would delay it. Doing nothing is "same as last year", so it assumes no trend and no recession beyond what the replays contain.
@@ -207,7 +207,7 @@ Each number comes from a short calculation on published data. Every input has a 
 
 **Doing nothing.** The model assumes next year looks like last year, then replays the next ten years 20,000 times with good and bad years like those the model has missed before.
 
-**A2: 55% threshold.** Since 2018, 15 city special taxes got between 55% and two-thirds of the vote and had a city-reported yearly amount. The model assumes cities keep placing about that many measures a year (0.5 to 2.5, most likely 1.78) at amounts like those 15 (from $0.13M to $22.5M a year). Each year's new revenue stacks on the earlier years'.
+**A2: 55% threshold.** Since 2018, 14 city special taxes got between 55% and two-thirds of the vote and had a city-reported yearly amount (a 2024 renewal is excluded). The model assumes cities keep placing about that many measures a year (0.5 to 2.0, most likely 1.66) at amounts like those 14 (from $0.13M to $22.5M a year). Each year's new revenue stacks on the earlier years'.
 
 **A3: proportional reassessment (what-if).** There is no public data to forecast it. The model takes the Board of Equalization's two estimates for similar bills ($36.6M and $104.1M a year for all local governments, in 2026 dollars) and gives cities their 12.2% share ($4.5M and $12.7M). It is the same amount every year.
 
@@ -222,7 +222,7 @@ Each number comes from a short calculation on published data. Every input has a 
 - **The shaded areas show only the uncertainty the model includes.** They do not cover whether cities would really approve more homes, or how a law would work in practice.
 - **Doing nothing may be understated.** The status-quo forecast is flat in real terms and does not add growth from new homes. If housing keeps growing, cities' regular share of the new homes' tax (about $0.11B a year, about $1.1B by year 10 in the middle case) would be extra baseline revenue. That would raise the baseline, not the A4 gain. The model does not separate it from the historical trend, so it is not added.
 - **A3 is not directly comparable with A2 and A4.** A2 and A4 are built from public data. A3 is a fixed what-if from earlier bills, so its small size reflects the estimate used, not proof that it is a weaker policy.
-- **A2 is a floor and rests on 15 measures.** One large measure changes the answer a lot.
+- **A2 is a floor and rests on 14 measures.** One large measure changes the answer a lot.
 - **A4 depends on how many homes get built and what they are worth.** Net new homes fell from 205,000 a year (fiscal 2006) to about 40,000 (fiscal 2012), and A4 would fall with it. The home value is a Census median, which is probably high for apartments.
 - **Per-city numbers are averages.** A few cities (Los Angeles alone receives 17.7% of A4) get most of the money, and A2 helps only cities that pass a tax.
 - **Everything starts in FY2026 and takes full effect at once.** Real approval and phase-in would take longer.

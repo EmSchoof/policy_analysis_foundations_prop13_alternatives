@@ -225,6 +225,8 @@ other_now = exhibits.load_status_quo(config.STATUS_QUO_DIR / "city_tax_revenue_f
 ][-1]
 total = prop + sales + other_now  # other taxes are not forecast: held at the latest year
 paired = worlds.paired_rows("A2_city_taxes", total, total + res.series["A2_local_revenue"], years)
+# A4's gain is the allocation only: the cities' regular share of the new homes' tax is what they would get
+# anyway from new housing, so it is not caused by A4. The high case scales the allocation by the extra-homes ratio.
 paired += worlds.paired_rows("A4_city_property_tax_low", prop, prop + res.series["A4_local_revenue"], years)
 paired += worlds.paired_rows(
     "A4_city_property_tax_high", prop, prop + res.series["A4_local_revenue"] * ratio, years

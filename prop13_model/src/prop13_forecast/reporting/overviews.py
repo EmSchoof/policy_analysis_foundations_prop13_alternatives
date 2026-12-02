@@ -16,12 +16,15 @@ from matplotlib.gridspec import GridSpec
 from matplotlib.lines import Line2D
 from matplotlib.patches import FancyBboxPatch
 
-from prop13_forecast.reporting.charts import GRID, INK, INK_2, SURFACE
+# Presentation palette, from the Canva template (dark slate, cream, tan, grey-teal). Overview pages only.
+INK, INK_2, SURFACE, GRID = "#232c2b", "#35434e", "#ffffff", "#cebbaa"
+# Lato is the template font; it falls back to DejaVu Sans where Lato is not installed.
+plt.rcParams["font.family"] = ["Lato", "DejaVu Sans"]
 
 BLUE, AMBER, GRAY, GREEN, ORANGE, PURPLE = "#2a78d6", "#eda100", "#8a8985", "#1fa97a", "#ee6a35", "#7a5bd1"
 # One color per alternative, the same on every page and in the shared revenue chart. The other colors keep
 # their status-quo meaning (property tax blue, sales tax amber, other taxes gray, new homes green).
-ALT_COLORS = {"A2": PURPLE, "A3": ORANGE, "A4": "#c0398b"}
+ALT_COLORS = {"A2": "#dc143c", "A3": "#2b0f6b", "A4": "#1f3f7a"}  # crimson, deep indigo, twilight blue
 FIG_SIZE = (15, 10)
 
 
@@ -46,20 +49,20 @@ def _page(
     rows: int = 2,
     cols: int = 2,
     height: float = FIG_SIZE[1],
-    top_in: float = 2.6,
+    top_in: float = 3.3,
     **grid,
 ):
     """A titled page with a grid of panels; returns (fig, gridspec). Sizes are set in inches so that panel
     titles, notes and axis labels always have room."""
     fig = plt.figure(figsize=(FIG_SIZE[0], height))
     fig.patch.set_facecolor(SURFACE)
-    fig.text(0.04, 1 - 0.30 / height, title, fontsize=22, fontweight="bold", color=INK, ha="left", va="top")
+    fig.text(0.04, 1 - 0.30 / height, title, fontsize=28, fontweight="bold", color=INK, ha="left", va="top")
     fig.text(
-        0.04, 1 - 0.95 / height, _wrap(subtitle, 118), fontsize=12.5, color=INK_2, ha="left", va="top",
+        0.04, 1 - 0.95 / height, _wrap(subtitle, 92), fontsize=15, color=INK_2, ha="left", va="top",
         linespacing=1.35,
     )  # fmt: skip
-    fig.text(0.04, 0.2 / height, _wrap(source, 175), fontsize=8, color=INK_2, ha="left", va="bottom")
-    top_in, bottom_in, gap_in = top_in, 0.95, 1.25  # gap between panel rows holds the next panel's title
+    fig.text(0.04, 0.2 / height, _wrap(source, 150), fontsize=10.5, color=INK_2, ha="left", va="bottom")
+    top_in, bottom_in, gap_in = top_in, 1.35, 1.25  # gap between panel rows holds the next panel's title
     axes_h = (height - top_in - bottom_in - (rows - 1) * gap_in) / rows
     gs = GridSpec(
         rows, cols, figure=fig, left=0.06, right=0.97, top=1 - top_in / height, bottom=bottom_in / height,
@@ -70,17 +73,17 @@ def _page(
 
 def _heading(ax, title: str, note: str | None = None) -> None:
     """A panel title and optional note, placed above the axes in points so they never overlap."""
-    note_text = _wrap(note, 74) if note else ""
-    note_h = 13.0 * (note_text.count("\n") + 1) if note else 0.0
+    note_text = _wrap(note, 60) if note else ""
+    note_h = 16.0 * (note_text.count("\n") + 1) if note else 0.0
     if note:
         ax.annotate(
             note_text, (0, 1), xycoords="axes fraction", xytext=(0, 5), textcoords="offset points",
-            fontsize=10, color=INK_2, va="bottom", linespacing=1.25,
+            fontsize=12.5, color=INK_2, va="bottom", linespacing=1.25,
         )  # fmt: skip
     ax.annotate(
-        _wrap(title, 55), (0, 1), xycoords="axes fraction", xytext=(0, 9 + note_h),
+        _wrap(title, 46), (0, 1), xycoords="axes fraction", xytext=(0, 9 + note_h),
         textcoords="offset points",
-        fontsize=13.5, fontweight="bold", color=INK, va="bottom", linespacing=1.15,
+        fontsize=16, fontweight="bold", color=INK, va="bottom", linespacing=1.15,
     )  # fmt: skip
 
 
@@ -91,7 +94,7 @@ def _panel(ax, title: str, note: str | None = None) -> None:
         ax.spines[s].set_visible(False)
     ax.spines["left"].set_color(GRID)
     ax.spines["bottom"].set_color(GRID)
-    ax.tick_params(length=0, labelsize=10.5, colors=INK_2)
+    ax.tick_params(length=0, labelsize=13, colors=INK_2)
     ax.set_facecolor(SURFACE)
 
 
@@ -110,10 +113,10 @@ def _tiles(
     def layout(scale: float):
         out = []
         for _, big, small in items:
-            big_t, small_t = _wrap(big, int(50 / scale)), _wrap(small, int(66 / scale))
-            off_big = 22 * scale
-            off_small = off_big + 17 * scale * (big_t.count("\n") + 1) + 4
-            need = off_small + 14.0 * scale * (small_t.count("\n") + 1) + 8
+            big_t, small_t = _wrap(big, int(40 / scale)), _wrap(small, int(52 / scale))
+            off_big = 26 * scale
+            off_small = off_big + 21 * scale * (big_t.count("\n") + 1) + 4
+            need = off_small + 17.5 * scale * (small_t.count("\n") + 1) + 8
             out.append((big_t, small_t, off_big, off_small, need))
         return out
 
@@ -144,10 +147,10 @@ def _tiles(
             transform=ax.transAxes,
         ))  # fmt: skip
         kw = dict(va="top", transform=ax.transAxes)
-        ax.text(0.04, frac(8), head.upper(), fontsize=8.5 * scale, color=INK_2, fontweight="bold", **kw)
-        ax.text(0.04, frac(off_big), big_t, fontsize=13 * scale, color=INK, fontweight="bold",
+        ax.text(0.04, frac(8), head.upper(), fontsize=10.5 * scale, color=INK_2, fontweight="bold", **kw)
+        ax.text(0.04, frac(off_big), big_t, fontsize=17 * scale, color=INK, fontweight="bold",
                 linespacing=1.15, **kw)  # fmt: skip
-        ax.text(0.04, frac(off_small), small_t, fontsize=10.5 * scale, color=INK_2, linespacing=1.3, **kw)
+        ax.text(0.04, frac(off_small), small_t, fontsize=13.5 * scale, color=INK_2, linespacing=1.3, **kw)
         top -= tile_h + gap
 
 
@@ -200,7 +203,7 @@ def _end_label(ax, x, y, text, color=INK, dy=0, ha="left") -> None:
         xy=(x, y),
         xytext=(6 if ha == "left" else -6, dy),
         textcoords="offset points",
-        fontsize=10.5,
+        fontsize=13,
         color=color,
         va="center",
         ha=ha,
@@ -245,16 +248,16 @@ def _revenue_chart(ax, rev: dict, highlight: str | None) -> None:
         ax.fill_between(fy, p10, p90, color=c2, alpha=0.16, lw=0)
         ax.plot(fy, p50, color=c2, lw=2.6)
         tops.append(np.max(p90))
-        fits.append(("A2", c2, p50))
-        items.append((p50[-1], f"A2  {short_dollars(rev['a2'][1][-1])}", c2))
+        fits.append(("55% vote", c2, p50))
+        items.append((p50[-1], f"55% vote  {short_dollars(rev['a2'][1][-1])}", c2))
     if shown("A3"):
         ax.fill_between(fy, lo, hi, facecolor="none", edgecolor=c3, hatch="////", lw=0)
         for v in (lo, hi):  # a what-if: dashed, fixed amounts (no likely range)
             ax.plot(fy, np.full(len(fy), v), color=c3, lw=2.2, ls=(0, (5, 3)))
         tops.append(hi)
-        items.append(((lo + hi) / 2, f"A3 what-if  {short_dollars(lo * m)} to {short_dollars(hi * m)}", c3))
+        items.append(((lo + hi) / 2, f"What-if  {short_dollars(lo * m)} to {short_dollars(hi * m)}", c3))
     if shown("A4"):
-        for key, name, light in (("a4_high", "A4 high", True), ("a4_low", "A4 low", False)):
+        for key, name, light in (("a4_high", "High case", True), ("a4_low", "Low case", False)):
             q10, q50, q90 = (np.asarray(v) / m for v in rev[key])
             ax.fill_between(fy, q10, q90, color=c4, alpha=0.07 if light else 0.14, lw=0)
             ax.plot(fy, q50, color=c4, lw=2.6, alpha=0.6 if light else 1.0)
@@ -280,12 +283,12 @@ def _revenue_chart(ax, rev: dict, highlight: str | None) -> None:
         )
     if shown("A3"):
         handles.append(
-            Line2D([0], [0], color=c3, lw=2.2, ls=(0, (5, 3)), label="A3 what-if: dashed, fixed estimates")
+            Line2D([0], [0], color=c3, lw=2.2, ls=(0, (5, 3)), label="What-if: dashed, fixed estimates")
         )
-    key_title = "Key (dashed = least-squares line: slope, R²)"
+    key_title = "Key (dashed = trend line: slope, R²)" if highlight != "A3" else "Key"
     ax.legend(
-        handles=handles, loc="upper left", fontsize=9.5, frameon=True, facecolor=SURFACE, edgecolor=GRID,
-        framealpha=0.95, handlelength=2.4, title=key_title, title_fontsize=9.5, alignment="left",
+        handles=handles, loc="upper left", fontsize=12, frameon=True, facecolor=SURFACE, edgecolor=GRID,
+        framealpha=0.95, handlelength=2.4, title=key_title, title_fontsize=12, alignment="left",
     )  # fmt: skip
 
 
@@ -307,7 +310,7 @@ def _spread_labels(ax, x, items: list[tuple[float, str, str]]) -> None:
     order = sorted(range(len(items)), key=lambda i: -ys[i])
     placed: list[float] = []
     for i in order:
-        y = ys[i] if not placed else min(ys[i], placed[-1] - 15 * px_per_pt)
+        y = ys[i] if not placed else min(ys[i], placed[-1] - 19 * px_per_pt)
         placed.append(y)
         _, text, color = items[i]
         arrow = None
@@ -315,7 +318,7 @@ def _spread_labels(ax, x, items: list[tuple[float, str, str]]) -> None:
             arrow = dict(arrowstyle="-", color=color, lw=0.6, alpha=0.5, shrinkA=0, shrinkB=0)
         ax.annotate(
             text, xy=(x, items[i][0]), xytext=(6, (y - ys[i]) / px_per_pt), textcoords="offset points",
-            fontsize=10.5, color=color, va="center", fontweight="bold", arrowprops=arrow,
+            fontsize=13, color=color, va="center", fontweight="bold", arrowprops=arrow,
         )  # fmt: skip
 
 
@@ -398,11 +401,11 @@ def status_quo_overview(d: dict):
 
 
 def _alternative_page(d: dict, key: str, title: str, subtitle: str):
-    """An alternative's overview: two panels only, the shared revenue chart and the page's scorecard.
+    """An alternative's overview: two panels only, the shared revenue chart and who gains and who pays.
 
-    d: source, revenue (as in _revenue_chart) and tiles [(heading, big text, small text)]."""
-    alt = ALT_COLORS[key]
-    fig, gs = _page(title, subtitle, d["source"], rows=1, height=10.5)
+    d: source, revenue (as in _revenue_chart) and panels (one 'gain_pay' panel, as in comparison_chart)."""
+    source = d["source"] + ("  " + d["inputs"] if d.get("inputs") else "")
+    fig, gs = _page(title, subtitle, source, rows=1, height=10.5)
     ax = fig.add_subplot(gs[0, 0])
     _panel(
         ax,
@@ -410,8 +413,30 @@ def _alternative_page(d: dict, key: str, title: str, subtitle: str):
         revenue_note(key),
     )
     _revenue_chart(ax, d["revenue"], key)
+    pn = d["panels"][0]
     ax = fig.add_subplot(gs[0, 1])
-    _tiles(ax, d["tiles"], title="The scorecard", colors=[alt] * len(d["tiles"]))
+    _panel(ax, pn["title"], pn["note"])
+    _gain_pay_bars(ax, pn["rows"], pn["color"], pn.get("whatif", False), pn.get("scale"))
+    return fig
+
+
+def housing_chart(title: str, subtitle: str, source: str, hist, fc, a4=None):
+    """Net new housing units: the history, the status-quo forecast (median and 8 in 10 replays), and, if `a4`
+    is given, the A4 high case (status quo plus the extra homes, median only).
+
+    hist: (fiscal years, units); fc: (fiscal years, (p10, p50, p90)); a4: (fiscal years, median units)."""
+    fig, gs = _page(title, subtitle, source, rows=1, height=8.5)
+    ax = fig.add_subplot(gs[0, 0])
+    _panel(ax, "Net new housing units a year", "Fiscal years. The forecast is the status quo: no policy change.")
+    hy, hv = hist
+    ax.plot(hy, hv, color=INK, lw=2)
+    fy_, (p10, p50, p90) = fc
+    _band(ax, fy_, p10, p50, p90, GRAY, "Status quo")
+    ax.plot(fy_, p50, color=GRAY, lw=2, ls="--")
+    if a4 is not None:
+        ay, am = a4
+        ax.plot(ay, am, color=ALT_COLORS["A4"], lw=2.5)
+        _end_label(ax, ay[-1], am[-1], "A4, high case", color=ALT_COLORS["A4"])
     return fig
 
 
@@ -420,10 +445,8 @@ def a2_overview(d: dict):
     return _alternative_page(
         d,
         "A2",
-        "A2: Lower the vote needed for a city tax from two-thirds to 55%",
-        "A constitutional amendment: cities could pass special taxes (sales, parcel, hotel) with 55% of "
-        "voters. Dollars are in 2026 prices. Assumes it starts in the first forecast year (FY"
-        f"{int(d['fyears'][0])}).",
+        "Lower the vote needed for a city tax from two-thirds to 55%",
+        "A constitutional amendment: cities could pass special taxes with 55% of voters. 2026 dollars.",
     )
 
 
@@ -432,10 +455,9 @@ def a3_overview(d: dict):
     return _alternative_page(
         d,
         "A3",
-        "A3: Reassess company-owned property when its ownership changes",
-        "When part of a company changes hands, the same part of its property is reassessed at today's value. "
-        "This is a what-if, not a prediction: how much it raises depends on data that is not public, so it "
-        "is shown at estimates published for similar policies (2026 dollars).",
+        "Reassess company property when its ownership changes",
+        "When part of a company changes hands, its property is reassessed. A what-if, not a forecast: "
+        "shown at published estimates.",
     )
 
 
@@ -444,11 +466,9 @@ def a4_overview(d: dict):
     return _alternative_page(
         d,
         "A4",
-        "A4: Give cities an extra share of the property tax from each new home",
-        "For 10 years after a home is built, its city gets an extra 0.1% of the home's assessed value. New "
-        "homes bring property tax that did not exist before; counties and special districts pay for the "
-        "extra from their shares of it. Schools and the state pay nothing. Dollars are in 2026 prices. "
-        f"Assumes it starts in the first forecast year (FY{int(d['fyears'][0])}).",
+        "Give cities an extra share of tax from each new home",
+        "For 10 years after a home is built, its city gets an extra 0.1% of the home's assessed value. "
+        "Counties and special districts pay for it. 2026 dollars.",
     )
 
 
