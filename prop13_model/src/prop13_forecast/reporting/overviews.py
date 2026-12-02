@@ -38,6 +38,11 @@ def short_dollars(v: float) -> str:
     return f"\\${v / 1e3:,.0f} K"
 
 
+def _esc(text: str) -> str:
+    """Escape dollar signs so matplotlib does not read a pair of them as math (e.g. '$26M ... $73M')."""
+    return text.replace("$", r"\$")
+
+
 def _wrap(text: str, width: int) -> str:
     return "\n".join(textwrap.fill(p, width) if p else "" for p in text.split("\n"))
 
@@ -58,10 +63,10 @@ def _page(
     fig.patch.set_facecolor(SURFACE)
     fig.text(0.04, 1 - 0.30 / height, title, fontsize=28, fontweight="bold", color=INK, ha="left", va="top")
     fig.text(
-        0.04, 1 - 0.95 / height, _wrap(subtitle, 92), fontsize=15, color=INK_2, ha="left", va="top",
+        0.04, 1 - 0.95 / height, _esc(_wrap(subtitle, 92)), fontsize=15, color=INK_2, ha="left", va="top",
         linespacing=1.35,
     )  # fmt: skip
-    fig.text(0.04, 0.2 / height, _wrap(source, 150), fontsize=10.5, color=INK_2, ha="left", va="bottom")
+    fig.text(0.04, 0.2 / height, _esc(_wrap(source, 150)), fontsize=10.5, color=INK_2, ha="left", va="bottom")
     top_in, bottom_in, gap_in = top_in, 1.35, 1.25  # gap between panel rows holds the next panel's title
     axes_h = (height - top_in - bottom_in - (rows - 1) * gap_in) / rows
     gs = GridSpec(
@@ -351,7 +356,7 @@ def _doing_nothing_chart(ax, total: dict) -> None:
     )  # fmt: skip
     top = max(np.max(hist), np.max(p90), np.max(trend))
     ax.set_ylim(0, top * 1.18)
-    ax.set_xlim(fy[0], years[-1] + 6.0)
+    ax.set_xlim(fy[0], years[-1] + 9.0)  # room for the end label
     _trim_x(ax, fy[0], years[-1], 5)
     ax.yaxis.set_major_formatter(lambda v, _: f"${v:,.0f} B")
     ax.xaxis.set_major_formatter(lambda v, _: _year(v))
@@ -367,21 +372,19 @@ def status_quo_overview(d: dict):
     """
     fig, gs = _page(
         "If nothing changes: California's city tax revenue",
-        "City taxes if nothing changes, in 2026 dollars, and who must approve each alternative. The model "
-        "replays the next ten years 20,000 times. The line is the median; the shaded area is where "
-        "8 in 10 land.",
+        "City taxes in 2026 dollars, with no policy change. Each forecast year is the middle of 20,000 "
+        "simulated futures; the shaded band is where 8 in 10 of them land.",
         d["source"],
         rows=1,
         height=10.5,
-        top_in=2.5,
+        top_in=3.1,
     )
     ax = fig.add_subplot(gs[0, 0])
     _panel(
         ax,
-        "If nothing changes: city taxes, history and forecast",
-        "Solid = the forecast's median (flat: same as last year). Shaded = where 8 in 10 replays "
-        "land. "
-        "Dashed = what the 2005 to 2025 history implies, for reference only.",
+        "City taxes: history and forecast",
+        "Solid: the middle forecast (flat, same as last year). Shaded: the 8 in 10 range. "
+        "Dashed: the 2005 to 2025 trend, for reference only.",
     )
     _doing_nothing_chart(ax, d["total"])
     ax = fig.add_subplot(gs[0, 1])
@@ -418,6 +421,39 @@ def _alternative_page(d: dict, key: str, title: str, subtitle: str):
     _panel(ax, pn["title"], pn["note"])
     _gain_pay_bars(ax, pn["rows"], pn["color"], pn.get("whatif", False), pn.get("scale"))
     return fig
+
+
+def stability_chart(rows: list[dict], title: str, subtitle: str, source: str):
+    """How steady each city revenue source is: the worst single year, with a typical year's move beside each
+    name. rows: label, color, swing (typical move, percent), worst (worst year, percent, negative)."""
+    fig, gs = _page(title, subtitle, source, rows=1, height=7.0)
+    ax = fig.add_subplot(gs[0, 0])
+    _panel(ax, "Worst single year", STABILITY_NOTE)
+    pos = ax.get_position()
+    ax.set_position([pos.x0 + 0.12, pos.y0, pos.width - 0.12, pos.height])  # room for the source names
+    _stability_bars(ax, rows)
+    return fig
+
+
+STABILITY_NOTE = "The biggest one-year drop, 2005 to 2025. Typical move shown under each name."
+
+
+def _stability_bars(ax, rows: list[dict]) -> None:
+    """One bar per source: its worst year. The name carries the typical year's move."""
+    y = np.arange(len(rows))[::-1].astype(float)
+    for yi, r in zip(y, rows, strict=True):
+        ax.barh(yi, r["worst"], height=0.5, color=r["color"])
+        ax.text(r["worst"] - 0.3, yi, f"{r['worst']:.1f}%", va="center", ha="right", fontsize=12,
+                fontweight="bold", color=INK)  # fmt: skip
+    ax.axvline(0, color=GRID, lw=1.2)
+    ax.set_yticks(y)
+    ax.set_yticklabels([f"{r['label']}\n±{r['swing']:.1f}% typical year" for r in rows],
+                       fontsize=12, color=INK, linespacing=1.4)  # fmt: skip
+    ax.tick_params(length=0)
+    ax.set_xlim(min(r["worst"] for r in rows) * 1.25, 0)
+    ax.set_xticks([])
+    ax.spines["bottom"].set_visible(False)
+    ax.set_ylim(-0.6, len(rows) - 0.4)
 
 
 def housing_chart(title: str, subtitle: str, source: str, hist, fc, a4=None):
@@ -506,23 +542,27 @@ def comparison_chart(d: dict):
     and who pays in year 10 (d['panels'][0], a 'gain_pay' panel). Right: the shared revenue chart over the
     years (doing nothing and this alternative only).
 
+    If d has 'stability' rows (see stability_chart), a third panel shows how steady each city tax source is.
+
     d: title, subtitle, source, key ('A2', 'A3' or 'A4'), revenue (as in _revenue_chart), one gain_pay
-    panel."""
+    panel, and optionally stability."""
     pn = d["panels"][0]
     height = 9.5
-    fig = plt.figure(figsize=(16.0, height))
+    stab = d.get("stability")
+    ncols = 3 if stab else 2
+    fig = plt.figure(figsize=(21.0 if stab else 16.0, height))
     fig.patch.set_facecolor(SURFACE)
     fig.text(
         0.03, 1 - 0.3 / height, d["title"], fontsize=21, fontweight="bold", color=INK, ha="left", va="top"
     )
     fig.text(
-        0.03, 1 - 0.95 / height, _wrap(d["subtitle"], 140), fontsize=12, color=INK_2, ha="left", va="top"
+        0.03, 1 - 0.95 / height, _esc(_wrap(d["subtitle"], 140)), fontsize=12, color=INK_2, ha="left", va="top"
     )
-    fig.text(0.03, 0.2 / height, _wrap(d["source"], 190), fontsize=8, color=INK_2, ha="left", va="bottom")
-    top_in, bottom_in = 2.3, 0.9
+    fig.text(0.03, 0.2 / height, _esc(_wrap(d["source"], 190)), fontsize=8, color=INK_2, ha="left", va="bottom")
+    top_in, bottom_in = 3.1, 0.9  # room for the panel title and its note above the bars
     gs = GridSpec(
-        1, 2, figure=fig, left=0.06, right=0.97, top=1 - top_in / height,
-        bottom=bottom_in / height, wspace=0.26,
+        1, ncols, figure=fig, left=0.05, right=0.98, top=1 - top_in / height,
+        bottom=bottom_in / height, wspace=0.32 if stab else 0.26,
     )  # fmt: skip
     ax = fig.add_subplot(gs[0, 0])
     _panel(ax, pn["title"], pn["note"])
@@ -530,4 +570,8 @@ def comparison_chart(d: dict):
     ax = fig.add_subplot(gs[0, 1])
     _panel(ax, "Extra revenue for cities, compared with doing nothing", revenue_note(d["key"]))
     _revenue_chart(ax, d["revenue"], d["key"])
+    if stab:
+        ax = fig.add_subplot(gs[0, 2])
+        _panel(ax, "Worst single year", STABILITY_NOTE)
+        _stability_bars(ax, stab)
     return fig

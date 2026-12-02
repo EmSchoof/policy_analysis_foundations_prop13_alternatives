@@ -25,7 +25,7 @@ from prop13_forecast.modeling import impact, prices
 from prop13_forecast.reporting import overviews as ov
 from prop13_forecast.reporting.export import chart_key, export_figures, write_csv
 from prop13_forecast.reporting.formatting import dollars_words
-from prop13_forecast.reporting.overviews import ALT_COLORS, GRAY
+from prop13_forecast.reporting.overviews import ALT_COLORS, AMBER, BLUE, GRAY
 
 T = config.TABLES_DIR
 
@@ -198,9 +198,10 @@ summary = [
     {
         "key": "A4",
         "heading": "A4: housing growth allocation",
-        "big": f"+{money(a4_low[1][-1])} a year, up to {money(a4_high[1][-1])}",
-        "small": f"{pct_s(a4_low[1][-1])} of city taxes with no extra homes, up to "
-        f"{pct_s(a4_high[1][-1])} if it adds homes (an upper bound). State cost $0. "
+        "big": f"+{money(a4_low[1][-1])} a year",
+        "small": f"{pct_s(a4_low[1][-1])} of city taxes with no extra homes. Up to "
+        f"{money(a4_high[1][-1])} a year, {pct_s(a4_high[1][-1])}, if it adds homes (an upper bound). "
+        "State cost $0. "
         "Simple majority of the Legislature + Governor's signature.",
         "color": ALT_COLORS["A4"],
     },
@@ -376,8 +377,7 @@ charts = {
                     *(hi_sc[k] for k in ("cities", "schools", "counties", "other", "state_savings"))
                 ),
                 "color": ALT_COLORS["A3"],
-                "whatif": True,
-                "scale": GAIN_SCALE,
+                "whatif": True,  # own bar scale: A3 is small next to A4, and its bars would be unreadable otherwise
             }
         ],
     },
@@ -597,8 +597,32 @@ fig = ov.a4_overview(
 )
 export_figures([(chart_key("A4", "overview"), fig)], config.CHARTS_DIR)
 
+# %% [markdown]
+# ## How steady each city revenue source is (the stability criterion)
+
+# %%
+STAB_COLORS = {"Property tax (incl. VLF in-lieu)": BLUE, "Sales tax": AMBER, "Other taxes": GRAY}
+stab_rows = [
+    {
+        "label": r["revenue_source"].split(" (")[0] if r["revenue_source"].startswith("Property") else r["revenue_source"],
+        "color": STAB_COLORS[r["revenue_source"]],
+        "swing": float(r["yearly_swing_pct"]),
+        "recession": float(r["recession_years_avg_change_pct"]),
+        "worst": float(r["worst_year_change_pct"]),
+    }
+    for r in read(T / "exhibit_2_revenue_stability.csv")
+]
+fig = ov.stability_chart(
+    stab_rows,
+    "Property tax is the steadiest city tax",
+    "How much each city tax source moved from year to year, 2005 to 2025, in real dollars.",
+    "Sources: California State Controller (2026), City - Revenues; U.S. Bureau of Labor Statistics (2026), CPI-U. "
+    "Recession years: fiscal years 2009, 2010 and 2020. Stability is measured on the history only; it is not a forecast.",
+)
+export_figures([(chart_key("all", "revenue_stability"), fig)], config.CHARTS_DIR)
+
 for key, spec in charts.items():
-    fig = ov.comparison_chart({**common, **spec, "source": common["source"] + " " + INPUTS[key]})
+    fig = ov.comparison_chart({**common, **spec, "stability": stab_rows, "source": common["source"] + " " + INPUTS[key]})
     export_figures([(chart_key(key, "comparison"), fig)], config.CHARTS_DIR)
 
 # %% [markdown]
